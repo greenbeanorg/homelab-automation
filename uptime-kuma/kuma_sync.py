@@ -25,6 +25,7 @@ TYPE_MAP = {
     "ping": MonitorType.PING,
     "http": MonitorType.HTTP,
     "json-query": MonitorType.JSON_QUERY,
+    "port": MonitorType.PORT,
 }
 
 
@@ -59,6 +60,15 @@ def build_desired_monitors(inventory):
                         f"{monitor['name']}"
                     )
 
+                if (
+                    monitor_type == "port"
+                    and not monitor.get("port")
+                ):
+                    raise ValueError(
+                        f"Monitor {monitor['name']}: "
+                        f"type 'port' needs a 'port'"
+                    )
+
                 headers = expand_env(
                     monitor.get("headers")
                 )
@@ -90,6 +100,7 @@ def build_desired_monitors(inventory):
                         "expectedValue": monitor.get(
                             "expectedValue"
                         ),
+                        "port": monitor.get("port"),
                     }
                 )
 
@@ -170,6 +181,12 @@ def create_monitor(api, desired, dry_run):
         f"{desired['target']}"
     )
 
+    if desired["type"] == MonitorType.PORT:
+        print(
+            f"          port:     "
+            f"{desired['port']}"
+        )
+
     if desired["headers"] is not None:
         print(
             "          headers:  "
@@ -210,9 +227,16 @@ def create_monitor(api, desired, dry_run):
         "name": desired["name"],
     }
 
-    if desired["type"] == MonitorType.PING:
+    if desired["type"] in (
+        MonitorType.PING,
+        MonitorType.PORT,
+    ):
 
         kwargs["hostname"] = desired["target"]
+
+    if desired["type"] == MonitorType.PORT:
+
+        kwargs["port"] = desired["port"]
 
     elif desired["type"] in (
         MonitorType.HTTP,
@@ -256,7 +280,10 @@ def update_monitor(
 
     current_type = existing.get("type")
 
-    if expected_type == MonitorType.PING:
+    if expected_type in (
+        MonitorType.PING,
+        MonitorType.PORT,
+    ):
         current_target = existing.get(
             "hostname"
         )
@@ -281,6 +308,17 @@ def update_monitor(
         changes.append(
             f"target: {current_target} -> "
             f"{expected_target}"
+        )
+
+    if (
+        expected_type == MonitorType.PORT
+        and str(existing.get("port"))
+        != str(desired["port"])
+    ):
+
+        changes.append(
+            f"port: {existing.get('port')} -> "
+            f"{desired['port']}"
         )
 
     if expected_type in (
@@ -406,9 +444,16 @@ def update_monitor(
         "name": desired["name"],
     }
 
-    if expected_type == MonitorType.PING:
+    if expected_type in (
+        MonitorType.PING,
+        MonitorType.PORT,
+    ):
 
         kwargs["hostname"] = expected_target
+
+    if expected_type == MonitorType.PORT:
+
+        kwargs["port"] = desired["port"]
 
     elif expected_type in (
         MonitorType.HTTP,

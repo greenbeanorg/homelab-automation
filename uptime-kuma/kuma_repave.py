@@ -55,6 +55,7 @@ TYPE_MAP = {
     "ping": MonitorType.PING,
     "http": MonitorType.HTTP,
     "json-query": MonitorType.JSON_QUERY,
+    "port": MonitorType.PORT,
 }
 
 
@@ -88,6 +89,11 @@ def build_desired_monitors(inventory):
                         f"for {monitor['name']}"
                     )
 
+                if monitor_type == "port" and not monitor.get("port"):
+                    raise ValueError(
+                        f"Monitor {monitor['name']}: type 'port' needs a 'port'"
+                    )
+
                 headers = expand_env(monitor.get("headers"))
                 accepted_statuscodes = monitor.get(
                     "accepted_statuscodes", ["200-299"]
@@ -108,6 +114,7 @@ def build_desired_monitors(inventory):
                             "jsonPathOperator", "=="
                         ),
                         "expectedValue": monitor.get("expectedValue"),
+                        "port": monitor.get("port"),
                     }
                 )
 
@@ -237,6 +244,9 @@ def create_monitor(api, desired, dry_run):
     print(f"          type:     {desired['type_name']}")
     print(f"          target:   {desired['target']}")
 
+    if desired["type"] == MonitorType.PORT:
+        print(f"          port:     {desired['port']}")
+
     if desired["headers"] is not None:
         print("          headers:  [configured]")
 
@@ -253,8 +263,10 @@ def create_monitor(api, desired, dry_run):
 
     kwargs = {"type": desired["type"], "name": desired["name"]}
 
-    if desired["type"] == MonitorType.PING:
+    if desired["type"] in (MonitorType.PING, MonitorType.PORT):
         kwargs["hostname"] = desired["target"]
+    if desired["type"] == MonitorType.PORT:
+        kwargs["port"] = desired["port"]
     elif desired["type"] in (MonitorType.HTTP, MonitorType.JSON_QUERY):
         kwargs["url"] = desired["target"]
         kwargs["accepted_statuscodes"] = desired["accepted_statuscodes"]
