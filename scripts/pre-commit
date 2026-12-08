@@ -77,8 +77,6 @@ fi
 
 # Placeholders that are always acceptable, plus env-lookup idioms — code that
 # READS a secret from the environment is the correct pattern, not a leak.
-#allow='(10\.x\.x\.|x\.x\.x|<[a-zA-Z_ -]+>|\$\{[A-Z_]+\}|XXXX|REDACTED|CHANGEME|example\.com|your-|<your'
-#allow+='|os\.getenv|os\.environ|getenv\(|environ\[|process\.env|System\.getenv|\bENV\[)'
 allow='(10\.x\.x\.|x\.x\.x|<[a-zA-Z_ -]+>|\$\{[A-Z_]+\}|XXXX|REDACTED|CHANGEME|example\.com|your-|<your'
 allow+='|os\.getenv|os\.environ|getenv\(|environ\[|process\.env|System\.getenv|\bENV\['
 # Terraform: value is ONLY a variable reference (anchored; locals and trailing text not allowed)
