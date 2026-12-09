@@ -5,7 +5,7 @@ ntfy:
   baseurl: https://ntfy.sh          # or your self-hosted ntfy URL
   # auth lives in auth.yml (gitignored); both files are merged at startup
   notification:
-    topic: CHANGE-ME-homelab-alerts
+    # topic lives in auth.yml (gitignored) — on ntfy.sh the topic is a credential
     priority: |
       status == "firing" ? "high" : "default"
     tags:

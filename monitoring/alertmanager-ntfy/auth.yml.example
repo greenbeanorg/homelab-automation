@@ -1,4 +1,7 @@
-# Copy to auth.yml (gitignored). Delete the ntfy block if your topic needs no auth.
+# Copy to auth.yml (gitignored). Merged with config.yml at startup.
+# On public ntfy.sh the topic name IS the credential — never commit it.
 ntfy:
-  auth:
-    token: "<ntfy-token>"
+  notification:
+    topic: "<ntfy-topic>"
+  # auth:            # only for a self-hosted ntfy with access control
+  #   token: "<ntfy-token>"
