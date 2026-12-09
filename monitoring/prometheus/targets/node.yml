@@ -15,7 +15,7 @@
 
 # Linux guests / boxes
 - targets: ["10.79.20.112:9100"]
-  labels: { instance: tolliver, role: monitoring }
+  labels: { instance: adams, role: monitoring }
 - targets: ["10.79.20.111:9100"]
   labels: { instance: ellsworth, role: docker }
 - targets: ["10.79.20.110:9100"]

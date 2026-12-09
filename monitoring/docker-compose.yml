@@ -1,4 +1,4 @@
-# Homelab monitoring stack — runs on tolliver (10.79.20.112, VLAN 20 SERVERS)
+# Homelab monitoring stack — runs on adams (10.79.20.112, VLAN 20 SERVERS)
 # Pin image tags after the first successful pull (docker compose images).
 services:
   prometheus:

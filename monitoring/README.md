@@ -1,7 +1,7 @@
 # monitoring
 
 Prometheus + Alertmanager + Grafana for the home site, running in Docker Compose on
-`tolliver` (10.79.20.112, VLAN 20). Dry run for the zombie-pve client monitoring build.
+`adams` (10.79.20.112, VLAN 20). Dry run for the zombie-pve client monitoring build.
 
 | Component | Port | Purpose |
 |---|---|---|
