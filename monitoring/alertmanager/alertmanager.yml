@@ -1,0 +1,18 @@
+route:
+  receiver: ntfy
+  group_by: [alertname, instance]
+  group_wait: 30s        # wait to batch alerts that fire together
+  group_interval: 5m     # min gap before notifying about new alerts in an existing group
+  repeat_interval: 4h    # re-notify if still firing
+
+inhibit_rules:
+  # If a host is down, don't also page for every probe against it.
+  - source_matchers: [alertname="TargetDown"]
+    target_matchers: [alertname="ProbeFailed"]
+    equal: [instance]
+
+receivers:
+  - name: ntfy
+    webhook_configs:
+      - url: http://alertmanager-ntfy:8000/hook
+        send_resolved: true

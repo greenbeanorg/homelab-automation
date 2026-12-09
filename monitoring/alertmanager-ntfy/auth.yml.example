@@ -1,0 +1,4 @@
+# Copy to auth.yml (gitignored). Delete the ntfy block if your topic needs no auth.
+ntfy:
+  auth:
+    token: "<ntfy-token>"

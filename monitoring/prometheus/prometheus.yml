@@ -1,0 +1,133 @@
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+  external_labels:
+    site: home
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  # --- the stack itself -------------------------------------------------------
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: alertmanager
+    static_configs:
+      - targets: ["alertmanager:9093"]
+
+  # --- node_exporter on every host (Linux, FreeBSD, OPNsense) -----------------
+  # Targets live in a separate file so Ansible can generate it later;
+  # Prometheus re-reads it on change, no reload needed.
+  - job_name: node
+    file_sd_configs:
+      - files: ["/etc/prometheus/targets/node.yml"]
+
+  # --- Proxmox API (per-guest CPU/mem/disk, storage, node status) -------------
+  # Hosts are unclustered, so each has its own API token = its own pve.yml module.
+  # __param_* labels become URL query params on the scrape.
+  - job_name: pve
+    metrics_path: /pve
+    params:
+      cluster: ["1"]
+      node: ["1"]
+    static_configs:
+      - targets: ["10.79.10.5"]
+        labels: { __param_module: swearengen, instance: swearengen }
+      - targets: ["10.79.10.10"]
+        labels: { __param_module: wu, instance: wu }
+      - targets: ["10.79.10.25"]
+        labels: { __param_module: garrett, instance: garrett }
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - target_label: __address__
+        replacement: pve-exporter:9221
+
+  # --- UPS via NUT on pi2b ----------------------------------------------------
+  - job_name: nut
+    metrics_path: /ups_metrics
+    params:
+      ups: ["cyberpower"]          # confirm with: upsc -l   (on pi2b)
+    static_configs:
+      - targets: ["nut-exporter:9199"]
+        labels: { instance: pi2b-ups }
+
+  # --- Blackbox probes: the "is it actually working" view ---------------------
+  # Same relabel pattern for all three: the listed target becomes ?target=,
+  # and the scrape itself goes to the blackbox container.
+  - job_name: blackbox_http
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets:
+          - https://tasks.greenbean.org          # public, real cert -> cert expiry alert
+        labels: { exposure: public }
+      - targets:
+          - http://10.79.20.110:32400/identity   # Plex (no token needed on /identity)
+          - http://10.79.20.30:8123              # Home Assistant
+          - http://10.79.20.111:3001             # Uptime Kuma
+        labels: { exposure: internal }
+    relabel_configs: &blackbox_relabel
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115
+
+  - job_name: blackbox_http_selfsigned
+    metrics_path: /probe
+    params:
+      module: [http_2xx_insecure]
+    static_configs:
+      - targets:                                 # Skep web UI/API (self-signed)
+          - https://10.79.20.81:8443             # smith
+          - https://10.79.20.82:8443             # langrishe
+          - https://10.79.20.83:8443             # star
+          - https://10.79.20.84:8443             # blazanov
+        labels: { exposure: internal, app: skep }
+    relabel_configs: *blackbox_relabel
+
+  # tasks.greenbean.org resolves to kk1's public IP, so the public probe above tests the
+  # whole chain (DNS -> kk1 -> WireGuard -> k3s ingress). This one hits the ingress directly
+  # on the LAN with the right Host header, so a failure can be pinned to one side or the other.
+  # Uncomment once the ingress IP is confirmed.
+  # - job_name: blackbox_http_tasks_internal
+  #   metrics_path: /probe
+  #   params:
+  #     module: [http_tasks_internal]
+  #   static_configs:
+  #     - targets: ["https://10.79.20.XX"]        # k3s ingress / LB IP on garrett
+  #       labels: { exposure: internal, app: tasks }
+  #   relabel_configs: *blackbox_relabel
+
+  - job_name: blackbox_icmp
+    metrics_path: /probe
+    params:
+      module: [icmp]
+    static_configs:
+      - targets:                                 # gear that can't run node_exporter
+          - 10.79.10.2                           # MikroTik CRS310
+          - 10.79.10.3                           # EAP610
+          - 10.79.10.6                           # TL-SG108E
+          - 10.79.20.20                          # TrueNAS (until it gets a real exporter)
+          - 10.79.20.30                          # nuttal / HAOS
+    relabel_configs: *blackbox_relabel
+
+  - job_name: blackbox_dns
+    metrics_path: /probe
+    params:
+      module: [dns_local]
+    static_configs:
+      - targets:
+          - 10.79.10.250                         # Pi-hole primary (XU4)
+          - 10.79.10.249                         # Pi-hole secondary (LXC on wu)
+    relabel_configs: *blackbox_relabel

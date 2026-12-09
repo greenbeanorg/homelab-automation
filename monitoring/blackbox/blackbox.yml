@@ -1,0 +1,42 @@
+modules:
+  http_2xx:
+    prober: http
+    timeout: 10s
+    http:
+      preferred_ip_protocol: ip4
+
+  http_2xx_insecure:          # self-signed certs (Skep UIs)
+    prober: http
+    timeout: 10s
+    http:
+      preferred_ip_protocol: ip4
+      tls_config:
+        insecure_skip_verify: true
+
+  http_tasks_internal:        # k3s ingress hit by IP, routed by Host header
+    prober: http
+    timeout: 10s
+    http:
+      preferred_ip_protocol: ip4
+      headers:
+        Host: tasks.greenbean.org
+      tls_config:
+        server_name: tasks.greenbean.org   # SNI, so ingress serves the right cert
+        insecure_skip_verify: true
+
+  icmp:
+    prober: icmp
+    timeout: 5s
+    icmp:
+      preferred_ip_protocol: ip4
+
+  dns_local:                  # proves Pi-hole -> local records path works
+    prober: dns
+    timeout: 5s
+    dns:
+      preferred_ip_protocol: ip4
+      query_name: swearengen.greenbean.org
+      query_type: A
+      valid_rcodes: [NOERROR]
+      validate_answer_rrs:
+        fail_if_not_matches_regexp: [".*10\\.79\\.10\\.5"]

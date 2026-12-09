@@ -1,0 +1,19 @@
+# Copy to pve.yml (gitignored). One module per Proxmox host because they're
+# unclustered — each host issues its own API token.
+swearengen:
+  user: prometheus@pve
+  token_name: monitoring
+  token_value: "<proxmox-token-secret>"
+  verify_ssl: false
+
+wu:
+  user: prometheus@pve
+  token_name: monitoring
+  token_value: "<proxmox-token-secret>"
+  verify_ssl: false
+
+garrett:
+  user: prometheus@pve
+  token_name: monitoring
+  token_value: "<proxmox-token-secret>"
+  verify_ssl: false

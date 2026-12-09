@@ -1,0 +1,40 @@
+# node_exporter targets (port 9100). Setting `instance` here makes dashboards
+# show hostnames instead of IP:port. Edit freely — Prometheus picks up changes live.
+
+# Proxmox hosts (VLAN 10 MGMT — needs OPNsense rule SERVERS -> MGMT tcp/9100)
+- targets: ["10.79.10.5:9100"]
+  labels: { instance: swearengen, role: proxmox }
+- targets: ["10.79.10.10:9100"]
+  labels: { instance: wu, role: proxmox }
+- targets: ["10.79.10.25:9100"]
+  labels: { instance: garrett, role: proxmox }
+
+# Firewall (os-node_exporter plugin)
+- targets: ["10.79.10.1:9100"]
+  labels: { instance: opnsense, role: firewall }
+
+# Linux guests / boxes
+- targets: ["10.79.20.112:9100"]
+  labels: { instance: tolliver, role: monitoring }
+- targets: ["10.79.20.111:9100"]
+  labels: { instance: ellsworth, role: docker }
+- targets: ["10.79.20.110:9100"]
+  labels: { instance: farnum, role: media }
+- targets: ["10.79.20.80:9100"]
+  labels: { instance: merrick, role: dev }
+- targets: ["10.79.20.101:9100"]
+  labels: { instance: pi2b, role: nut }
+- targets: ["10.79.10.15:9100"]                # OpenBSD guest on wu
+  labels: { instance: utter, role: infra, os: openbsd }
+- targets: ["10.99.0.1:9100"]                 # over WireGuard
+  labels: { instance: kk1, role: vpn-hub }
+
+# Skep lab nodes (FreeBSD 15.1)
+- targets: ["10.79.20.81:9100"]
+  labels: { instance: smith, role: skep, os: freebsd }
+- targets: ["10.79.20.82:9100"]
+  labels: { instance: langrishe, role: skep, os: freebsd }
+- targets: ["10.79.20.83:9100"]
+  labels: { instance: star, role: skep, os: freebsd }
+- targets: ["10.79.20.84:9100"]
+  labels: { instance: blazanov, role: skep, os: freebsd }

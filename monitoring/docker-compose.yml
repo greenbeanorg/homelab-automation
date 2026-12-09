@@ -1,0 +1,89 @@
+# Homelab monitoring stack — runs on tolliver (10.79.20.112, VLAN 20 SERVERS)
+# Pin image tags after the first successful pull (docker compose images).
+services:
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d
+      - --web.enable-lifecycle          # allows: curl -X POST localhost:9090/-/reload
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+
+  alertmanager:
+    image: prom/alertmanager:latest
+    container_name: alertmanager
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    volumes:
+      - ./alertmanager:/etc/alertmanager:ro
+      - alertmanager-data:/alertmanager
+    ports:
+      - "9093:9093"
+
+  # Alertmanager has no native ntfy receiver; this bridge turns its webhook into ntfy pushes.
+  alertmanager-ntfy:
+    image: ghcr.io/alexbakker/alertmanager-ntfy:latest
+    container_name: alertmanager-ntfy
+    restart: unless-stopped
+    command: ["--configs", "/etc/alertmanager-ntfy/config.yml,/etc/alertmanager-ntfy/auth.yml"]
+    volumes:
+      - ./alertmanager-ntfy:/etc/alertmanager-ntfy:ro
+    # no published port: only alertmanager talks to it, over the compose network
+
+  grafana:
+    image: grafana/grafana-oss:latest
+    container_name: grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GF_ADMIN_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+
+  blackbox:
+    image: prom/blackbox-exporter:latest
+    container_name: blackbox
+    restart: unless-stopped
+    command: ["--config.file=/etc/blackbox/blackbox.yml"]
+    volumes:
+      - ./blackbox:/etc/blackbox:ro
+    # blackbox runs as nobody; this lets it send unprivileged ICMP instead of needing root
+    sysctls:
+      net.ipv4.ping_group_range: "0 2147483647"
+    ports:
+      - "9115:9115"
+
+  pve-exporter:
+    image: prompve/prometheus-pve-exporter:latest
+    container_name: pve-exporter
+    restart: unless-stopped
+    volumes:
+      - ./pve.yml:/etc/prometheus/pve.yml:ro   # gitignored, holds API tokens
+    ports:
+      - "9221:9221"
+
+  nut-exporter:
+    image: ghcr.io/druggeri/nut_exporter:latest
+    container_name: nut-exporter
+    restart: unless-stopped
+    environment:
+      NUT_EXPORTER_SERVER: 10.79.20.101        # pi2b (NUT primary)
+    ports:
+      - "9199:9199"
+
+volumes:
+  prometheus-data:
+  alertmanager-data:
+  grafana-data:

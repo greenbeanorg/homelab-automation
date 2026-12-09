@@ -1,0 +1,20 @@
+http:
+  addr: :8000
+
+ntfy:
+  baseurl: https://ntfy.sh          # or your self-hosted ntfy URL
+  # auth lives in auth.yml (gitignored); both files are merged at startup
+  notification:
+    topic: CHANGE-ME-homelab-alerts
+    priority: |
+      status == "firing" ? "high" : "default"
+    tags:
+      - tag: white_check_mark
+        condition: status == "resolved"
+      - tag: rotating_light
+        condition: status == "firing"
+    templates:
+      title: |
+        {{ if eq .Status "resolved" }}Resolved: {{ end }}{{ index .Annotations "summary" }}
+      description: |
+        {{ index .Annotations "description" }}
