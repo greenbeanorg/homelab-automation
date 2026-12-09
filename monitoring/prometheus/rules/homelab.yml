@@ -7,7 +7,7 @@ groups:
         for: 5m
         labels: { severity: critical }
         annotations:
-          summary: "{{ $labels.instance }} ({{ $labels.job }}) is down"
+          summary: "{{ $labels.instance }} ({{ $labels.job }}) scrape failing"
           description: "Prometheus has failed to scrape {{ $labels.instance }} for 5 minutes."
 
       # Blackbox: scrape can succeed while the probe itself fails, so check probe_success.
