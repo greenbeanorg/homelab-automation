@@ -81,6 +81,7 @@ services:
     restart: unless-stopped
     environment:
       NUT_EXPORTER_SERVER: 10.79.20.101        # pi2b (NUT primary)
+      NUT_EXPORTER_VARIABLES: battery.charge,battery.runtime,battery.voltage,input.voltage,ups.load,ups.status
     ports:
       - "9199:9199"
 
