@@ -26,6 +26,24 @@ def stat(title, expr, x, y, w=3, h=3, unit="none", thresholds=None, mappings=Non
             "options": {"colorMode": "value", "graphMode": graph, "justifyMode": "center", "wideLayout": True,
                         "textMode": "value", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False}}}
 
+def ts(title, expr, legend, x, w, unit, desc="", mx=None):
+    d = {"unit": unit, "color": {"mode": "palette-classic-by-name"},
+         "custom": {"lineWidth": 2, "fillOpacity": 0, "showPoints": "never", "spanNulls": True}}
+    if mx is not None: d["max"] = mx; d["min"] = 0
+    return {"id": nid(), "type": "timeseries", "title": title, "description": desc, "datasource": DS,
+            "gridPos": {"x": x, "y": y, "w": w, "h": 9},
+            "targets": [tgt(expr, "A", legend=legend)] if isinstance(expr, str) else expr,
+            "fieldConfig": {"defaults": d, "overrides": []},
+            "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": True},
+                        "tooltip": {"mode": "multi", "sort": "desc"}}}
+
+def fit_h(rows):
+    px = rows * 36 + 36 + 48
+    return max(4, -(-(px + 8) // 38))
+
+HOST_ROWS = 15     # node_exporter targets — bump when you add hosts
+GUEST_ROWS = 28    # VMs + LXCs across the three Proxmox hosts — bump when you add guests
+
 def row(title, y):
     return {"id": nid(), "type": "row", "title": title, "collapsed": False, "gridPos": {"x": 0, "y": y, "w": 24, "h": 1}, "panels": []}
 
@@ -66,6 +84,18 @@ panels += [
          thresholds=thr((None, RED), (300, ORANGE), (900, GREEN))),
 ]
 y += 3
+wan = ts("OPNsense WAN throughput",
+       [tgt('8 * rate(node_network_receive_bytes_total{instance="opnsense",device="vtnet1"}[$__rate_interval])', "A", legend="Download"),
+        tgt('8 * rate(node_network_transmit_bytes_total{instance="opnsense",device="vtnet1"}[$__rate_interval])', "B", legend="Upload")],
+       None, 0, 24, "bps", desc="vtnet1 = WAN on the OPNsense VM.")
+wan["gridPos"]["h"] = 7
+wan["fieldConfig"]["defaults"]["custom"].update({"fillOpacity": 18, "gradientMode": "opacity"})
+wan["fieldConfig"]["overrides"] = [
+    {"matcher": {"id": "byName", "options": "Download"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": A["cyan"]}}]},
+    {"matcher": {"id": "byName", "options": "Upload"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": A["purple"]}}]},
+]
+panels.append(wan)
+y += 7
 
 # ---- Host table ------------------------------------------------------------
 panels.append(row("Hosts", y)); y += 1
@@ -88,7 +118,7 @@ pct_gauge = lambda name: {"matcher": {"id": "byName", "options": name}, "propert
 host_table = {
     "id": nid(), "type": "table", "title": "Hosts", "datasource": DS,
     "description": "One row per node_exporter target. Click a host for its Node Exporter Full dashboard.",
-    "gridPos": {"x": 0, "y": y, "w": 24, "h": 12}, "targets": host_targets,
+    "gridPos": {"x": 0, "y": y, "w": 24, "h": fit_h(HOST_ROWS)}, "targets": host_targets,
     "transformations": [
         {"id": "merge", "options": {}},
         {"id": "organize", "options": {
@@ -118,7 +148,7 @@ host_table = {
     ]},
     "options": {"showHeader": True, "cellHeight": "sm", "footer": {"show": False}},
 }
-panels.append(host_table); y += 12
+panels.append(host_table); y += fit_h(HOST_ROWS)
 
 # ---- Probes ----------------------------------------------------------------
 panels.append(row("Service probes", y)); y += 1
@@ -136,20 +166,10 @@ y += 9
 
 # ---- Trends ------------------------------------------------------------------
 panels.append(row("Trends", y)); y += 1
-def ts(title, expr, legend, x, w, unit, desc="", mx=None):
-    d = {"unit": unit, "color": {"mode": "palette-classic-by-name"},
-         "custom": {"lineWidth": 2, "fillOpacity": 0, "showPoints": "never", "spanNulls": True}}
-    if mx is not None: d["max"] = mx; d["min"] = 0
-    return {"id": nid(), "type": "timeseries", "title": title, "description": desc, "datasource": DS,
-            "gridPos": {"x": x, "y": y, "w": w, "h": 9},
-            "targets": [tgt(expr, "A", legend=legend)] if isinstance(expr, str) else expr,
-            "fieldConfig": {"defaults": d, "overrides": []},
-            "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": True},
-                        "tooltip": {"mode": "multi", "sort": "desc"}}}
 panels.append({
     "id": nid(), "type": "state-timeline", "title": "CPU busy per host", "datasource": DS,
     "description": "Each row is a host; colour is CPU busy %. Blue = idle, cyan = working, yellow/red = hot.",
-    "gridPos": {"x": 0, "y": y, "w": 14, "h": 11},
+    "gridPos": {"x": 0, "y": y, "w": 24, "h": 11},
     "targets": [tgt('100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{job="node",mode="idle"}[$__rate_interval])))', "A", legend="{{instance}}")],
     "fieldConfig": {"defaults": {"unit": "percent", "decimals": 0, "min": 0, "max": 100, "color": {"mode": "thresholds"},
         "thresholds": thr((None, A["blue"]), (10, A["bblue"]), (40, A["bcyan"]), (75, A["yellow"]), (90, A["bred"])),
@@ -157,17 +177,6 @@ panels.append({
     "options": {"showValue": "never", "mergeValues": False, "rowHeight": 0.85, "alignValue": "left",
                 "legend": {"showLegend": True, "displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "single"}},
 })
-wan = ts("OPNsense WAN throughput",
-       [tgt('8 * rate(node_network_receive_bytes_total{instance="opnsense",device="vtnet1"}[$__rate_interval])', "A", legend="Download"),
-        tgt('8 * rate(node_network_transmit_bytes_total{instance="opnsense",device="vtnet1"}[$__rate_interval])', "B", legend="Upload")],
-       None, 14, 10, "bps", desc="vtnet1 = WAN on the OPNsense VM.")
-wan["gridPos"]["h"] = 11
-wan["fieldConfig"]["defaults"]["custom"].update({"fillOpacity": 18, "gradientMode": "opacity"})
-wan["fieldConfig"]["overrides"] = [
-    {"matcher": {"id": "byName", "options": "Download"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": A["cyan"]}}]},
-    {"matcher": {"id": "byName", "options": "Upload"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": A["purple"]}}]},
-]
-panels.append(wan)
 y += 11
 
 # ---- Proxmox guests ----------------------------------------------------------
@@ -182,7 +191,7 @@ pve_targets = [
 ]
 panels.append({
     "id": nid(), "type": "table", "title": "Guests on swearengen, wu and garrett", "datasource": DS,
-    "gridPos": {"x": 0, "y": y, "w": 24, "h": 12}, "targets": pve_targets,
+    "gridPos": {"x": 0, "y": y, "w": 24, "h": fit_h(GUEST_ROWS)}, "targets": pve_targets,
     "transformations": [
         {"id": "merge", "options": {}},
         {"id": "organize", "options": {
@@ -190,6 +199,7 @@ panels.append({
             "indexByName": {"instance": 0, "name": 1, "id": 2, "type": 3, "Value #B": 4, "Value #C": 5, "Value #D": 6, "Value #E": 7},
             "renameByName": {"instance": "Node", "name": "Guest", "id": "ID", "type": "Type", "Value #B": "State",
                              "Value #C": "CPU", "Value #D": "Memory", "Value #E": "Uptime"}}},
+        {"id": "sortBy", "options": {"sort": [{"field": "Guest"}]}},
         {"id": "sortBy", "options": {"sort": [{"field": "Node"}]}},
     ],
     "fieldConfig": {"defaults": {"custom": {"align": "auto"}}, "overrides": [
