@@ -1,6 +1,10 @@
 import json
 DS = {"type": "prometheus", "uid": "prometheus"}
-GREEN, AMBER, ORANGE, RED = "#56A64B", "#F2CC0C", "#FF9830", "#E02F44"
+# Classic 16-colour VGA/ANSI palette (BBS era). Status keeps its meaning: bright green / yellow / bright red.
+A = {"blue": "#0000AA", "green": "#00AA00", "cyan": "#00AAAA", "red": "#AA0000", "magenta": "#AA00AA",
+     "lgray": "#AAAAAA", "dgray": "#555555", "bblue": "#5555FF", "bgreen": "#55FF55", "bcyan": "#55FFFF",
+     "bred": "#FF5555", "bmagenta": "#FF55FF", "yellow": "#FFFF55", "white": "#FFFFFF", "purple": "#AA55FF"}
+GREEN, AMBER, ORANGE, RED = A["bgreen"], A["yellow"], A["yellow"], A["bred"]
 pid = 0
 def nid():
     global pid; pid += 1; return pid
@@ -13,13 +17,13 @@ def tgt(expr, ref, legend=None, instant=False, fmt=None):
 def thr(*steps):
     return {"mode": "absolute", "steps": [{"color": c, "value": v} for v, c in steps]}
 
-def stat(title, expr, x, y, w=4, h=4, unit="none", thresholds=None, mappings=None, desc=""):
+def stat(title, expr, x, y, w=3, h=3, unit="none", thresholds=None, mappings=None, desc="", graph="none"):
     return {"id": nid(), "type": "stat", "title": title, "description": desc, "datasource": DS,
             "gridPos": {"x": x, "y": y, "w": w, "h": h},
-            "targets": [tgt(expr, "A", instant=True)],
+            "targets": [tgt(expr, "A", instant=(graph == "none"))],
             "fieldConfig": {"defaults": {"unit": unit, "thresholds": thresholds or thr((None, GREEN)),
                                           "mappings": mappings or [], "color": {"mode": "thresholds"}}, "overrides": []},
-            "options": {"colorMode": "background", "graphMode": "none", "justifyMode": "center",
+            "options": {"colorMode": "value", "graphMode": graph, "justifyMode": "center", "wideLayout": True,
                         "textMode": "value", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False}}}
 
 def row(title, y):
@@ -27,24 +31,41 @@ def row(title, y):
 
 panels = []
 y = 0
+import pyfiglet
+art = pyfiglet.figlet_format("GREENBEAN", font="ansi_shadow").rstrip("\n").split("\n")
+ramp = [A["magenta"], A["purple"], A["bmagenta"], A["bblue"], A["cyan"], A["bcyan"]]
+lines = "".join(f'<span style="color:{ramp[i % len(ramp)]}">{l}</span>\n' for i, l in enumerate(art))
+banner_html = ('<pre style="font-family:monospace;font-size:11px;line-height:1.05;margin:0;background:none;border:none">'
+               + lines +
+               f'<span style="color:{A["dgray"]}">░▒▓</span><span style="color:{A["lgray"]}"> greenbean.org :: homelab ops :: '
+               f'</span><span style="color:{A["bcyan"]}">prometheus</span><span style="color:{A["lgray"]}"> / </span>'
+               f'<span style="color:{A["bmagenta"]}">grafana</span><span style="color:{A["dgray"]}"> ▓▒░</span></pre>')
+panels.append({"id": nid(), "type": "text", "title": "", "transparent": True,
+               "gridPos": {"x": 0, "y": y, "w": 24, "h": 4},
+               "options": {"mode": "html", "content": banner_html}})
+y += 4
 panels.append(row("Fleet at a glance", y)); y += 1
 zero_good = thr((None, GREEN), (1, RED))
+neutral_m = thr((None, A["bmagenta"]))
+neutral_c = thr((None, A["bcyan"]))
 panels += [
-    stat("Scrape targets down", 'count(up == 0) or vector(0)', 0, y, thresholds=zero_good,
+    stat("Hosts monitored", 'count(up{job="node"})', 0, y, thresholds=neutral_m),
+    stat("Targets down", 'count(up == 0) or vector(0)', 3, y, thresholds=zero_good,
          desc="Targets Prometheus cannot scrape. Scrape failing, not necessarily host down."),
-    stat("Alerts firing", 'count(ALERTS{alertstate="firing"}) or vector(0)', 4, y, thresholds=zero_good),
-    stat("Probes failing", 'count(probe_success == 0) or vector(0)', 8, y, thresholds=zero_good,
+    stat("Alerts firing", 'count(ALERTS{alertstate="firing"}) or vector(0)', 6, y, thresholds=zero_good),
+    stat("Probes failing", 'count(probe_success == 0) or vector(0)', 9, y, thresholds=zero_good,
          desc="Blackbox HTTP / ICMP / DNS probes currently failing."),
-    stat("UPS battery", 'max(network_ups_tools_battery_charge)', 12, y, unit="percent",
-         thresholds=thr((None, RED), (30, ORANGE), (60, GREEN))),
-    stat("UPS runtime", 'max(network_ups_tools_battery_runtime)', 16, y, unit="s",
-         thresholds=thr((None, RED), (300, ORANGE), (900, GREEN))),
-    stat("UPS power", 'max(network_ups_tools_ups_status{flag="OB"})', 20, y,
+    stat("Guests running", 'count(pve_up{id=~"qemu/.*|lxc/.*"} == 1)', 12, y, thresholds=neutral_c),
+    stat("UPS power", 'max(network_ups_tools_ups_status{flag="OB"})', 15, y,
          thresholds=thr((None, GREEN), (1, RED)),
          mappings=[{"type": "value", "options": {"0": {"text": "On mains", "color": GREEN},
                                                  "1": {"text": "ON BATTERY", "color": RED}}}]),
+    stat("UPS battery", 'max(network_ups_tools_battery_charge)', 18, y, unit="percent", graph="area",
+         thresholds=thr((None, RED), (30, ORANGE), (60, GREEN))),
+    stat("UPS runtime", 'max(network_ups_tools_battery_runtime)', 21, y, unit="s", graph="area",
+         thresholds=thr((None, RED), (300, ORANGE), (900, GREEN))),
 ]
-y += 4
+y += 3
 
 # ---- Host table ------------------------------------------------------------
 panels.append(row("Hosts", y)); y += 1
@@ -62,12 +83,12 @@ host_targets = [
 ]
 pct_gauge = lambda name: {"matcher": {"id": "byName", "options": name}, "properties": [
     {"id": "unit", "value": "percent"}, {"id": "decimals", "value": 0}, {"id": "min", "value": 0}, {"id": "max", "value": 100},
-    {"id": "custom.cellOptions", "value": {"type": "gauge", "mode": "basic", "valueDisplayMode": "text"}},
-    {"id": "thresholds", "value": thr((None, GREEN), (75, ORANGE), (90, RED))}, {"id": "color", "value": {"mode": "thresholds"}}]}
+    {"id": "custom.cellOptions", "value": {"type": "gauge", "mode": "lcd", "valueDisplayMode": "text"}},
+    {"id": "thresholds", "value": thr((None, A["bblue"]), (60, A["bcyan"]), (75, A["yellow"]), (90, A["bred"]))}, {"id": "color", "value": {"mode": "thresholds"}}]}
 host_table = {
     "id": nid(), "type": "table", "title": "Hosts", "datasource": DS,
     "description": "One row per node_exporter target. Click a host for its Node Exporter Full dashboard.",
-    "gridPos": {"x": 0, "y": y, "w": 24, "h": 13}, "targets": host_targets,
+    "gridPos": {"x": 0, "y": y, "w": 24, "h": 12}, "targets": host_targets,
     "transformations": [
         {"id": "merge", "options": {}},
         {"id": "organize", "options": {
@@ -84,18 +105,20 @@ host_table = {
             {"id": "links", "value": [{"title": "Open ${__data.fields.Host} in Node Exporter Full",
               "url": "/d/rYdddlPWk/node-exporter-full?var-job=node&var-nodename=${__data.fields.Hostname}&var-node=${__data.fields.Host}"}]},
             {"id": "custom.width", "value": 130}]},
+        {"matcher": {"id": "byName", "options": "Hostname"}, "properties": [{"id": "custom.hidden", "value": True}]},
+        {"matcher": {"id": "byName", "options": "OS"}, "properties": [{"id": "custom.width", "value": 110}]},
         {"matcher": {"id": "byName", "options": "Status"}, "properties": [
             {"id": "mappings", "value": [{"type": "value", "options": {
-                "1": {"text": "UP", "color": GREEN}, "0": {"text": "DOWN", "color": RED}}}]},
-            {"id": "custom.cellOptions", "value": {"type": "color-background", "mode": "basic"}},
-            {"id": "custom.width", "value": 90}]},
+                "1": {"text": "● UP", "color": GREEN}, "0": {"text": "● DOWN", "color": RED}}}]},
+            {"id": "custom.cellOptions", "value": {"type": "color-text"}},
+            {"id": "custom.width", "value": 100}]},
         pct_gauge("CPU"), pct_gauge("Memory"), pct_gauge("Root disk"),
         {"matcher": {"id": "byName", "options": "Load 1m"}, "properties": [{"id": "decimals", "value": 2}]},
         {"matcher": {"id": "byName", "options": "Uptime"}, "properties": [{"id": "unit", "value": "dtdurations"}]},
     ]},
     "options": {"showHeader": True, "cellHeight": "sm", "footer": {"show": False}},
 }
-panels.append(host_table); y += 13
+panels.append(host_table); y += 12
 
 # ---- Probes ----------------------------------------------------------------
 panels.append(row("Service probes", y)); y += 1
@@ -103,8 +126,8 @@ panels.append({
     "id": nid(), "type": "state-timeline", "title": "Blackbox probes (HTTP / ICMP / DNS)", "datasource": DS,
     "gridPos": {"x": 0, "y": y, "w": 24, "h": 9},
     "targets": [tgt('probe_success', "A", legend="{{instance}}")],
-    "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "thresholds": thr((None, RED), (1, GREEN)),
-        "mappings": [{"type": "value", "options": {"0": {"text": "DOWN", "color": RED}, "1": {"text": "UP", "color": GREEN}}}],
+    "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "thresholds": thr((None, RED), (1, A["green"])),
+        "mappings": [{"type": "value", "options": {"0": {"text": "DOWN", "color": RED}, "1": {"text": "UP", "color": A["green"]}}}],
         "custom": {"fillOpacity": 80, "lineWidth": 0}}, "overrides": []},
     "options": {"showValue": "never", "mergeValues": True, "rowHeight": 0.8, "alignValue": "left",
                 "legend": {"showLegend": False}, "tooltip": {"mode": "single"}},
@@ -123,17 +146,29 @@ def ts(title, expr, legend, x, w, unit, desc="", mx=None):
             "fieldConfig": {"defaults": d, "overrides": []},
             "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": True},
                         "tooltip": {"mode": "multi", "sort": "desc"}}}
-panels += [
-    ts("CPU busy, top 6 hosts",
-       'topk(6, 100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{job="node",mode="idle"}[$__rate_interval]))))',
-       "{{instance}}", 0, 8, "percent", mx=100),
-    ts("Memory used, top 6 hosts", "topk(6, " + mem + ")", "{{instance}}", 8, 8, "percent", mx=100),
-    ts("OPNsense WAN throughput",
+panels.append({
+    "id": nid(), "type": "state-timeline", "title": "CPU busy per host", "datasource": DS,
+    "description": "Each row is a host; colour is CPU busy %. Blue = idle, cyan = working, yellow/red = hot.",
+    "gridPos": {"x": 0, "y": y, "w": 14, "h": 11},
+    "targets": [tgt('100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{job="node",mode="idle"}[$__rate_interval])))', "A", legend="{{instance}}")],
+    "fieldConfig": {"defaults": {"unit": "percent", "decimals": 0, "min": 0, "max": 100, "color": {"mode": "thresholds"},
+        "thresholds": thr((None, A["blue"]), (10, A["bblue"]), (40, A["bcyan"]), (75, A["yellow"]), (90, A["bred"])),
+        "custom": {"fillOpacity": 90, "lineWidth": 0}}, "overrides": []},
+    "options": {"showValue": "never", "mergeValues": False, "rowHeight": 0.85, "alignValue": "left",
+                "legend": {"showLegend": True, "displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "single"}},
+})
+wan = ts("OPNsense WAN throughput",
        [tgt('8 * rate(node_network_receive_bytes_total{instance="opnsense",device="vtnet1"}[$__rate_interval])', "A", legend="Download"),
         tgt('8 * rate(node_network_transmit_bytes_total{instance="opnsense",device="vtnet1"}[$__rate_interval])', "B", legend="Upload")],
-       None, 16, 8, "bps", desc="vtnet1 = WAN on the OPNsense VM."),
+       None, 14, 10, "bps", desc="vtnet1 = WAN on the OPNsense VM.")
+wan["gridPos"]["h"] = 11
+wan["fieldConfig"]["defaults"]["custom"].update({"fillOpacity": 18, "gradientMode": "opacity"})
+wan["fieldConfig"]["overrides"] = [
+    {"matcher": {"id": "byName", "options": "Download"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": A["cyan"]}}]},
+    {"matcher": {"id": "byName", "options": "Upload"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": A["purple"]}}]},
 ]
-y += 9
+panels.append(wan)
+y += 11
 
 # ---- Proxmox guests ----------------------------------------------------------
 panels.append(row("Proxmox guests", y)); y += 1
@@ -160,7 +195,7 @@ panels.append({
     "fieldConfig": {"defaults": {"custom": {"align": "auto"}}, "overrides": [
         {"matcher": {"id": "byName", "options": "State"}, "properties": [
             {"id": "mappings", "value": [{"type": "value", "options": {
-                "1": {"text": "running", "color": GREEN}, "0": {"text": "stopped", "color": "#8E8E8E"}}}]},
+                "1": {"text": "running", "color": GREEN}, "0": {"text": "stopped", "color": A["dgray"]}}}]},
             {"id": "custom.cellOptions", "value": {"type": "color-text"}}, {"id": "custom.width", "value": 100}]},
         pct_gauge("CPU"), pct_gauge("Memory"),
         {"matcher": {"id": "byName", "options": "Uptime"}, "properties": [{"id": "unit", "value": "dtdurations"}]},
