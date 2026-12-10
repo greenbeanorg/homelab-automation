@@ -70,3 +70,13 @@ groups:
         labels: { severity: warning }
         annotations:
           summary: "Cert for {{ $labels.instance }} expires in {{ $value | humanize }} days"
+
+  - name: meta
+    rules:
+      # Always firing. Alertmanager forwards it to healthchecks.io every minute;
+      # if the pings stop, the alerting pipeline itself is down.
+      - alert: Watchdog
+        expr: vector(1)
+        labels: { severity: none }
+        annotations:
+          summary: "Alerting pipeline heartbeat (should always be firing)"

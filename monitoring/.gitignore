@@ -1,3 +1,4 @@
 .env
 pve.yml
 alertmanager-ntfy/auth.yml
+alertmanager/healthchecks-url

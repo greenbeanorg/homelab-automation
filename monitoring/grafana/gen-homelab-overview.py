@@ -70,7 +70,7 @@ panels += [
     stat("Hosts monitored", 'count(up{job="node"})', 0, y, thresholds=neutral_m),
     stat("Targets down", 'count(up == 0) or vector(0)', 3, y, thresholds=zero_good,
          desc="Targets Prometheus cannot scrape. Scrape failing, not necessarily host down."),
-    stat("Alerts firing", 'count(ALERTS{alertstate="firing"}) or vector(0)', 6, y, thresholds=zero_good),
+    stat("Alerts firing", 'count(ALERTS{alertstate="firing",alertname!="Watchdog"}) or vector(0)', 6, y, thresholds=zero_good),
     stat("Probes failing", 'count(probe_success == 0) or vector(0)', 9, y, thresholds=zero_good,
          desc="Blackbox HTTP / ICMP / DNS probes currently failing."),
     stat("Guests running", 'count(pve_up{id=~"qemu/.*|lxc/.*"} == 1)', 12, y, thresholds=neutral_c),
