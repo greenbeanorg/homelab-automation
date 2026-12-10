@@ -150,35 +150,6 @@ host_table = {
 }
 panels.append(host_table); y += fit_h(HOST_ROWS)
 
-# ---- Probes ----------------------------------------------------------------
-panels.append(row("Service probes", y)); y += 1
-panels.append({
-    "id": nid(), "type": "state-timeline", "title": "Blackbox probes (HTTP / ICMP / DNS)", "datasource": DS,
-    "gridPos": {"x": 0, "y": y, "w": 24, "h": 9},
-    "targets": [tgt('probe_success', "A", legend="{{instance}}")],
-    "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "thresholds": thr((None, RED), (1, A["green"])),
-        "mappings": [{"type": "value", "options": {"0": {"text": "DOWN", "color": RED}, "1": {"text": "UP", "color": A["green"]}}}],
-        "custom": {"fillOpacity": 80, "lineWidth": 0}}, "overrides": []},
-    "options": {"showValue": "never", "mergeValues": True, "rowHeight": 0.8, "alignValue": "left",
-                "legend": {"showLegend": False}, "tooltip": {"mode": "single"}},
-})
-y += 9
-
-# ---- Trends ------------------------------------------------------------------
-panels.append(row("Trends", y)); y += 1
-panels.append({
-    "id": nid(), "type": "state-timeline", "title": "CPU busy per host", "datasource": DS,
-    "description": "Each row is a host; colour is CPU busy %. Blue = idle, cyan = working, yellow/red = hot.",
-    "gridPos": {"x": 0, "y": y, "w": 24, "h": 11},
-    "targets": [tgt('100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{job="node",mode="idle"}[$__rate_interval])))', "A", legend="{{instance}}")],
-    "fieldConfig": {"defaults": {"unit": "percent", "decimals": 0, "min": 0, "max": 100, "color": {"mode": "thresholds"},
-        "thresholds": thr((None, A["blue"]), (10, A["bblue"]), (40, A["bcyan"]), (75, A["yellow"]), (90, A["bred"])),
-        "custom": {"fillOpacity": 90, "lineWidth": 0}}, "overrides": []},
-    "options": {"showValue": "never", "mergeValues": False, "rowHeight": 0.85, "alignValue": "left",
-                "legend": {"showLegend": True, "displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "single"}},
-})
-y += 11
-
 # ---- Proxmox guests ----------------------------------------------------------
 panels.append(row("Proxmox guests", y)); y += 1
 G = '{id=~"qemu/.*|lxc/.*"}'
@@ -212,6 +183,51 @@ panels.append({
     ]},
     "options": {"showHeader": True, "cellHeight": "sm", "footer": {"show": False}},
 })
+
+y += fit_h(GUEST_ROWS)
+SD = '{id=~"storage/.*"}'
+panels.append({
+    "id": nid(), "type": "bargauge", "title": "Proxmox storage used", "datasource": DS,
+    "description": "Every storage on every Proxmox host, from the PVE API.",
+    "gridPos": {"x": 0, "y": y, "w": 24, "h": 7},
+    "targets": [tgt(f'label_replace(100 * max by (id) (pve_disk_usage_bytes{SD}) / (max by (id) (pve_disk_size_bytes{SD}) > 0), "store", "$1", "id", "storage/(.*)")',
+                    "A", legend="{{store}}", instant=True)],
+    "fieldConfig": {"defaults": {"unit": "percent", "decimals": 0, "min": 0, "max": 100, "color": {"mode": "thresholds"},
+        "thresholds": thr((None, A["bblue"]), (60, A["bcyan"]), (75, A["yellow"]), (90, A["bred"]))}, "overrides": []},
+    "options": {"displayMode": "lcd", "orientation": "horizontal", "valueMode": "color", "namePlacement": "left",
+                "showUnfilled": True, "sizing": "auto", "minVizHeight": 10, "maxVizHeight": 24,
+                "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False}},
+})
+y += 7
+
+# ---- Trends ------------------------------------------------------------------
+panels.append(row("Trends", y)); y += 1
+panels.append({
+    "id": nid(), "type": "state-timeline", "title": "CPU busy per host", "datasource": DS,
+    "description": "Each row is a host; colour is CPU busy %. Blue = idle, cyan = working, yellow/red = hot.",
+    "gridPos": {"x": 0, "y": y, "w": 24, "h": 11},
+    "targets": [tgt('100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{job="node",mode="idle"}[$__rate_interval])))', "A", legend="{{instance}}")],
+    "fieldConfig": {"defaults": {"unit": "percent", "decimals": 0, "min": 0, "max": 100, "color": {"mode": "thresholds"},
+        "thresholds": thr((None, A["blue"]), (10, A["bblue"]), (40, A["bcyan"]), (75, A["yellow"]), (90, A["bred"])),
+        "custom": {"fillOpacity": 90, "lineWidth": 0}}, "overrides": []},
+    "options": {"showValue": "never", "mergeValues": False, "rowHeight": 0.85, "alignValue": "left",
+                "legend": {"showLegend": True, "displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "single"}},
+})
+y += 11
+
+# ---- Probes ----------------------------------------------------------------
+panels.append(row("Service probes", y)); y += 1
+panels.append({
+    "id": nid(), "type": "state-timeline", "title": "Blackbox probes (HTTP / ICMP / DNS)", "datasource": DS,
+    "gridPos": {"x": 0, "y": y, "w": 24, "h": 9},
+    "targets": [tgt('probe_success', "A", legend="{{instance}}")],
+    "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "thresholds": thr((None, RED), (1, A["green"])),
+        "mappings": [{"type": "value", "options": {"0": {"text": "DOWN", "color": RED}, "1": {"text": "UP", "color": A["green"]}}}],
+        "custom": {"fillOpacity": 80, "lineWidth": 0}}, "overrides": []},
+    "options": {"showValue": "never", "mergeValues": True, "rowHeight": 0.8, "alignValue": "left",
+                "legend": {"showLegend": False}, "tooltip": {"mode": "single"}},
+})
+y += 9
 
 dash = {"uid": "homelab-overview", "title": "Homelab Overview", "tags": ["homelab", "fleet"],
         "timezone": "browser", "refresh": "30s", "time": {"from": "now-6h", "to": "now"},
