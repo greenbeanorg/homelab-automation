@@ -1,0 +1,10 @@
+apiVersion: 1
+providers:
+  - name: homelab
+    folder: Homelab
+    type: file
+    allowUiUpdates: true          # tweak in the UI, then export the JSON back into git
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/provisioning/dashboards/json
+      foldersFromFilesStructure: false
