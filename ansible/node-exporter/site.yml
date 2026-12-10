@@ -1,0 +1,121 @@
+# Install node_exporter fleet-wide.
+#   ansible-playbook -i inventory.yml site.yml --ask-become-pass
+#   ansible-playbook -i inventory.yml site.yml --limit farnum --check --diff   # dry run, one host
+
+# --- Linux: one pinned upstream release everywhere, same unit file everywhere ----------
+- name: node_exporter on Linux
+  hosts: linux
+  become: true
+  vars:
+    ne_version: "1.11.0"            # bump here to upgrade the whole fleet
+    ne_arch_map: { x86_64: amd64, aarch64: arm64, armv7l: armv7 }
+    ne_arch: "{{ ne_arch_map[ansible_architecture] }}"
+    ne_dir: "/opt/node_exporter-{{ ne_version }}"
+    ne_scraper: 10.79.20.112       # adams
+  tasks:
+    - name: System user
+      ansible.builtin.user:
+        name: node_exporter
+        system: true
+        shell: /usr/sbin/nologin
+        create_home: false
+
+    - name: Release directory
+      ansible.builtin.file: { path: "{{ ne_dir }}", state: directory, mode: "0755" }
+      check_mode: false
+
+    - name: Download and unpack release
+      ansible.builtin.unarchive:
+        src: "https://github.com/prometheus/node_exporter/releases/download/v{{ ne_version }}/node_exporter-{{ ne_version }}.linux-{{ ne_arch }}.tar.gz"
+        dest: "{{ ne_dir }}"
+        remote_src: true
+        extra_opts: [--strip-components=1]
+        creates: "{{ ne_dir }}/node_exporter"
+      notify: restart node_exporter
+
+    - name: Point /usr/local/bin at the pinned version
+      ansible.builtin.file:
+        src: "{{ ne_dir }}/node_exporter"
+        dest: /usr/local/bin/node_exporter
+        state: link
+        force: true
+      notify: restart node_exporter
+
+    - name: systemd unit
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/node_exporter.service
+        mode: "0644"
+        content: |
+          [Unit]
+          Description=Prometheus node_exporter
+          After=network-online.target
+          Wants=network-online.target
+
+          [Service]
+          User=node_exporter
+          ExecStart=/usr/local/bin/node_exporter --web.listen-address=:9100
+          Restart=on-failure
+          NoNewPrivileges=true
+          ProtectSystem=strict
+          ProtectHome=true
+
+          [Install]
+          WantedBy=multi-user.target
+      notify: restart node_exporter
+
+    - name: Enable and start
+      ansible.builtin.systemd:
+        name: node_exporter
+        enabled: true
+        state: started
+        daemon_reload: true
+
+    - name: firewalld — allow only adams to 9100 (Fedora/RHEL hosts)
+      ansible.builtin.shell: |
+        rule='rule family="ipv4" source address="{{ ne_scraper }}" port port="9100" protocol="tcp" accept'
+        firewall-cmd --query-rich-rule="$rule" && exit 0
+        firewall-cmd --permanent --add-rich-rule="$rule" && firewall-cmd --reload && echo ADDED
+      register: fw
+      changed_when: "'ADDED' in fw.stdout"
+      when: ansible_os_family == "RedHat"
+
+    - name: Check it answers locally
+      ansible.builtin.uri:
+        url: http://127.0.0.1:9100/metrics
+        return_content: false
+      changed_when: false
+
+  handlers:
+    - name: restart node_exporter
+      ansible.builtin.systemd:
+        name: node_exporter
+        state: restarted
+        daemon_reload: true
+
+# --- FreeBSD: from packages (sysutils/node_exporter) -----------------------------------
+- name: node_exporter on FreeBSD
+  hosts: freebsd
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Install, enable, start
+      ansible.builtin.raw: |
+        pkg install -y node_exporter &&
+        sysrc node_exporter_enable=YES node_exporter_listen_address=":9100" &&
+        (service node_exporter status || service node_exporter start)
+      register: out
+      changed_when: "'Installing' in out.stdout or 'Starting' in out.stdout"
+
+# --- OpenBSD: from packages ------------------------------------------------------------
+- name: node_exporter on OpenBSD
+  hosts: openbsd
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Install, enable, start
+      ansible.builtin.raw: |
+        pkg_add node_exporter &&
+        rcctl enable node_exporter &&
+        (rcctl check node_exporter || rcctl start node_exporter)
+      register: out
+      changed_when: "'node_exporter-' in out.stdout or 'ok' in out.stdout"

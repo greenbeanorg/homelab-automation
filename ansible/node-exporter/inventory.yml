@@ -1,0 +1,29 @@
+# node_exporter targets — mirrors monitoring/prometheus/targets/node.yml
+# (adams runs the Debian package already; OPNsense uses its GUI plugin.)
+all:
+  vars:
+    ansible_user: aba
+  children:
+    linux:
+      hosts:
+        swearengen: { ansible_host: 10.79.10.5, ansible_user: root }
+        wu:         { ansible_host: 10.79.10.10, ansible_user: root }
+        garrett:    { ansible_host: 10.79.10.25 }
+        merrick:    { ansible_host: 10.79.20.80, ansible_connection: local }
+        farnum:     { ansible_host: 10.79.20.110, ansible_user: root }
+        ellsworth:  { ansible_host: 10.79.20.111 }
+        pi2b:       { ansible_host: 10.79.20.101 }
+        kk1:        { ansible_host: 10.99.0.1 }
+    freebsd:
+      vars:
+        ansible_python_interpreter: /usr/local/bin/python3
+      hosts:
+        smith:      { ansible_host: 10.79.20.81 }
+        langrishe:  { ansible_host: 10.79.20.82 }
+        star:       { ansible_host: 10.79.20.83 }
+        blazanov:   { ansible_host: 10.79.20.84 }
+    openbsd:
+      vars:
+        ansible_become_method: doas
+      hosts:
+        utter:      { ansible_host: 10.79.10.15 }
