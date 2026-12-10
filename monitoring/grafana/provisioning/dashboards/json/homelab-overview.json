@@ -577,6 +577,19 @@
     },
     {
       "id": 11,
+      "type": "row",
+      "title": "Edge & power",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 12,
       "type": "timeseries",
       "title": "OPNsense WAN throughput",
       "description": "vtnet1 = WAN on the OPNsense VM.",
@@ -586,8 +599,8 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 8,
-        "w": 24,
+        "y": 9,
+        "w": 12,
         "h": 7
       },
       "targets": [
@@ -670,20 +683,130 @@
       }
     },
     {
-      "id": 12,
+      "id": 13,
+      "type": "timeseries",
+      "title": "UPS load",
+      "description": "Percent of the UPS's rated capacity in use.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 9,
+        "w": 6,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max(network_ups_tools_ups_load)",
+          "refId": "A",
+          "legendFormat": "Load"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#00AAAA"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 18,
+            "showPoints": "never",
+            "spanNulls": true,
+            "gradientMode": "opacity"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "UPS input voltage",
+      "description": "Mains voltage seen by the UPS. Dips = brownouts / sags.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 9,
+        "w": 6,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max(network_ups_tools_input_voltage)",
+          "refId": "A",
+          "legendFormat": "Input"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "volt",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#AA55FF"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 18,
+            "showPoints": "never",
+            "spanNulls": true,
+            "gradientMode": "opacity"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 15,
       "type": "row",
       "title": "Hosts",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 15,
+        "y": 16,
         "w": 24,
         "h": 1
       },
       "panels": []
     },
     {
-      "id": 13,
+      "id": 16,
       "type": "table",
       "title": "Hosts",
       "datasource": {
@@ -693,7 +816,7 @@
       "description": "One row per node_exporter target. Click a host for its Node Exporter Full dashboard.",
       "gridPos": {
         "x": 0,
-        "y": 16,
+        "y": 17,
         "w": 24,
         "h": 17
       },
@@ -1133,20 +1256,20 @@
       }
     },
     {
-      "id": 14,
+      "id": 17,
       "type": "row",
       "title": "Proxmox guests",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 33,
+        "y": 34,
         "w": 24,
         "h": 1
       },
       "panels": []
     },
     {
-      "id": 15,
+      "id": 18,
       "type": "table",
       "title": "Guests on swearengen, wu and garrett",
       "datasource": {
@@ -1155,9 +1278,9 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 34,
+        "y": 35,
         "w": 24,
-        "h": 29
+        "h": 38
       },
       "targets": [
         {
@@ -1461,7 +1584,7 @@
       }
     },
     {
-      "id": 16,
+      "id": 19,
       "type": "bargauge",
       "title": "Proxmox storage used",
       "datasource": {
@@ -1471,7 +1594,7 @@
       "description": "Every storage on every Proxmox host, from the PVE API.",
       "gridPos": {
         "x": 0,
-        "y": 63,
+        "y": 73,
         "w": 24,
         "h": 7
       },
@@ -1540,20 +1663,135 @@
       }
     },
     {
-      "id": 17,
+      "id": 20,
+      "type": "table",
+      "title": "Filesystems filling up (30-day forecast)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Filesystems whose free space, at the last 24h's rate, runs out within 30 days. Empty is good.",
+      "gridPos": {
+        "x": 0,
+        "y": 80,
+        "w": 24,
+        "h": 6
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (instance, mountpoint) (node_filesystem_avail_bytes{job=\"node\",fstype!~\"tmpfs|overlay|squashfs|devfs|nullfs|fdescfs|procfs|ramfs\"} / -deriv(node_filesystem_avail_bytes{job=\"node\",fstype!~\"tmpfs|overlay|squashfs|devfs|nullfs|fdescfs|procfs|ramfs\"}[24h])) / 86400 < 30 > 0",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "instance": "Host",
+              "mountpoint": "Mount",
+              "Value": "Days until full"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Days until full"
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Nothing projected to fill within 30 days",
+          "custom": {
+            "align": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Days until full"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#FF5555",
+                      "value": null
+                    },
+                    {
+                      "color": "#FFFF55",
+                      "value": 7
+                    },
+                    {
+                      "color": "#55FFFF",
+                      "value": 14
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "id": 21,
       "type": "row",
       "title": "Trends",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 70,
+        "y": 86,
         "w": 24,
         "h": 1
       },
       "panels": []
     },
     {
-      "id": 18,
+      "id": 22,
       "type": "state-timeline",
       "title": "CPU busy per host",
       "datasource": {
@@ -1563,7 +1801,7 @@
       "description": "Each row is a host; colour is CPU busy %. Blue = idle, cyan = working, yellow/red = hot.",
       "gridPos": {
         "x": 0,
-        "y": 71,
+        "y": 87,
         "w": 24,
         "h": 11
       },
@@ -1635,20 +1873,20 @@
       }
     },
     {
-      "id": 19,
+      "id": 23,
       "type": "row",
       "title": "Service probes",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 82,
+        "y": 98,
         "w": 24,
         "h": 1
       },
       "panels": []
     },
     {
-      "id": 20,
+      "id": 24,
       "type": "state-timeline",
       "title": "Blackbox probes (HTTP / ICMP / DNS)",
       "datasource": {
@@ -1657,7 +1895,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 83,
+        "y": 99,
         "w": 24,
         "h": 9
       },
@@ -1722,6 +1960,168 @@
         },
         "tooltip": {
           "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 25,
+      "type": "stat",
+      "title": "tasks.greenbean.org cert",
+      "description": "Time until the public TLS certificate expires (blackbox probe).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 108,
+        "w": 5,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "min(probe_ssl_earliest_cert_expiry{exposure=\"public\"}) - time()",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dtdurations",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#FF5555",
+                "value": null
+              },
+              {
+                "color": "#FFFF55",
+                "value": 604800
+              },
+              {
+                "color": "#55FF55",
+                "value": 1814400
+              }
+            ]
+          },
+          "mappings": [],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 26,
+      "type": "timeseries",
+      "title": "DNS lookup time per Pi-hole",
+      "description": "How long each Pi-hole takes to answer the local-record probe.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 5,
+        "y": 108,
+        "w": 19,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "probe_duration_seconds{job=\"blackbox_dns\"}",
+          "refId": "A",
+          "legendFormat": "{{instance}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": true,
+            "gradientMode": "opacity"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "10.79.10.250"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Pi-hole primary (.250)"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00AAAA"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "10.79.10.249"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Pi-hole secondary (.249)"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#AA55FF"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
         }
       }
     }

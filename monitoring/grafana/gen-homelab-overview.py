@@ -42,7 +42,7 @@ def fit_h(rows):
     return max(4, -(-(px + 8) // 38))
 
 HOST_ROWS = 15     # node_exporter targets — bump when you add hosts
-GUEST_ROWS = 28    # VMs + LXCs across the three Proxmox hosts — bump when you add guests
+GUEST_ROWS = 37    # 32 guests on 2026-12-10 + 5 headroom — bump when you add guests
 
 def row(title, y):
     return {"id": nid(), "type": "row", "title": title, "collapsed": False, "gridPos": {"x": 0, "y": y, "w": 24, "h": 1}, "panels": []}
@@ -84,10 +84,11 @@ panels += [
          thresholds=thr((None, RED), (300, ORANGE), (900, GREEN))),
 ]
 y += 3
+panels.append(row("Edge & power", y)); y += 1
 wan = ts("OPNsense WAN throughput",
        [tgt('8 * rate(node_network_receive_bytes_total{instance="opnsense",device="vtnet1"}[$__rate_interval])', "A", legend="Download"),
         tgt('8 * rate(node_network_transmit_bytes_total{instance="opnsense",device="vtnet1"}[$__rate_interval])', "B", legend="Upload")],
-       None, 0, 24, "bps", desc="vtnet1 = WAN on the OPNsense VM.")
+       None, 0, 12, "bps", desc="vtnet1 = WAN on the OPNsense VM.")
 wan["gridPos"]["h"] = 7
 wan["fieldConfig"]["defaults"]["custom"].update({"fillOpacity": 18, "gradientMode": "opacity"})
 wan["fieldConfig"]["overrides"] = [
@@ -95,6 +96,17 @@ wan["fieldConfig"]["overrides"] = [
     {"matcher": {"id": "byName", "options": "Upload"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": A["purple"]}}]},
 ]
 panels.append(wan)
+def single(title, expr, legend, x, w, unit, color, desc=""):
+    pnl = ts(title, expr, legend, x, w, unit, desc=desc)
+    pnl["gridPos"]["h"] = 7
+    pnl["fieldConfig"]["defaults"]["color"] = {"mode": "fixed", "fixedColor": color}
+    pnl["fieldConfig"]["defaults"]["custom"].update({"fillOpacity": 18, "gradientMode": "opacity"})
+    pnl["options"]["legend"]["showLegend"] = False
+    return pnl
+panels.append(single("UPS load", 'max(network_ups_tools_ups_load)', "Load", 12, 6, "percent", A["cyan"],
+                     desc="Percent of the UPS's rated capacity in use."))
+panels.append(single("UPS input voltage", 'max(network_ups_tools_input_voltage)', "Input", 18, 6, "volt", A["purple"],
+                     desc="Mains voltage seen by the UPS. Dips = brownouts / sags."))
 y += 7
 
 # ---- Host table ------------------------------------------------------------
@@ -199,6 +211,25 @@ panels.append({
                 "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False}},
 })
 y += 7
+FS = '{job="node",fstype!~"tmpfs|overlay|squashfs|devfs|nullfs|fdescfs|procfs|ramfs"}'
+panels.append({
+    "id": nid(), "type": "table", "title": "Filesystems filling up (30-day forecast)", "datasource": DS,
+    "description": "Filesystems whose free space, at the last 24h's rate, runs out within 30 days. Empty is good.",
+    "gridPos": {"x": 0, "y": y, "w": 24, "h": 6},
+    "targets": [tgt(f'max by (instance, mountpoint) (node_filesystem_avail_bytes{FS} / -deriv(node_filesystem_avail_bytes{FS}[24h])) / 86400 < 30 > 0',
+                    "A", instant=True, fmt="table")],
+    "transformations": [{"id": "organize", "options": {"excludeByName": {"Time": True},
+        "renameByName": {"instance": "Host", "mountpoint": "Mount", "Value": "Days until full"}}},
+        {"id": "sortBy", "options": {"sort": [{"field": "Days until full"}]}}],
+    "fieldConfig": {"defaults": {"noValue": "Nothing projected to fill within 30 days", "custom": {"align": "auto"}}, "overrides": [
+        {"matcher": {"id": "byName", "options": "Days until full"}, "properties": [
+            {"id": "decimals", "value": 1},
+            {"id": "custom.cellOptions", "value": {"type": "color-text"}},
+            {"id": "thresholds", "value": thr((None, A["bred"]), (7, A["yellow"]), (14, A["bcyan"]))},
+            {"id": "color", "value": {"mode": "thresholds"}}]}]},
+    "options": {"showHeader": True, "cellHeight": "sm", "footer": {"show": False}},
+})
+y += 6
 
 # ---- Trends ------------------------------------------------------------------
 panels.append(row("Trends", y)); y += 1
@@ -228,6 +259,21 @@ panels.append({
                 "legend": {"showLegend": False}, "tooltip": {"mode": "single"}},
 })
 y += 9
+panels.append(stat("tasks.greenbean.org cert", 'min(probe_ssl_earliest_cert_expiry{exposure="public"}) - time()', 0, y, w=5, h=7,
+                   unit="dtdurations", thresholds=thr((None, A["bred"]), (7 * 86400, A["yellow"]), (21 * 86400, A["bgreen"])),
+                   desc="Time until the public TLS certificate expires (blackbox probe)."))
+dns = ts("DNS lookup time per Pi-hole", [tgt('probe_duration_seconds{job="blackbox_dns"}', "A", legend="{{instance}}")],
+         None, 5, 19, "s", desc="How long each Pi-hole takes to answer the local-record probe.")
+dns["gridPos"]["h"] = 7
+dns["fieldConfig"]["defaults"]["custom"].update({"fillOpacity": 10, "gradientMode": "opacity"})
+dns["fieldConfig"]["overrides"] = [
+    {"matcher": {"id": "byName", "options": "10.79.10.250"}, "properties": [
+        {"id": "displayName", "value": "Pi-hole primary (.250)"}, {"id": "color", "value": {"mode": "fixed", "fixedColor": A["cyan"]}}]},
+    {"matcher": {"id": "byName", "options": "10.79.10.249"}, "properties": [
+        {"id": "displayName", "value": "Pi-hole secondary (.249)"}, {"id": "color", "value": {"mode": "fixed", "fixedColor": A["purple"]}}]},
+]
+panels.append(dns)
+y += 7
 
 dash = {"uid": "homelab-overview", "title": "Homelab Overview", "tags": ["homelab", "fleet"],
         "timezone": "browser", "refresh": "30s", "time": {"from": "now-6h", "to": "now"},
