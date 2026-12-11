@@ -41,7 +41,7 @@ def fit_h(rows):
     px = rows * 36 + 36 + 48
     return max(4, -(-(px + 8) // 38))
 
-HOST_ROWS = 15     # node_exporter targets — bump when you add hosts
+HOST_ROWS = 17     # 16 node_exporter targets (TrueNAS added 2026-12-11) + 1 headroom — bump when you add hosts
 GUEST_ROWS = 37    # 32 guests on 2026-12-10 + 5 headroom — bump when you add guests
 
 def row(title, y):
@@ -108,6 +108,37 @@ panels.append(single("UPS load", 'max(network_ups_tools_ups_load)', "Load", 12, 
 panels.append(single("UPS input voltage", 'max(network_ups_tools_input_voltage)', "Input", 18, 6, "volt", A["purple"],
                      desc="Mains voltage seen by the UPS. Dips = brownouts / sags."))
 y += 7
+
+# ---- Backups & storage (added 2026-12-11) ----
+panels.append(row("Backups & storage", y)); y += 1
+def novalue(p, text):
+    p["fieldConfig"]["defaults"]["noValue"] = text
+    return p
+panels += [
+    novalue(stat("Last backup", 'time() - max(restic_job_last_success_timestamp_seconds{task="backup"})', 0, y, w=4,
+                 unit="dtdurations", thresholds=thr((None, A["bgreen"]), (26 * 3600, A["bred"])),
+                 desc="Time since the last SUCCESSFUL nightly restic backup (TrueNAS cron 00:00)."), "no data"),
+    novalue(stat("Last check", 'time() - max(restic_job_last_success_timestamp_seconds{task="check"})', 4, y, w=4,
+                 unit="dtdurations", thresholds=thr((None, A["bgreen"]), (8 * 86400, A["bred"])),
+                 desc="Time since the last successful restic check --read-data (Sundays 03:00)."), "not run yet"),
+    novalue(stat("Backup duration", 'max(restic_job_last_duration_seconds{task="backup"})', 8, y, w=4,
+                 unit="dtdurations", thresholds=thr((None, A["bcyan"])),
+                 desc="Wall-clock time of the last backup run, success or not."), "no data"),
+    novalue(stat("Prune", 'max(restic_prune_last_exit_code)', 12, y, w=4,
+                 thresholds=thr((None, A["bgreen"]), (1, A["bred"])),
+                 mappings=[{"type": "value", "options": {"0": {"text": "OK", "color": A["bgreen"]}}},
+                           {"type": "range", "options": {"from": 1, "to": 255, "result": {"text": "FAILED", "color": A["bred"]}}}],
+                 desc="Exit code of the last restic forget --prune. The backup script exits 0 even if this fails."), "no data"),
+    novalue(stat("tank pool", 'max(node_zfs_zpool_state{instance="truenas",zpool="tank",state="online"})', 16, y, w=4,
+                 thresholds=thr((None, A["bred"]), (1, A["bgreen"])),
+                 mappings=[{"type": "value", "options": {"1": {"text": "ONLINE", "color": A["bgreen"]},
+                                                         "0": {"text": "NOT ONLINE", "color": A["bred"]}}}]), "no data"),
+    novalue(stat("kk1 disk (restic repo)", '100 * (1 - max(node_filesystem_avail_bytes{instance="kk1",mountpoint="/"}) / max(node_filesystem_size_bytes{instance="kk1",mountpoint="/"}))',
+                 20, y, w=4, unit="percent", graph="area",
+                 thresholds=thr((None, A["bblue"]), (75, A["yellow"]), (90, A["bred"])),
+                 desc="Root disk on kk1, where the restic repository lives (it filled on 2026-12-03)."), "no data"),
+]
+y += 3
 
 # ---- Host table ------------------------------------------------------------
 panels.append(row("Hosts", y)); y += 1
