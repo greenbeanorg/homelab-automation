@@ -24,7 +24,7 @@ groups:
       - alert: DiskSpaceLow
         expr: |
           (
-            node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|devfs|nullfs|fdescfs|procfs|ramfs"}
+            node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|devfs|nullfs|fdescfs|procfs|ramfs",mountpoint!~".*/skep/[^/]+/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}.*"}
             / node_filesystem_size_bytes
           ) < 0.15
         for: 15m
@@ -36,10 +36,8 @@ groups:
       # Linear regression over the last 6h, projected 24h ahead.
       - alert: DiskWillFillIn24h
         expr: |
-          predict_linear(
-            node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|devfs|nullfs|fdescfs|procfs|ramfs"}[6h],
-            24 * 3600
-          ) < 0
+          predict_linear(node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|devfs|nullfs|fdescfs|procfs|ramfs",mountpoint!~".*/skep/[^/]+/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}.*"}[6h], 24 * 3600) < 0
+          and node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|devfs|nullfs|fdescfs|procfs|ramfs",mountpoint!~".*/skep/[^/]+/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}.*"}   # only filesystems that exist right now
         for: 30m
         labels: { severity: warning }
         annotations:
@@ -139,9 +137,13 @@ groups:
           summary: "{{ $labels.instance }}: ZFS pool {{ $labels.zpool }} is not ONLINE"
 
       # Slower trend than DiskWillFillIn24h: catches a restic repo host filling over days.
+      # Disk rules skip Skep guest datasets (/zroot/skep/<kind>/<uuid>): Skep creates and destroys
+      # them during tests and enforces their quotas; the zroot pool itself is still covered.
       - alert: DiskWillFillIn7d
         expr: |
-          predict_linear(node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|devfs|nullfs|fdescfs|procfs|ramfs"}[2d], 7 * 86400) < 0
+          predict_linear(node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|devfs|nullfs|fdescfs|procfs|ramfs",mountpoint!~".*/skep/[^/]+/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}.*"}[2d], 7 * 86400) < 0
+          and node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|devfs|nullfs|fdescfs|procfs|ramfs",mountpoint!~".*/skep/[^/]+/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}.*"}                                    # exists right now
+          and node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|devfs|nullfs|fdescfs|procfs|ramfs",mountpoint!~".*/skep/[^/]+/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}.*"} / node_filesystem_size_bytes < 0.25   # and is getting full
         for: 2h
         labels: { severity: warning }
         annotations:

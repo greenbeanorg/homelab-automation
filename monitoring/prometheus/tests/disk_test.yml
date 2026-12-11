@@ -1,0 +1,67 @@
+# promtool test rules prometheus/tests/disk_test.yml   (run from monitoring/)
+rule_files:
+  - ../rules/homelab.yml
+evaluation_interval: 1m
+tests:
+  # 1. kk1-style slow fill on a nearly full disk -> DiskWillFillIn7d fires.
+  #    194 GiB disk, 30 GiB free, losing ~5 GiB/day (sampled every minute).
+  - interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{instance="kk1",mountpoint="/",fstype="ext4"}'
+        values: '32212254720-3728270x4320'
+      - series: 'node_filesystem_size_bytes{instance="kk1",mountpoint="/",fstype="ext4"}'
+        values: '208305913856x4320'
+    alert_rule_test:
+      - eval_time: 72h
+        alertname: DiskWillFillIn7d
+        exp_alerts:
+          - exp_labels: { severity: warning, instance: kk1, mountpoint: "/", fstype: ext4 }
+            exp_annotations: { summary: "kk1: / projected full within 7 days" }
+
+  # 2. Same fill rate but the disk is mostly empty (60 % free) -> no 7d warning.
+  - interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{instance="kk1",mountpoint="/",fstype="ext4"}'
+        values: '128849018880-3728270x4320'
+      - series: 'node_filesystem_size_bytes{instance="kk1",mountpoint="/",fstype="ext4"}'
+        values: '208305913856x4320'
+    alert_rule_test:
+      - { eval_time: 72h, alertname: DiskWillFillIn7d, exp_alerts: [] }
+
+  # 3. Filesystem disappears (dataset destroyed) -> no ghost alerts afterwards.
+  #    Nearly full and falling fast for 1h, then the series stops.
+  - interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{instance="hostx",mountpoint="/data",fstype="zfs"}'
+        values: '2147483648-20000000x60'
+      - series: 'node_filesystem_size_bytes{instance="hostx",mountpoint="/data",fstype="zfs"}'
+        values: '21474836480x60'
+    alert_rule_test:
+      - { eval_time: 3h, alertname: DiskWillFillIn24h, exp_alerts: [] }
+      - { eval_time: 3h, alertname: DiskWillFillIn7d,  exp_alerts: [] }
+
+  # 4. Skep guest dataset filling fast and nearly full -> ignored by all disk rules.
+  - interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{instance="langrishe",mountpoint="/zroot/skep/jail/f6fd9db1-4c47-45a9-bd3e-2d0a08477234",fstype="zfs"}'
+        values: '1073741824-1000000x600'
+      - series: 'node_filesystem_size_bytes{instance="langrishe",mountpoint="/zroot/skep/jail/f6fd9db1-4c47-45a9-bd3e-2d0a08477234",fstype="zfs"}'
+        values: '10737418240x600'
+    alert_rule_test:
+      - { eval_time: 9h, alertname: DiskSpaceLow,      exp_alerts: [] }
+      - { eval_time: 9h, alertname: DiskWillFillIn24h, exp_alerts: [] }
+      - { eval_time: 9h, alertname: DiskWillFillIn7d,  exp_alerts: [] }
+
+  # 5. Control: the same fast fill on a normal path DOES fire 24h (proves test 4 isn't vacuous).
+  - interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{instance="langrishe",mountpoint="/zroot/data",fstype="zfs"}'
+        values: '1073741824-1000000x600'
+      - series: 'node_filesystem_size_bytes{instance="langrishe",mountpoint="/zroot/data",fstype="zfs"}'
+        values: '10737418240x600'
+    alert_rule_test:
+      - eval_time: 9h
+        alertname: DiskWillFillIn24h
+        exp_alerts:
+          - exp_labels: { severity: warning, instance: langrishe, mountpoint: /zroot/data, fstype: zfs }
+            exp_annotations: { summary: "langrishe: /zroot/data projected full within 24h" }
