@@ -85,7 +85,7 @@ groups:
     rules:
       # Age-based: these fire whether a job failed, hung, or never started.
       - alert: ResticBackupStale
-        expr: time() - restic_job_last_success_timestamp_seconds{job="backup"} > 26 * 3600
+        expr: time() - restic_job_last_success_timestamp_seconds{task="backup"} > 26 * 3600
         for: 10m
         labels: { severity: critical }
         annotations:
@@ -93,7 +93,7 @@ groups:
           description: "Nightly backup (TrueNAS cron 00:00) has not succeeded in over 26h. Log: /mnt/tank/storage/aba/logs/"
 
       - alert: ResticCheckStale
-        expr: time() - restic_job_last_success_timestamp_seconds{job="check"} > 8 * 86400
+        expr: time() - restic_job_last_success_timestamp_seconds{task="check"} > 8 * 86400
         for: 1h
         labels: { severity: warning }
         annotations:
@@ -101,14 +101,14 @@ groups:
 
       # No metrics at all: script broken before the trap, file deleted, collector not reading it.
       - alert: ResticBackupMetricsMissing
-        expr: absent(restic_job_last_success_timestamp_seconds{job="backup"})
+        expr: absent(restic_job_last_success_timestamp_seconds{task="backup"})
         for: 26h
         labels: { severity: critical }
         annotations:
           summary: "restic backup metrics missing from TrueNAS for over 26h"
 
       - alert: ResticCheckMetricsMissing
-        expr: absent(restic_job_last_success_timestamp_seconds{job="check"})
+        expr: absent(restic_job_last_success_timestamp_seconds{task="check"})
         for: 8d
         labels: { severity: warning }
         annotations:
@@ -120,7 +120,7 @@ groups:
         for: 1m
         labels: { severity: critical }
         annotations:
-          summary: "restic {{ $labels.job }}: last run exited {{ $value }}"
+          summary: "restic {{ $labels.task }}: last run exited {{ $value }}"
 
       - alert: ResticPruneFailed
         expr: restic_prune_last_exit_code != 0
