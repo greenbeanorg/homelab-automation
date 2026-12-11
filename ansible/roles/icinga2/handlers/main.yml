@@ -1,0 +1,5 @@
+---
+- name: Restart icinga2
+  ansible.builtin.systemd:
+    name: icinga2
+    state: restarted

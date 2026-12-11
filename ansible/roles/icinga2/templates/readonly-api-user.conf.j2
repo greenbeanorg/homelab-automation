@@ -1,0 +1,9 @@
+/*
+ * Read-only, query-scoped API user for the public status panel on
+ * tasks.greenbean.org. Deliberately NOT the root user used for manual
+ * testing tonight - this one can only read status, nothing else.
+ */
+object ApiUser "status-reader" {
+  password    = "{{ icinga_readonly_password }}"
+  permissions = [ "status/query", "objects/query/Host", "objects/query/Service" ]
+}

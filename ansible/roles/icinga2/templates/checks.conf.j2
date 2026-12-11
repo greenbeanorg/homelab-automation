@@ -1,0 +1,63 @@
+/*
+ * Deployed by ansible/roles/icinga2 - see check_appdb_tasks.py for the
+ * custom CheckCommand referenced below. Built-in CheckCommands (pgsql, http)
+ * come from Icinga2's own Template Library. hostalive-icmp is NOT a shipped
+ * ITL command in this Icinga2 version (r2.16.5) - confirmed the hard way,
+ * via a failed config validation - so it's defined explicitly below instead
+ * of assumed.
+ */
+
+object CheckCommand "hostalive-icmp-check" {
+  command = [ PluginDir + "/check_icmp", "-H", "$address$" ]
+  // check_icmp sends raw ICMP directly rather than parsing the external
+  // `ping` binary's text output, which is what check_ping (and therefore
+  // the default "hostalive") does - and that text format breaks on this
+  // host's iputils version, producing "Could not interpret output".
+}
+
+object Host "postgres1" {
+  check_command = "hostalive-icmp-check"
+  address = "10.79.20.50"
+}
+
+object Service "postgres1-pgsql" {
+  host_name = "postgres1"
+  check_command = "pgsql"
+  vars.pgsql_username = "appuser"
+  vars.pgsql_password = "{{ app_db_password }}"
+  vars.pgsql_database = "appdb"
+}
+
+object CheckCommand "appdb-tasks" {
+  command = [ "/usr/bin/python3", "/usr/local/bin/check_appdb_tasks.py" ]
+  arguments = {
+    "--host" = "$appdb_host$"
+    "--port" = "$appdb_port$"
+    "--dbname" = "$appdb_dbname$"
+    "--user" = "$appdb_user$"
+    "--password" = "$appdb_password$"
+  }
+}
+
+object Service "postgres1-appdb-tasks" {
+  host_name = "postgres1"
+  check_command = "appdb-tasks"
+  vars.appdb_host = "10.79.20.50"
+  vars.appdb_port = "5432"
+  vars.appdb_dbname = "appdb"
+  vars.appdb_user = "appuser"
+  vars.appdb_password = "{{ app_db_password }}"
+}
+
+object Host "k3s1" {
+  check_command = "hostalive-icmp-check"
+  address = "10.79.20.60"
+}
+
+object Service "k3s1-tasks-api-healthz" {
+  host_name = "k3s1"
+  check_command = "http"
+  vars.http_address = "10.79.20.60"
+  vars.http_port = 30080
+  vars.http_uri = "/healthz"
+}
