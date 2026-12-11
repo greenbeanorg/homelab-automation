@@ -1,0 +1,81 @@
+# promtool test rules prometheus/tests/backups_test.yml   (run from monitoring/)
+rule_files:
+  - ../rules/homelab.yml
+evaluation_interval: 1m
+tests:
+  # 1. Healthy: last success refreshed every hour -> nothing fires over 2 days.
+  - interval: 1m
+    input_series:
+      - series: 'restic_job_last_success_timestamp_seconds{job="backup"}'
+        values: '0+60x2880'
+      - series: 'restic_job_last_exit_code{job="backup"}'
+        values: '0x2880'
+    alert_rule_test:
+      - { eval_time: 47h, alertname: ResticBackupStale, exp_alerts: [] }
+      - { eval_time: 47h, alertname: ResticJobFailed,   exp_alerts: [] }
+
+  # 2. Job never runs again after t=0 -> stale fires once age > 26h (+10m for).
+  #    (1m samples: the textfile is scraped continuously in real life; sparse samples would go stale.)
+  - interval: 1m
+    input_series:
+      - series: 'restic_job_last_success_timestamp_seconds{job="backup"}'
+        values: '0x1800'
+    alert_rule_test:
+      - { eval_time: 26h, alertname: ResticBackupStale, exp_alerts: [] }
+      - eval_time: 28h
+        alertname: ResticBackupStale
+        exp_alerts:
+          - exp_labels: { severity: critical, job: backup }
+            exp_annotations:
+              summary: "restic backup: no successful run for 1d 4h 0m 0s"
+              description: "Nightly backup (TrueNAS cron 00:00) has not succeeded in over 26h. Log: /mnt/tank/storage/aba/logs/"
+
+  # 3. A run fails: exit code 1 -> ResticJobFailed within minutes.
+  - interval: 1m
+    input_series:
+      - series: 'restic_job_last_exit_code{job="backup"}'
+        values: '0 0 1 1 1 1'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ResticJobFailed
+        exp_alerts:
+          - exp_labels: { severity: critical, job: backup }
+            exp_annotations: { summary: "restic backup: last run exited 1" }
+
+  # 4. Check older than 8 days.
+  - interval: 1m
+    input_series:
+      - series: 'restic_job_last_success_timestamp_seconds{job="check"}'
+        values: '0x11700'
+    alert_rule_test:
+      - { eval_time: 193h, alertname: ResticCheckStale, exp_alerts: [] }
+      - eval_time: 194h
+        alertname: ResticCheckStale
+        exp_alerts:
+          - exp_labels: { severity: warning, job: check }
+            exp_annotations: { summary: "restic check: no successful --read-data check for 8d 2h 0m 0s" }
+
+  # 5. Backup metrics absent entirely -> fires after 26h.
+  - interval: 1h
+    input_series:
+      - series: 'up{job="node",instance="truenas"}'
+        values: '1x30'
+    alert_rule_test:
+      - { eval_time: 25h, alertname: ResticBackupMetricsMissing, exp_alerts: [] }
+      - eval_time: 27h
+        alertname: ResticBackupMetricsMissing
+        exp_alerts:
+          - exp_labels: { severity: critical, job: backup }
+            exp_annotations: { summary: "restic backup metrics missing from TrueNAS for over 26h" }
+
+  # 6. ZFS pool degraded.
+  - interval: 1m
+    input_series:
+      - series: 'node_zfs_zpool_state{instance="truenas",zpool="tank",state="online"}'
+        values: '1 1 0 0 0'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: ZfsPoolNotOnline
+        exp_alerts:
+          - exp_labels: { severity: critical, instance: truenas, zpool: tank, state: online }
+            exp_annotations: { summary: "truenas: ZFS pool tank is not ONLINE" }

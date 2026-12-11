@@ -118,7 +118,6 @@ scrape_configs:
           - 10.79.10.2                           # MikroTik CRS310
           - 10.79.10.3                           # EAP610
           - 10.79.10.6                           # TL-SG108E
-          - 10.79.20.20                          # TrueNAS (until it gets a real exporter)
           - 10.79.20.30                          # nuttal / HAOS
     relabel_configs: *blackbox_relabel
 

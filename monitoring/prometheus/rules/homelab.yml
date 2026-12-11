@@ -80,3 +80,69 @@ groups:
         labels: { severity: none }
         annotations:
           summary: "Alerting pipeline heartbeat (should always be firing)"
+
+  - name: backups
+    rules:
+      # Age-based: these fire whether a job failed, hung, or never started.
+      - alert: ResticBackupStale
+        expr: time() - restic_job_last_success_timestamp_seconds{job="backup"} > 26 * 3600
+        for: 10m
+        labels: { severity: critical }
+        annotations:
+          summary: "restic backup: no successful run for {{ $value | humanizeDuration }}"
+          description: "Nightly backup (TrueNAS cron 00:00) has not succeeded in over 26h. Log: /mnt/tank/storage/aba/logs/"
+
+      - alert: ResticCheckStale
+        expr: time() - restic_job_last_success_timestamp_seconds{job="check"} > 8 * 86400
+        for: 1h
+        labels: { severity: warning }
+        annotations:
+          summary: "restic check: no successful --read-data check for {{ $value | humanizeDuration }}"
+
+      # No metrics at all: script broken before the trap, file deleted, collector not reading it.
+      - alert: ResticBackupMetricsMissing
+        expr: absent(restic_job_last_success_timestamp_seconds{job="backup"})
+        for: 26h
+        labels: { severity: critical }
+        annotations:
+          summary: "restic backup metrics missing from TrueNAS for over 26h"
+
+      - alert: ResticCheckMetricsMissing
+        expr: absent(restic_job_last_success_timestamp_seconds{job="check"})
+        for: 8d
+        labels: { severity: warning }
+        annotations:
+          summary: "restic check metrics missing from TrueNAS for over 8 days"
+
+      # Immediate signal the morning after, rather than waiting for the age threshold.
+      - alert: ResticJobFailed
+        expr: restic_job_last_exit_code != 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "restic {{ $labels.job }}: last run exited {{ $value }}"
+
+      - alert: ResticPruneFailed
+        expr: restic_prune_last_exit_code != 0
+        for: 1m
+        labels: { severity: warning }
+        annotations:
+          summary: "restic forget --prune exited {{ $value }} (backup itself succeeded; script exits 0 regardless)"
+
+  - name: storage
+    rules:
+      - alert: ZfsPoolNotOnline
+        expr: node_zfs_zpool_state{state="online"} == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.instance }}: ZFS pool {{ $labels.zpool }} is not ONLINE"
+
+      # Slower trend than DiskWillFillIn24h: catches a restic repo host filling over days.
+      - alert: DiskWillFillIn7d
+        expr: |
+          predict_linear(node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|devfs|nullfs|fdescfs|procfs|ramfs"}[2d], 7 * 86400) < 0
+        for: 2h
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.instance }}: {{ $labels.mountpoint }} projected full within 7 days"

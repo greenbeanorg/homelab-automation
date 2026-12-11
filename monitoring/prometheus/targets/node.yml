@@ -38,3 +38,7 @@
   labels: { instance: star, role: skep, os: freebsd }
 - targets: ["10.79.20.84:9100"]
   labels: { instance: blazanov, role: skep, os: freebsd }
+
+# TrueNAS SCALE 25.10 — node_exporter v1.11.0 as a custom app; textfile collector carries restic metrics
+- targets: ["10.79.20.20:9100"]
+  labels: { instance: truenas, role: storage }
