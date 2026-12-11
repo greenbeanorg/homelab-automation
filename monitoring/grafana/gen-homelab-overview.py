@@ -112,7 +112,12 @@ y += 7
 # ---- Backups & storage (added 2026-12-11) ----
 panels.append(row("Backups & storage", y)); y += 1
 def novalue(p, text):
-    p["fieldConfig"]["defaults"]["noValue"] = text
+    # Grafana paints "No data" in the tile's base threshold colour (green here), which reads as
+    # good news. Instead make the query return -1 when the metric is absent and map -1 to grey text.
+    t = p["targets"][0]
+    t["expr"] = "(" + t["expr"] + ") or vector(-1)"
+    p["fieldConfig"]["defaults"]["mappings"] = [
+        {"type": "value", "options": {"-1": {"text": text, "color": A["lgray"]}}}] + p["fieldConfig"]["defaults"]["mappings"]
     return p
 panels += [
     novalue(stat("Last backup", 'time() - max(restic_job_last_success_timestamp_seconds{task="backup"})', 0, y, w=4,

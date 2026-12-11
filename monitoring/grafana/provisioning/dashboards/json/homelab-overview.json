@@ -826,7 +826,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "time() - max(restic_job_last_success_timestamp_seconds{task=\"backup\"})",
+          "expr": "(time() - max(restic_job_last_success_timestamp_seconds{task=\"backup\"})) or vector(-1)",
           "refId": "A",
           "instant": true,
           "range": false
@@ -848,11 +848,20 @@
               }
             ]
           },
-          "mappings": [],
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "no data",
+                  "color": "#AAAAAA"
+                }
+              }
+            }
+          ],
           "color": {
             "mode": "thresholds"
-          },
-          "noValue": "no data"
+          }
         },
         "overrides": []
       },
@@ -892,7 +901,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "time() - max(restic_job_last_success_timestamp_seconds{task=\"check\"})",
+          "expr": "(time() - max(restic_job_last_success_timestamp_seconds{task=\"check\"})) or vector(-1)",
           "refId": "A",
           "instant": true,
           "range": false
@@ -914,11 +923,20 @@
               }
             ]
           },
-          "mappings": [],
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "not run yet",
+                  "color": "#AAAAAA"
+                }
+              }
+            }
+          ],
           "color": {
             "mode": "thresholds"
-          },
-          "noValue": "not run yet"
+          }
         },
         "overrides": []
       },
@@ -958,7 +976,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(restic_job_last_duration_seconds{task=\"backup\"})",
+          "expr": "(max(restic_job_last_duration_seconds{task=\"backup\"})) or vector(-1)",
           "refId": "A",
           "instant": true,
           "range": false
@@ -976,11 +994,20 @@
               }
             ]
           },
-          "mappings": [],
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "no data",
+                  "color": "#AAAAAA"
+                }
+              }
+            }
+          ],
           "color": {
             "mode": "thresholds"
-          },
-          "noValue": "no data"
+          }
         },
         "overrides": []
       },
@@ -1020,7 +1047,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(restic_prune_last_exit_code)",
+          "expr": "(max(restic_prune_last_exit_code)) or vector(-1)",
           "refId": "A",
           "instant": true,
           "range": false
@@ -1046,6 +1073,15 @@
             {
               "type": "value",
               "options": {
+                "-1": {
+                  "text": "no data",
+                  "color": "#AAAAAA"
+                }
+              }
+            },
+            {
+              "type": "value",
+              "options": {
                 "0": {
                   "text": "OK",
                   "color": "#55FF55"
@@ -1066,8 +1102,7 @@
           ],
           "color": {
             "mode": "thresholds"
-          },
-          "noValue": "no data"
+          }
         },
         "overrides": []
       },
@@ -1107,7 +1142,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(node_zfs_zpool_state{instance=\"truenas\",zpool=\"tank\",state=\"online\"})",
+          "expr": "(max(node_zfs_zpool_state{instance=\"truenas\",zpool=\"tank\",state=\"online\"})) or vector(-1)",
           "refId": "A",
           "instant": true,
           "range": false
@@ -1133,6 +1168,15 @@
             {
               "type": "value",
               "options": {
+                "-1": {
+                  "text": "no data",
+                  "color": "#AAAAAA"
+                }
+              }
+            },
+            {
+              "type": "value",
+              "options": {
                 "1": {
                   "text": "ONLINE",
                   "color": "#55FF55"
@@ -1146,8 +1190,7 @@
           ],
           "color": {
             "mode": "thresholds"
-          },
-          "noValue": "no data"
+          }
         },
         "overrides": []
       },
@@ -1187,7 +1230,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "100 * (1 - max(node_filesystem_avail_bytes{instance=\"kk1\",mountpoint=\"/\"}) / max(node_filesystem_size_bytes{instance=\"kk1\",mountpoint=\"/\"}))",
+          "expr": "(100 * (1 - max(node_filesystem_avail_bytes{instance=\"kk1\",mountpoint=\"/\"}) / max(node_filesystem_size_bytes{instance=\"kk1\",mountpoint=\"/\"}))) or vector(-1)",
           "refId": "A"
         }
       ],
@@ -1211,11 +1254,20 @@
               }
             ]
           },
-          "mappings": [],
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "no data",
+                  "color": "#AAAAAA"
+                }
+              }
+            }
+          ],
           "color": {
             "mode": "thresholds"
-          },
-          "noValue": "no data"
+          }
         },
         "overrides": []
       },
