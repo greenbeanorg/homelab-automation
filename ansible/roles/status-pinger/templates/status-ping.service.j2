@@ -1,0 +1,10 @@
+[Unit]
+Description=Ping {{ status_ping_url }} to record status-history uptime data
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# -f: treat HTTP 4xx/5xx as a failure (visible in journalctl), not silent
+# -s: no progress meter, -S: still show real errors despite -s
+ExecStart=/usr/bin/curl -fsS -o /dev/null {{ status_ping_url }}

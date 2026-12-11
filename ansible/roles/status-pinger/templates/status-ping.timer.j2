@@ -1,0 +1,13 @@
+[Unit]
+Description=Run status-ping.service every {{ status_ping_interval_minutes }} minutes
+
+[Timer]
+OnCalendar=*:0/{{ status_ping_interval_minutes }}
+# If kk1 was rebooted/down when a run was due, fire it once on the next
+# boot instead of just waiting for the next calendar slot - matters for
+# an uptime record specifically, since a gap right after a reboot would
+# otherwise look identical to an actual outage.
+Persistent=true
+
+[Install]
+WantedBy=timers.target
