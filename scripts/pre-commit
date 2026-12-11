@@ -79,6 +79,8 @@ fi
 # READS a secret from the environment is the correct pattern, not a leak.
 allow='(10\.x\.x\.|x\.x\.x|<[a-zA-Z_ -]+>|\$\{[A-Z_]+\}|XXXX|REDACTED|CHANGEME|example\.com|your-|<your'
 allow+='|os\.getenv|os\.environ|getenv\(|environ\[|process\.env|System\.getenv|\bENV\['
+# Python argparse: value is ONLY an args.<name> reference (optional trailing comma)
+allow+='|=[[:space:]]*args\.[a-z_][a-z0-9_]*,?[[:space:]]*$'
 # Terraform: value is ONLY a variable reference (anchored; locals and trailing text not allowed)
 allow+='|[:=][[:space:]]*var\.[a-z_][a-z0-9_]*[[:space:]]*$)'
 
