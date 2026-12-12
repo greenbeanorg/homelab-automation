@@ -1,0 +1,37 @@
+- name: Update OS pkgs
+  hosts: web
+  become: true
+  serial: [1, "100%"]
+  max_fail_percentage: 0
+  tasks:
+    - name: Apt update
+      ansible.builtin.apt:
+        upgrade: dist
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Check reboot-required
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: reboot_file
+
+    - name: Reboot
+      ansible.builtin.reboot:
+      when: reboot_file.stat.exists
+
+    - name: Make sure nginx is started
+      ansible.builtin.systemd_service:
+        name: nginx
+        state: started
+        enabled: true
+
+    - name: Does nginx answer
+      ansible.builtin.uri:
+        url: "http://{{ ansible_host }}/"
+        status_code: 200
+      delegate_to: localhost
+      become: false
+      register: page
+      until: page.status == 200
+      retries: 10
+      delay: 3
