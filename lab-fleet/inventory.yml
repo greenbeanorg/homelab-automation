@@ -1,0 +1,16 @@
+all:
+  vars:
+    ansible_user: aba
+  children:
+    web:
+      hosts:
+        web1:
+          ansible_host: 10.79.60.31
+        web2:
+          ansible_host: 10.79.60.32
+        web3:
+          ansible_host: 10.79.60.33
+    lb:
+      hosts:
+        lb1:
+          ansible_host: 10.79.60.21

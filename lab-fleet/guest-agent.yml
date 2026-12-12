@@ -1,0 +1,15 @@
+- name: Install and run the QEMU guest agent
+  hosts: all
+  become: true
+  tasks:
+    - name: Install qemu-guest-agent
+      ansible.builtin.apt:
+        name: qemu-guest-agent
+        update_cache: true
+        cache_valid_time: 3600
+        state: present
+
+    - name: Make sure qemu-guest-agent is running
+      ansible.builtin.systemd_service:
+        name: qemu-guest-agent
+        state: started
