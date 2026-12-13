@@ -1,0 +1,41 @@
+- name: Load balancers
+  hosts: lb
+  become: true
+  tasks:
+    - name: Remove nginx
+      ansible.builtin.apt:
+        name: nginx
+        update_cache: true
+        cache_valid_time: 3600
+        state: absent
+        autoremove: true
+        purge: true
+
+    - name: install HAProxy
+      ansible.builtin.apt:
+        name: haproxy
+        update_cache: true
+        cache_valid_time: 3600
+        state: present
+
+    - name: haproxy cfg
+      ansible.builtin.template:
+        src: templates/haproxy.cfg.j2
+        dest: /etc/haproxy/haproxy.cfg
+        owner: root
+        group: root
+        mode: "0644"
+        validate: 'haproxy -c -f %s'
+      notify: Reload haproxy
+
+    - name: Make sure haproxy is started
+      ansible.builtin.systemd_service:
+        name: haproxy
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Reload haproxy
+      ansible.builtin.systemd_service:
+        name: haproxy
+        state: reloaded

@@ -1,9 +1,20 @@
 - name: Update OS pkgs
   hosts: web
   become: true
-  serial: [1, "100%"]
+  serial: 1
   max_fail_percentage: 0
   tasks:
+    - name: take this host out of HAProxy
+      community.general.haproxy:
+        state: disabled
+        host: "{{ inventory_hostname }}"
+        backend: web_servers
+        socket: /run/haproxy/admin.sock
+        drain: true
+        wait: true
+      delegate_to: "{{ item }}"
+      loop: "{{ groups['lb'] }}"
+
     - name: Apt update
       ansible.builtin.apt:
         upgrade: dist
@@ -35,3 +46,15 @@
       until: page.status == 200
       retries: 10
       delay: 3
+
+    - name: put it back after it's healthy
+      community.general.haproxy:
+        state: enabled
+        wait: true
+        wait_interval: 2
+        wait_retries: 15
+        host: "{{ inventory_hostname }}"
+        backend: web_servers
+        socket: /run/haproxy/admin.sock
+      delegate_to: "{{ item }}"
+      loop: "{{ groups['lb'] }}"
