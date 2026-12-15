@@ -93,8 +93,7 @@ scrape_configs:
           - https://10.79.20.82:8443             # langrishe
           - https://10.79.20.83:8443             # star
           - https://10.79.20.84:8443             # blazanov
-        labels: { role: skep }
-        labels: { exposure: internal, app: skep }
+        labels: { exposure: internal, app: skep, role: skep }
     relabel_configs: *blackbox_relabel
 
   # tasks.greenbean.org resolves to kk1's public IP, so the public probe above tests the
