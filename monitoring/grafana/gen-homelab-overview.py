@@ -287,7 +287,7 @@ panels.append(row("Service probes", y)); y += 1
 panels.append({
     "id": nid(), "type": "state-timeline", "title": "Blackbox probes (HTTP / ICMP / DNS)", "datasource": DS,
     "gridPos": {"x": 0, "y": y, "w": 24, "h": 9},
-    "targets": [tgt('probe_success', "A", legend="{{instance}}")],
+    "targets": [tgt('max by (instance) (probe_success)', "A", legend="{{instance}}")],
     "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "thresholds": thr((None, RED), (1, A["green"])),
         "mappings": [{"type": "value", "options": {"0": {"text": "DOWN", "color": RED}, "1": {"text": "UP", "color": A["green"]}}}],
         "custom": {"fillOpacity": 80, "lineWidth": 0}}, "overrides": []},
