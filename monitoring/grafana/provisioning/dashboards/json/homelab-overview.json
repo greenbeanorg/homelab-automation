@@ -2399,7 +2399,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "probe_success",
+          "expr": "max by (instance) (probe_success)",
           "refId": "A",
           "legendFormat": "{{instance}}"
         }
