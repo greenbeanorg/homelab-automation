@@ -93,6 +93,7 @@ scrape_configs:
           - https://10.79.20.82:8443             # langrishe
           - https://10.79.20.83:8443             # star
           - https://10.79.20.84:8443             # blazanov
+        labels: { role: skep }
         labels: { exposure: internal, app: skep }
     relabel_configs: *blackbox_relabel
 

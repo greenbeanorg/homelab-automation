@@ -5,6 +5,10 @@ route:
   group_interval: 5m     # min gap before notifying about new alerts in an existing group
   repeat_interval: 4h    # re-notify if still firing
   routes:
+    # Skep lab nodes are powered off often; keep them on the dashboard but never notify.
+    - matchers: [role="skep"]
+      receiver: "null"
+
     # Dead-man's switch: the always-firing Watchdog goes ONLY to healthchecks.io, every minute.
     - matchers: [alertname="Watchdog"]
       receiver: healthchecks
@@ -29,3 +33,6 @@ receivers:
       # Ping URL is a secret (anyone with it can fake a heartbeat) -> gitignored file
       - url_file: /etc/alertmanager/healthchecks-url
         send_resolved: false
+
+  # Drop-on-purpose receiver (no integrations) for alerts we never want delivered.
+  - name: "null"
