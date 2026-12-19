@@ -24,6 +24,10 @@
   labels: { instance: merrick, role: dev }
 - targets: ["10.79.20.101:9100"]
   labels: { instance: pi2b, role: nut }
+- targets: ["10.79.10.40:9100"]                # office NUT server
+  labels: { instance: odroidc5, role: nut }
+- targets: ["10.79.10.250:9100"]               # primary Pi-hole
+  labels: { instance: odroidxu4, role: dns }
 - targets: ["10.79.10.15:9100"]                # OpenBSD guest on wu
   labels: { instance: utter, role: infra, os: openbsd }
 - targets: ["10.99.0.1:9100"]                 # over WireGuard

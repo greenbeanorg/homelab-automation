@@ -2458,7 +2458,7 @@
         "x": 0,
         "y": 29,
         "w": 24,
-        "h": 19
+        "h": 22
       },
       "targets": [
         {
@@ -2902,7 +2902,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 48,
+        "y": 51,
         "w": 24,
         "h": 1
       },
@@ -2918,7 +2918,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 49,
+        "y": 52,
         "w": 24,
         "h": 38
       },
@@ -3234,7 +3234,7 @@
       "description": "Every storage on every Proxmox host, from the PVE API.",
       "gridPos": {
         "x": 0,
-        "y": 87,
+        "y": 90,
         "w": 24,
         "h": 7
       },
@@ -3313,7 +3313,7 @@
       "description": "Filesystems whose free space, at the last 24h's rate, runs out within 30 days. Empty is good.",
       "gridPos": {
         "x": 0,
-        "y": 94,
+        "y": 97,
         "w": 24,
         "h": 6
       },
@@ -3424,7 +3424,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 100,
+        "y": 103,
         "w": 24,
         "h": 1
       },
@@ -3441,7 +3441,7 @@
       "description": "Each row is a host; colour is CPU busy %. Blue = idle, cyan = working, yellow/red = hot.",
       "gridPos": {
         "x": 0,
-        "y": 101,
+        "y": 104,
         "w": 24,
         "h": 11
       },
@@ -3519,7 +3519,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 112,
+        "y": 115,
         "w": 24,
         "h": 1
       },
@@ -3535,7 +3535,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 113,
+        "y": 116,
         "w": 24,
         "h": 9
       },
@@ -3614,7 +3614,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 122,
+        "y": 125,
         "w": 5,
         "h": 7
       },
@@ -3683,7 +3683,7 @@
       },
       "gridPos": {
         "x": 5,
-        "y": 122,
+        "y": 125,
         "w": 19,
         "h": 7
       },

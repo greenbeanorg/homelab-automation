@@ -41,7 +41,7 @@ def fit_h(rows):
     px = rows * 36 + 36 + 48
     return max(4, -(-(px + 8) // 38))
 
-HOST_ROWS = 17     # 16 node_exporter targets (TrueNAS added 2026-12-11) + 1 headroom — bump when you add hosts
+HOST_ROWS = 20     # 18 node_exporter targets (ODROIDs added 2026-12-19) + 2 headroom — bump when you add hosts
 GUEST_ROWS = 37    # 32 guests on 2026-12-10 + 5 headroom — bump when you add guests
 
 def row(title, y):
