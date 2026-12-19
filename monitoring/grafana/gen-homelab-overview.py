@@ -78,10 +78,10 @@ panels += [
          thresholds=thr((None, GREEN), (1, RED)),
          mappings=[{"type": "value", "options": {"0": {"text": "On mains", "color": GREEN},
                                                  "1": {"text": "ON BATTERY", "color": RED}}}]),
-    stat("UPS battery", 'max(network_ups_tools_battery_charge)', 18, y, unit="percent", graph="area",
+    stat("UPS battery", 'min(network_ups_tools_battery_charge)', 18, y, unit="percent", graph="area",
          thresholds=thr((None, RED), (30, ORANGE), (60, GREEN))),
-    stat("UPS runtime", 'max(network_ups_tools_battery_runtime)', 21, y, unit="s", graph="area",
-         thresholds=thr((None, RED), (300, ORANGE), (900, GREEN))),
+    stat("UPS runtime", 'min(network_ups_tools_battery_runtime)', 21, y, unit="s", graph="area",
+         thresholds=thr((None, RED), (600, ORANGE), (1200, GREEN))),
 ]
 y += 3
 panels.append(row("Edge & power", y)); y += 1
@@ -103,9 +103,19 @@ def single(title, expr, legend, x, w, unit, color, desc=""):
     pnl["fieldConfig"]["defaults"]["custom"].update({"fillOpacity": 18, "gradientMode": "opacity"})
     pnl["options"]["legend"]["showLegend"] = False
     return pnl
-panels.append(single("UPS load", 'max(network_ups_tools_ups_load)', "Load", 12, 6, "percent", A["cyan"],
+def per_ups(title, expr, x, w, unit, desc=""):
+    # One line per UPS, with the same colour for each UPS in every panel.
+    pnl = single(title, f"max by (instance) ({expr})", "{{instance}}", x, w, unit, A["cyan"], desc=desc)
+    pnl["fieldConfig"]["defaults"]["custom"].update({"fillOpacity": 0, "gradientMode": "none"})
+    pnl["options"]["legend"]["showLegend"] = True
+    pnl["fieldConfig"]["overrides"] = [
+        {"matcher": {"id": "byName", "options": name},
+         "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": colour}}]}
+        for name, colour in (("office-apc", A["cyan"]), ("office-cyberpower", A["purple"]), ("pi2b-ups", A["lgray"]))]
+    return pnl
+panels.append(per_ups("UPS load", "network_ups_tools_ups_load", 12, 6, "percent",
                      desc="Percent of the UPS's rated capacity in use."))
-panels.append(single("UPS input voltage", 'max(network_ups_tools_input_voltage)', "Input", 18, 6, "volt", A["purple"],
+panels.append(per_ups("UPS input voltage", "network_ups_tools_input_voltage", 18, 6, "volt",
                      desc="Mains voltage seen by the UPS. Dips = brownouts / sags."))
 y += 7
 

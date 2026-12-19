@@ -50,14 +50,17 @@ scrape_configs:
       - target_label: __address__
         replacement: pve-exporter:9221
 
-  # --- UPS via NUT on pi2b ----------------------------------------------------
+  # --- UPSes via NUT: pi2b (sunroom) and the ODROID-C5 (office) ---------------
+  # One exporter serves all three; each target says which server and UPS to read.
   - job_name: nut
     metrics_path: /ups_metrics
-    params:
-      ups: ["cyberpower"]          # confirm with: upsc -l   (on pi2b)
     static_configs:
       - targets: ["nut-exporter:9199"]
-        labels: { instance: pi2b-ups }
+        labels: { instance: pi2b-ups, __param_server: 10.79.20.101, __param_ups: cyberpower }
+      - targets: ["nut-exporter:9199"]
+        labels: { instance: office-apc, __param_server: 10.79.10.40, __param_ups: office-apc }
+      - targets: ["nut-exporter:9199"]
+        labels: { instance: office-cyberpower, __param_server: 10.79.10.40, __param_ups: office-cyberpower }
 
   # --- Blackbox probes: the "is it actually working" view ---------------------
   # Same relabel pattern for all three: the listed target becomes ?target=,

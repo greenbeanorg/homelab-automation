@@ -462,7 +462,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(network_ups_tools_battery_charge)",
+          "expr": "min(network_ups_tools_battery_charge)",
           "refId": "A"
         }
       ],
@@ -529,7 +529,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(network_ups_tools_battery_runtime)",
+          "expr": "min(network_ups_tools_battery_runtime)",
           "refId": "A"
         }
       ],
@@ -545,11 +545,11 @@
               },
               {
                 "color": "#FFFF55",
-                "value": 300
+                "value": 600
               },
               {
                 "color": "#55FF55",
-                "value": 900
+                "value": 1200
               }
             ]
           },
@@ -703,9 +703,9 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(network_ups_tools_ups_load)",
+          "expr": "max by (instance) (network_ups_tools_ups_load)",
           "refId": "A",
-          "legendFormat": "Load"
+          "legendFormat": "{{instance}}"
         }
       ],
       "fieldConfig": {
@@ -717,19 +717,65 @@
           },
           "custom": {
             "lineWidth": 2,
-            "fillOpacity": 18,
+            "fillOpacity": 0,
             "showPoints": "never",
             "spanNulls": true,
-            "gradientMode": "opacity"
+            "gradientMode": "none"
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "office-apc"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00AAAA"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "office-cyberpower"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#AA55FF"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pi2b-ups"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#AAAAAA"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
           "displayMode": "list",
           "placement": "bottom",
-          "showLegend": false
+          "showLegend": true
         },
         "tooltip": {
           "mode": "multi",
@@ -758,9 +804,9 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(network_ups_tools_input_voltage)",
+          "expr": "max by (instance) (network_ups_tools_input_voltage)",
           "refId": "A",
-          "legendFormat": "Input"
+          "legendFormat": "{{instance}}"
         }
       ],
       "fieldConfig": {
@@ -768,23 +814,69 @@
           "unit": "volt",
           "color": {
             "mode": "fixed",
-            "fixedColor": "#AA55FF"
+            "fixedColor": "#00AAAA"
           },
           "custom": {
             "lineWidth": 2,
-            "fillOpacity": 18,
+            "fillOpacity": 0,
             "showPoints": "never",
             "spanNulls": true,
-            "gradientMode": "opacity"
+            "gradientMode": "none"
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "office-apc"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00AAAA"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "office-cyberpower"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#AA55FF"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pi2b-ups"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#AAAAAA"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
           "displayMode": "list",
           "placement": "bottom",
-          "showLegend": false
+          "showLegend": true
         },
         "tooltip": {
           "mode": "multi",

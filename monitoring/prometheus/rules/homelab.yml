@@ -50,15 +50,15 @@ groups:
         for: 1m
         labels: { severity: critical }
         annotations:
-          summary: "UPS is on battery"
-          description: "Mains power lost at home; NUT shutdown sequence will follow on low battery."
+          summary: "{{ $labels.instance }} is on battery"
+          description: "{{ $labels.instance }} lost mains power; NUT shuts down the hosts on it when the battery gets low."
 
       - alert: UPSBatteryLow
         expr: network_ups_tools_battery_charge < 50
         for: 2m
         labels: { severity: critical }
         annotations:
-          summary: "UPS battery at {{ $value }}%"
+          summary: "{{ $labels.instance }} battery at {{ $value }}%"
 
   - name: tls
     rules:
