@@ -1,9 +1,12 @@
 - name: Update OS pkgs
   hosts: web
   become: true
-  serial: 1
+  serial: [1, 2, "100%"]
   max_fail_percentage: 0
   tasks:
+    - name: Pre-check that the nginx config is valid
+      ansible.builtin.command: nginx -t
+      changed_when: false
     - name: take this host out of HAProxy
       community.general.haproxy:
         state: disabled
@@ -28,7 +31,7 @@
 
     - name: Reboot
       ansible.builtin.reboot:
-      when: reboot_file.stat.exists
+      when: reboot_policy == 'always' or (reboot_policy == 'if_needed' and reboot_file.stat.exists)
 
     - name: Make sure nginx is started
       ansible.builtin.systemd_service:
