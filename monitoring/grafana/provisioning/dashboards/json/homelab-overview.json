@@ -97,7 +97,7 @@
       "id": 3,
       "type": "stat",
       "title": "Targets down",
-      "description": "Targets Prometheus cannot scrape. Scrape failing, not necessarily host down.",
+      "description": "Targets Prometheus cannot scrape. Scrape failing, not necessarily host down. Skips Skep lab nodes.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -114,7 +114,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "count(up == 0) or vector(0)",
+          "expr": "count(up{role!=\"skep\",instance!~\"https://tasks[.]greenbean[.]org\"} == 0) or vector(0)",
           "refId": "A",
           "instant": true,
           "range": false
@@ -179,7 +179,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "count(ALERTS{alertstate=\"firing\",alertname!=\"Watchdog\"}) or vector(0)",
+          "expr": "count(ALERTS{alertstate=\"firing\",alertname!=\"Watchdog\",role!=\"skep\",instance!~\"https://tasks[.]greenbean[.]org\"}) or vector(0)",
           "refId": "A",
           "instant": true,
           "range": false
@@ -227,7 +227,7 @@
       "id": 5,
       "type": "stat",
       "title": "Probes failing",
-      "description": "Blackbox HTTP / ICMP / DNS probes currently failing.",
+      "description": "Blackbox HTTP / ICMP / DNS probes currently failing. Skips Skep nodes and parked sites.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -244,7 +244,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "count(probe_success == 0) or vector(0)",
+          "expr": "count(probe_success{role!=\"skep\",instance!~\"https://tasks[.]greenbean[.]org\"} == 0) or vector(0)",
           "refId": "A",
           "instant": true,
           "range": false

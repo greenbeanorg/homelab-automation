@@ -63,15 +63,18 @@ panels.append({"id": nid(), "type": "text", "title": "", "transparent": True,
                "options": {"mode": "html", "content": banner_html}})
 # Fleet tiles sit to the right of the logo: inventory on top, problems below.
 zero_good = thr((None, GREEN), (1, RED))
+# Off on purpose, so not counted in the red tiles: Skep lab nodes, plus anything parked here.
+# REMOVE tasks.greenbean.org from this line when the site comes back.
+EXPECTED_UP = 'role!="skep",instance!~"https://tasks[.]greenbean[.]org"'
 neutral_m = thr((None, A["bmagenta"]))
 neutral_c = thr((None, A["bcyan"]))
 panels += [
     stat("Hosts monitored", 'count(up{job="node"})', 9, y, w=5, thresholds=neutral_m),
-    stat("Targets down", 'count(up == 0) or vector(0)', 9, y + 3, w=5, thresholds=zero_good,
-         desc="Targets Prometheus cannot scrape. Scrape failing, not necessarily host down."),
-    stat("Alerts firing", 'count(ALERTS{alertstate="firing",alertname!="Watchdog"}) or vector(0)', 19, y + 3, w=5, thresholds=zero_good),
-    stat("Probes failing", 'count(probe_success == 0) or vector(0)', 14, y + 3, w=5, thresholds=zero_good,
-         desc="Blackbox HTTP / ICMP / DNS probes currently failing."),
+    stat("Targets down", f'count(up{{{EXPECTED_UP}}} == 0) or vector(0)', 9, y + 3, w=5, thresholds=zero_good,
+         desc="Targets Prometheus cannot scrape. Scrape failing, not necessarily host down. Skips Skep lab nodes."),
+    stat("Alerts firing", f'count(ALERTS{{alertstate="firing",alertname!="Watchdog",{EXPECTED_UP}}}) or vector(0)', 19, y + 3, w=5, thresholds=zero_good),
+    stat("Probes failing", f'count(probe_success{{{EXPECTED_UP}}} == 0) or vector(0)', 14, y + 3, w=5, thresholds=zero_good,
+         desc="Blackbox HTTP / ICMP / DNS probes currently failing. Skips Skep nodes and parked sites."),
     stat("Guests running", 'count(pve_up{id=~"qemu/.*|lxc/.*"} == 1)', 14, y, w=5, thresholds=neutral_c),
     stat("UPS power", 'max(network_ups_tools_ups_status{flag="OB"})', 19, y, w=5,
          thresholds=thr((None, GREEN), (1, RED)),
