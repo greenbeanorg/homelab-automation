@@ -53,37 +53,32 @@ import pyfiglet
 art = pyfiglet.figlet_format("GREENBEAN", font="ansi_shadow").rstrip("\n").split("\n")
 ramp = [A["magenta"], A["purple"], A["bmagenta"], A["bblue"], A["cyan"], A["bcyan"]]
 lines = "".join(f'<span style="color:{ramp[i % len(ramp)]}">{l}</span>\n' for i, l in enumerate(art))
-banner_html = ('<pre style="font-family:monospace;font-size:11px;line-height:1.05;margin:0;background:none;border:none">'
+banner_html = ('<pre style="font-family:monospace;font-size:10px;line-height:1.05;margin:0;padding-top:48px;background:none;border:none">'
                + lines +
                f'<span style="color:{A["dgray"]}">░▒▓</span><span style="color:{A["lgray"]}"> greenbean.org :: homelab ops :: '
                f'</span><span style="color:{A["bcyan"]}">prometheus</span><span style="color:{A["lgray"]}"> / </span>'
                f'<span style="color:{A["bmagenta"]}">grafana</span><span style="color:{A["dgray"]}"> ▓▒░</span></pre>')
 panels.append({"id": nid(), "type": "text", "title": "", "transparent": True,
-               "gridPos": {"x": 0, "y": y, "w": 24, "h": 4},
+               "gridPos": {"x": 0, "y": y, "w": 9, "h": 6},
                "options": {"mode": "html", "content": banner_html}})
-y += 4
-panels.append(row("Fleet at a glance", y)); y += 1
+# Fleet tiles sit to the right of the logo: inventory on top, problems below.
 zero_good = thr((None, GREEN), (1, RED))
 neutral_m = thr((None, A["bmagenta"]))
 neutral_c = thr((None, A["bcyan"]))
 panels += [
-    stat("Hosts monitored", 'count(up{job="node"})', 0, y, thresholds=neutral_m),
-    stat("Targets down", 'count(up == 0) or vector(0)', 3, y, thresholds=zero_good,
+    stat("Hosts monitored", 'count(up{job="node"})', 9, y, w=5, thresholds=neutral_m),
+    stat("Targets down", 'count(up == 0) or vector(0)', 9, y + 3, w=5, thresholds=zero_good,
          desc="Targets Prometheus cannot scrape. Scrape failing, not necessarily host down."),
-    stat("Alerts firing", 'count(ALERTS{alertstate="firing",alertname!="Watchdog"}) or vector(0)', 6, y, thresholds=zero_good),
-    stat("Probes failing", 'count(probe_success == 0) or vector(0)', 9, y, thresholds=zero_good,
+    stat("Alerts firing", 'count(ALERTS{alertstate="firing",alertname!="Watchdog"}) or vector(0)', 19, y + 3, w=5, thresholds=zero_good),
+    stat("Probes failing", 'count(probe_success == 0) or vector(0)', 14, y + 3, w=5, thresholds=zero_good,
          desc="Blackbox HTTP / ICMP / DNS probes currently failing."),
-    stat("Guests running", 'count(pve_up{id=~"qemu/.*|lxc/.*"} == 1)', 12, y, thresholds=neutral_c),
-    stat("UPS power", 'max(network_ups_tools_ups_status{flag="OB"})', 15, y,
+    stat("Guests running", 'count(pve_up{id=~"qemu/.*|lxc/.*"} == 1)', 14, y, w=5, thresholds=neutral_c),
+    stat("UPS power", 'max(network_ups_tools_ups_status{flag="OB"})', 19, y, w=5,
          thresholds=thr((None, GREEN), (1, RED)),
          mappings=[{"type": "value", "options": {"0": {"text": "On mains", "color": GREEN},
                                                  "1": {"text": "ON BATTERY", "color": RED}}}]),
-    stat("Low battery", 'min(network_ups_tools_battery_charge)', 18, y, unit="percent", desc="Lowest charge of all UPSes.",
-         thresholds=thr((None, RED), (30, ORANGE), (60, GREEN))),
-    stat("Low runtime", 'min(network_ups_tools_battery_runtime)', 21, y, unit="s", desc="Shortest runtime of all UPSes.",
-         thresholds=thr((None, RED), (600, ORANGE), (1200, GREEN))),
 ]
-y += 3
+y += 6
 panels.append(row("Edge & power", y)); y += 1
 wan = ts("OPNsense WAN throughput",
        [tgt('8 * rate(node_network_receive_bytes_total{instance="opnsense",device="vtnet1"}[$__rate_interval])', "A", legend="Download"),

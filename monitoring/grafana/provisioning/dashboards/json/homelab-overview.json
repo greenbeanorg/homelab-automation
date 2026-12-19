@@ -24,29 +24,16 @@
       "gridPos": {
         "x": 0,
         "y": 0,
-        "w": 24,
-        "h": 4
+        "w": 9,
+        "h": 6
       },
       "options": {
         "mode": "html",
-        "content": "<pre style=\"font-family:monospace;font-size:11px;line-height:1.05;margin:0;background:none;border:none\"><span style=\"color:#AA00AA\"> \u2588\u2588\u2588\u2588\u2588\u2588\u2557 \u2588\u2588\u2588\u2588\u2588\u2588\u2557 \u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2557\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2557\u2588\u2588\u2588\u2557   \u2588\u2588\u2557\u2588\u2588\u2588\u2588\u2588\u2588\u2557 \u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2557 \u2588\u2588\u2588\u2588\u2588\u2557 \u2588\u2588\u2588\u2557   \u2588\u2588\u2557</span>\n<span style=\"color:#AA55FF\">\u2588\u2588\u2554\u2550\u2550\u2550\u2550\u255d \u2588\u2588\u2554\u2550\u2550\u2588\u2588\u2557\u2588\u2588\u2554\u2550\u2550\u2550\u2550\u255d\u2588\u2588\u2554\u2550\u2550\u2550\u2550\u255d\u2588\u2588\u2588\u2588\u2557  \u2588\u2588\u2551\u2588\u2588\u2554\u2550\u2550\u2588\u2588\u2557\u2588\u2588\u2554\u2550\u2550\u2550\u2550\u255d\u2588\u2588\u2554\u2550\u2550\u2588\u2588\u2557\u2588\u2588\u2588\u2588\u2557  \u2588\u2588\u2551</span>\n<span style=\"color:#FF55FF\">\u2588\u2588\u2551  \u2588\u2588\u2588\u2557\u2588\u2588\u2588\u2588\u2588\u2588\u2554\u255d\u2588\u2588\u2588\u2588\u2588\u2557  \u2588\u2588\u2588\u2588\u2588\u2557  \u2588\u2588\u2554\u2588\u2588\u2557 \u2588\u2588\u2551\u2588\u2588\u2588\u2588\u2588\u2588\u2554\u255d\u2588\u2588\u2588\u2588\u2588\u2557  \u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2551\u2588\u2588\u2554\u2588\u2588\u2557 \u2588\u2588\u2551</span>\n<span style=\"color:#5555FF\">\u2588\u2588\u2551   \u2588\u2588\u2551\u2588\u2588\u2554\u2550\u2550\u2588\u2588\u2557\u2588\u2588\u2554\u2550\u2550\u255d  \u2588\u2588\u2554\u2550\u2550\u255d  \u2588\u2588\u2551\u255a\u2588\u2588\u2557\u2588\u2588\u2551\u2588\u2588\u2554\u2550\u2550\u2588\u2588\u2557\u2588\u2588\u2554\u2550\u2550\u255d  \u2588\u2588\u2554\u2550\u2550\u2588\u2588\u2551\u2588\u2588\u2551\u255a\u2588\u2588\u2557\u2588\u2588\u2551</span>\n<span style=\"color:#00AAAA\">\u255a\u2588\u2588\u2588\u2588\u2588\u2588\u2554\u255d\u2588\u2588\u2551  \u2588\u2588\u2551\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2557\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2557\u2588\u2588\u2551 \u255a\u2588\u2588\u2588\u2588\u2551\u2588\u2588\u2588\u2588\u2588\u2588\u2554\u255d\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2557\u2588\u2588\u2551  \u2588\u2588\u2551\u2588\u2588\u2551 \u255a\u2588\u2588\u2588\u2588\u2551</span>\n<span style=\"color:#55FFFF\"> \u255a\u2550\u2550\u2550\u2550\u2550\u255d \u255a\u2550\u255d  \u255a\u2550\u255d\u255a\u2550\u2550\u2550\u2550\u2550\u2550\u255d\u255a\u2550\u2550\u2550\u2550\u2550\u2550\u255d\u255a\u2550\u255d  \u255a\u2550\u2550\u2550\u255d\u255a\u2550\u2550\u2550\u2550\u2550\u255d \u255a\u2550\u2550\u2550\u2550\u2550\u2550\u255d\u255a\u2550\u255d  \u255a\u2550\u255d\u255a\u2550\u255d  \u255a\u2550\u2550\u2550\u255d</span>\n<span style=\"color:#AA00AA\">                                                                             </span>\n<span style=\"color:#555555\">\u2591\u2592\u2593</span><span style=\"color:#AAAAAA\"> greenbean.org :: homelab ops :: </span><span style=\"color:#55FFFF\">prometheus</span><span style=\"color:#AAAAAA\"> / </span><span style=\"color:#FF55FF\">grafana</span><span style=\"color:#555555\"> \u2593\u2592\u2591</span></pre>"
+        "content": "<pre style=\"font-family:monospace;font-size:10px;line-height:1.05;margin:0;padding-top:48px;background:none;border:none\"><span style=\"color:#AA00AA\"> \u2588\u2588\u2588\u2588\u2588\u2588\u2557 \u2588\u2588\u2588\u2588\u2588\u2588\u2557 \u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2557\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2557\u2588\u2588\u2588\u2557   \u2588\u2588\u2557\u2588\u2588\u2588\u2588\u2588\u2588\u2557 \u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2557 \u2588\u2588\u2588\u2588\u2588\u2557 \u2588\u2588\u2588\u2557   \u2588\u2588\u2557</span>\n<span style=\"color:#AA55FF\">\u2588\u2588\u2554\u2550\u2550\u2550\u2550\u255d \u2588\u2588\u2554\u2550\u2550\u2588\u2588\u2557\u2588\u2588\u2554\u2550\u2550\u2550\u2550\u255d\u2588\u2588\u2554\u2550\u2550\u2550\u2550\u255d\u2588\u2588\u2588\u2588\u2557  \u2588\u2588\u2551\u2588\u2588\u2554\u2550\u2550\u2588\u2588\u2557\u2588\u2588\u2554\u2550\u2550\u2550\u2550\u255d\u2588\u2588\u2554\u2550\u2550\u2588\u2588\u2557\u2588\u2588\u2588\u2588\u2557  \u2588\u2588\u2551</span>\n<span style=\"color:#FF55FF\">\u2588\u2588\u2551  \u2588\u2588\u2588\u2557\u2588\u2588\u2588\u2588\u2588\u2588\u2554\u255d\u2588\u2588\u2588\u2588\u2588\u2557  \u2588\u2588\u2588\u2588\u2588\u2557  \u2588\u2588\u2554\u2588\u2588\u2557 \u2588\u2588\u2551\u2588\u2588\u2588\u2588\u2588\u2588\u2554\u255d\u2588\u2588\u2588\u2588\u2588\u2557  \u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2551\u2588\u2588\u2554\u2588\u2588\u2557 \u2588\u2588\u2551</span>\n<span style=\"color:#5555FF\">\u2588\u2588\u2551   \u2588\u2588\u2551\u2588\u2588\u2554\u2550\u2550\u2588\u2588\u2557\u2588\u2588\u2554\u2550\u2550\u255d  \u2588\u2588\u2554\u2550\u2550\u255d  \u2588\u2588\u2551\u255a\u2588\u2588\u2557\u2588\u2588\u2551\u2588\u2588\u2554\u2550\u2550\u2588\u2588\u2557\u2588\u2588\u2554\u2550\u2550\u255d  \u2588\u2588\u2554\u2550\u2550\u2588\u2588\u2551\u2588\u2588\u2551\u255a\u2588\u2588\u2557\u2588\u2588\u2551</span>\n<span style=\"color:#00AAAA\">\u255a\u2588\u2588\u2588\u2588\u2588\u2588\u2554\u255d\u2588\u2588\u2551  \u2588\u2588\u2551\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2557\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2557\u2588\u2588\u2551 \u255a\u2588\u2588\u2588\u2588\u2551\u2588\u2588\u2588\u2588\u2588\u2588\u2554\u255d\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2557\u2588\u2588\u2551  \u2588\u2588\u2551\u2588\u2588\u2551 \u255a\u2588\u2588\u2588\u2588\u2551</span>\n<span style=\"color:#55FFFF\"> \u255a\u2550\u2550\u2550\u2550\u2550\u255d \u255a\u2550\u255d  \u255a\u2550\u255d\u255a\u2550\u2550\u2550\u2550\u2550\u2550\u255d\u255a\u2550\u2550\u2550\u2550\u2550\u2550\u255d\u255a\u2550\u255d  \u255a\u2550\u2550\u2550\u255d\u255a\u2550\u2550\u2550\u2550\u2550\u255d \u255a\u2550\u2550\u2550\u2550\u2550\u2550\u255d\u255a\u2550\u255d  \u255a\u2550\u255d\u255a\u2550\u255d  \u255a\u2550\u2550\u2550\u255d</span>\n<span style=\"color:#AA00AA\">                                                                             </span>\n<span style=\"color:#555555\">\u2591\u2592\u2593</span><span style=\"color:#AAAAAA\"> greenbean.org :: homelab ops :: </span><span style=\"color:#55FFFF\">prometheus</span><span style=\"color:#AAAAAA\"> / </span><span style=\"color:#FF55FF\">grafana</span><span style=\"color:#555555\"> \u2593\u2592\u2591</span></pre>"
       }
     },
     {
       "id": 2,
-      "type": "row",
-      "title": "Fleet at a glance",
-      "collapsed": false,
-      "gridPos": {
-        "x": 0,
-        "y": 4,
-        "w": 24,
-        "h": 1
-      },
-      "panels": []
-    },
-    {
-      "id": 3,
       "type": "stat",
       "title": "Hosts monitored",
       "description": "",
@@ -55,9 +42,9 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 0,
-        "y": 5,
-        "w": 3,
+        "x": 9,
+        "y": 0,
+        "w": 5,
         "h": 3
       },
       "targets": [
@@ -107,7 +94,7 @@
       }
     },
     {
-      "id": 4,
+      "id": 3,
       "type": "stat",
       "title": "Targets down",
       "description": "Targets Prometheus cannot scrape. Scrape failing, not necessarily host down.",
@@ -116,9 +103,9 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 3,
-        "y": 5,
-        "w": 3,
+        "x": 9,
+        "y": 3,
+        "w": 5,
         "h": 3
       },
       "targets": [
@@ -172,7 +159,7 @@
       }
     },
     {
-      "id": 5,
+      "id": 4,
       "type": "stat",
       "title": "Alerts firing",
       "description": "",
@@ -181,9 +168,9 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 6,
-        "y": 5,
-        "w": 3,
+        "x": 19,
+        "y": 3,
+        "w": 5,
         "h": 3
       },
       "targets": [
@@ -237,7 +224,7 @@
       }
     },
     {
-      "id": 6,
+      "id": 5,
       "type": "stat",
       "title": "Probes failing",
       "description": "Blackbox HTTP / ICMP / DNS probes currently failing.",
@@ -246,9 +233,9 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 9,
-        "y": 5,
-        "w": 3,
+        "x": 14,
+        "y": 3,
+        "w": 5,
         "h": 3
       },
       "targets": [
@@ -302,7 +289,7 @@
       }
     },
     {
-      "id": 7,
+      "id": 6,
       "type": "stat",
       "title": "Guests running",
       "description": "",
@@ -311,9 +298,9 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 12,
-        "y": 5,
-        "w": 3,
+        "x": 14,
+        "y": 0,
+        "w": 5,
         "h": 3
       },
       "targets": [
@@ -363,7 +350,7 @@
       }
     },
     {
-      "id": 8,
+      "id": 7,
       "type": "stat",
       "title": "UPS power",
       "description": "",
@@ -372,9 +359,9 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 15,
-        "y": 5,
-        "w": 3,
+        "x": 19,
+        "y": 0,
+        "w": 5,
         "h": 3
       },
       "targets": [
@@ -442,158 +429,20 @@
       }
     },
     {
-      "id": 9,
-      "type": "stat",
-      "title": "Low battery",
-      "description": "Lowest charge of all UPSes.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 18,
-        "y": 5,
-        "w": 3,
-        "h": 3
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "min(network_ups_tools_battery_charge)",
-          "refId": "A",
-          "instant": true,
-          "range": false
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "#FF5555",
-                "value": null
-              },
-              {
-                "color": "#FFFF55",
-                "value": 30
-              },
-              {
-                "color": "#55FF55",
-                "value": 60
-              }
-            ]
-          },
-          "mappings": [],
-          "color": {
-            "mode": "thresholds"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "wideLayout": true,
-        "textMode": "value",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
-      }
-    },
-    {
-      "id": 10,
-      "type": "stat",
-      "title": "Low runtime",
-      "description": "Shortest runtime of all UPSes.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 21,
-        "y": 5,
-        "w": 3,
-        "h": 3
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "min(network_ups_tools_battery_runtime)",
-          "refId": "A",
-          "instant": true,
-          "range": false
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "#FF5555",
-                "value": null
-              },
-              {
-                "color": "#FFFF55",
-                "value": 600
-              },
-              {
-                "color": "#55FF55",
-                "value": 1200
-              }
-            ]
-          },
-          "mappings": [],
-          "color": {
-            "mode": "thresholds"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "wideLayout": true,
-        "textMode": "value",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
-      }
-    },
-    {
-      "id": 11,
+      "id": 8,
       "type": "row",
       "title": "Edge & power",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 8,
+        "y": 6,
         "w": 24,
         "h": 1
       },
       "panels": []
     },
     {
-      "id": 12,
+      "id": 9,
       "type": "timeseries",
       "title": "OPNsense WAN throughput",
       "description": "vtnet1 = WAN on the OPNsense VM.",
@@ -603,7 +452,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 9,
+        "y": 7,
         "w": 12,
         "h": 7
       },
@@ -687,7 +536,7 @@
       }
     },
     {
-      "id": 13,
+      "id": 10,
       "type": "timeseries",
       "title": "UPS load",
       "description": "Percent of the UPS's rated capacity in use.",
@@ -697,7 +546,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 9,
+        "y": 7,
         "w": 6,
         "h": 7
       },
@@ -788,7 +637,7 @@
       }
     },
     {
-      "id": 14,
+      "id": 11,
       "type": "timeseries",
       "title": "UPS input voltage",
       "description": "Mains voltage seen by the UPS. Dips = brownouts / sags.",
@@ -798,7 +647,7 @@
       },
       "gridPos": {
         "x": 18,
-        "y": 9,
+        "y": 7,
         "w": 6,
         "h": 7
       },
@@ -889,20 +738,20 @@
       }
     },
     {
-      "id": 15,
+      "id": 12,
       "type": "row",
       "title": "UPS",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 16,
+        "y": 14,
         "w": 24,
         "h": 1
       },
       "panels": []
     },
     {
-      "id": 16,
+      "id": 13,
       "type": "stat",
       "title": "Office APC",
       "description": "Powers: wu, ODROID-C5, XU4, Mac mini, CRS310 + ONT, TL-SG108",
@@ -912,7 +761,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 17,
+        "y": 15,
         "w": 6,
         "h": 3
       },
@@ -990,7 +839,7 @@
       }
     },
     {
-      "id": 17,
+      "id": 14,
       "type": "stat",
       "title": "Battery",
       "description": "",
@@ -1000,7 +849,7 @@
       },
       "gridPos": {
         "x": 6,
-        "y": 17,
+        "y": 15,
         "w": 4,
         "h": 3
       },
@@ -1069,7 +918,7 @@
       }
     },
     {
-      "id": 18,
+      "id": 15,
       "type": "stat",
       "title": "Runtime",
       "description": "Estimated time on battery at the current load.",
@@ -1079,7 +928,7 @@
       },
       "gridPos": {
         "x": 10,
-        "y": 17,
+        "y": 15,
         "w": 5,
         "h": 3
       },
@@ -1148,7 +997,7 @@
       }
     },
     {
-      "id": 19,
+      "id": 16,
       "type": "stat",
       "title": "Load",
       "description": "",
@@ -1158,7 +1007,7 @@
       },
       "gridPos": {
         "x": 15,
-        "y": 17,
+        "y": 15,
         "w": 4,
         "h": 3
       },
@@ -1227,7 +1076,7 @@
       }
     },
     {
-      "id": 20,
+      "id": 17,
       "type": "stat",
       "title": "Draw (approx)",
       "description": "Load x 600 W rating. Load is reported in 1% steps.",
@@ -1237,7 +1086,7 @@
       },
       "gridPos": {
         "x": 19,
-        "y": 17,
+        "y": 15,
         "w": 5,
         "h": 3
       },
@@ -1298,7 +1147,7 @@
       }
     },
     {
-      "id": 21,
+      "id": 18,
       "type": "stat",
       "title": "Office CyberPower",
       "description": "Powers: garrett, bullock",
@@ -1308,7 +1157,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 20,
+        "y": 18,
         "w": 6,
         "h": 3
       },
@@ -1386,7 +1235,7 @@
       }
     },
     {
-      "id": 22,
+      "id": 19,
       "type": "stat",
       "title": "Battery",
       "description": "",
@@ -1396,7 +1245,7 @@
       },
       "gridPos": {
         "x": 6,
-        "y": 20,
+        "y": 18,
         "w": 4,
         "h": 3
       },
@@ -1465,7 +1314,7 @@
       }
     },
     {
-      "id": 23,
+      "id": 20,
       "type": "stat",
       "title": "Runtime",
       "description": "Estimated time on battery at the current load.",
@@ -1475,7 +1324,7 @@
       },
       "gridPos": {
         "x": 10,
-        "y": 20,
+        "y": 18,
         "w": 5,
         "h": 3
       },
@@ -1544,7 +1393,7 @@
       }
     },
     {
-      "id": 24,
+      "id": 21,
       "type": "stat",
       "title": "Load",
       "description": "",
@@ -1554,7 +1403,7 @@
       },
       "gridPos": {
         "x": 15,
-        "y": 20,
+        "y": 18,
         "w": 4,
         "h": 3
       },
@@ -1623,7 +1472,7 @@
       }
     },
     {
-      "id": 25,
+      "id": 22,
       "type": "stat",
       "title": "Draw (approx)",
       "description": "Load x 1000 W rating. Load is reported in 1% steps.",
@@ -1633,7 +1482,7 @@
       },
       "gridPos": {
         "x": 19,
-        "y": 20,
+        "y": 18,
         "w": 5,
         "h": 3
       },
@@ -1694,7 +1543,7 @@
       }
     },
     {
-      "id": 26,
+      "id": 23,
       "type": "stat",
       "title": "Sunroom CyberPower",
       "description": "Powers: swearengen / TrueNAS, pi2b, TL-SG108E, EAP610, YoLink hub",
@@ -1704,7 +1553,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 23,
+        "y": 21,
         "w": 6,
         "h": 3
       },
@@ -1782,7 +1631,7 @@
       }
     },
     {
-      "id": 27,
+      "id": 24,
       "type": "stat",
       "title": "Battery",
       "description": "",
@@ -1792,7 +1641,7 @@
       },
       "gridPos": {
         "x": 6,
-        "y": 23,
+        "y": 21,
         "w": 4,
         "h": 3
       },
@@ -1861,7 +1710,7 @@
       }
     },
     {
-      "id": 28,
+      "id": 25,
       "type": "stat",
       "title": "Runtime",
       "description": "Estimated time on battery at the current load.",
@@ -1871,7 +1720,7 @@
       },
       "gridPos": {
         "x": 10,
-        "y": 23,
+        "y": 21,
         "w": 5,
         "h": 3
       },
@@ -1940,7 +1789,7 @@
       }
     },
     {
-      "id": 29,
+      "id": 26,
       "type": "stat",
       "title": "Load",
       "description": "",
@@ -1950,7 +1799,7 @@
       },
       "gridPos": {
         "x": 15,
-        "y": 23,
+        "y": 21,
         "w": 4,
         "h": 3
       },
@@ -2019,7 +1868,7 @@
       }
     },
     {
-      "id": 30,
+      "id": 27,
       "type": "stat",
       "title": "Draw (approx)",
       "description": "Load x 1000 W rating. Load is reported in 1% steps.",
@@ -2029,7 +1878,7 @@
       },
       "gridPos": {
         "x": 19,
-        "y": 23,
+        "y": 21,
         "w": 5,
         "h": 3
       },
@@ -2090,20 +1939,20 @@
       }
     },
     {
-      "id": 31,
+      "id": 28,
       "type": "row",
       "title": "Backups & storage",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 26,
+        "y": 24,
         "w": 24,
         "h": 1
       },
       "panels": []
     },
     {
-      "id": 32,
+      "id": 29,
       "type": "stat",
       "title": "Last backup",
       "description": "Time since the last SUCCESSFUL nightly restic backup (TrueNAS cron 00:00).",
@@ -2113,7 +1962,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 27,
+        "y": 25,
         "w": 4,
         "h": 3
       },
@@ -2178,7 +2027,7 @@
       }
     },
     {
-      "id": 33,
+      "id": 30,
       "type": "stat",
       "title": "Last check",
       "description": "Time since the last successful restic check --read-data (Sundays 03:00).",
@@ -2188,7 +2037,7 @@
       },
       "gridPos": {
         "x": 4,
-        "y": 27,
+        "y": 25,
         "w": 4,
         "h": 3
       },
@@ -2253,7 +2102,7 @@
       }
     },
     {
-      "id": 34,
+      "id": 31,
       "type": "stat",
       "title": "Backup duration",
       "description": "Wall-clock time of the last backup run, success or not.",
@@ -2263,7 +2112,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 27,
+        "y": 25,
         "w": 4,
         "h": 3
       },
@@ -2324,7 +2173,7 @@
       }
     },
     {
-      "id": 35,
+      "id": 32,
       "type": "stat",
       "title": "Prune",
       "description": "Exit code of the last restic forget --prune. The backup script exits 0 even if this fails.",
@@ -2334,7 +2183,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 27,
+        "y": 25,
         "w": 4,
         "h": 3
       },
@@ -2419,7 +2268,7 @@
       }
     },
     {
-      "id": 36,
+      "id": 33,
       "type": "stat",
       "title": "tank pool",
       "description": "",
@@ -2429,7 +2278,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 27,
+        "y": 25,
         "w": 4,
         "h": 3
       },
@@ -2507,7 +2356,7 @@
       }
     },
     {
-      "id": 37,
+      "id": 34,
       "type": "stat",
       "title": "kk1 disk (restic repo)",
       "description": "Root disk on kk1, where the restic repository lives (it filled on 2026-12-03).",
@@ -2517,7 +2366,7 @@
       },
       "gridPos": {
         "x": 20,
-        "y": 27,
+        "y": 25,
         "w": 4,
         "h": 3
       },
@@ -2584,20 +2433,20 @@
       }
     },
     {
-      "id": 38,
+      "id": 35,
       "type": "row",
       "title": "Hosts",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 30,
+        "y": 28,
         "w": 24,
         "h": 1
       },
       "panels": []
     },
     {
-      "id": 39,
+      "id": 36,
       "type": "table",
       "title": "Hosts",
       "datasource": {
@@ -2607,7 +2456,7 @@
       "description": "One row per node_exporter target. Click a host for its Node Exporter Full dashboard.",
       "gridPos": {
         "x": 0,
-        "y": 31,
+        "y": 29,
         "w": 24,
         "h": 19
       },
@@ -3047,20 +2896,20 @@
       }
     },
     {
-      "id": 40,
+      "id": 37,
       "type": "row",
       "title": "Proxmox guests",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 50,
+        "y": 48,
         "w": 24,
         "h": 1
       },
       "panels": []
     },
     {
-      "id": 41,
+      "id": 38,
       "type": "table",
       "title": "Guests on swearengen, wu and garrett",
       "datasource": {
@@ -3069,7 +2918,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 51,
+        "y": 49,
         "w": 24,
         "h": 38
       },
@@ -3375,7 +3224,7 @@
       }
     },
     {
-      "id": 42,
+      "id": 39,
       "type": "bargauge",
       "title": "Proxmox storage used",
       "datasource": {
@@ -3385,7 +3234,7 @@
       "description": "Every storage on every Proxmox host, from the PVE API.",
       "gridPos": {
         "x": 0,
-        "y": 89,
+        "y": 87,
         "w": 24,
         "h": 7
       },
@@ -3454,7 +3303,7 @@
       }
     },
     {
-      "id": 43,
+      "id": 40,
       "type": "table",
       "title": "Filesystems filling up (30-day forecast)",
       "datasource": {
@@ -3464,7 +3313,7 @@
       "description": "Filesystems whose free space, at the last 24h's rate, runs out within 30 days. Empty is good.",
       "gridPos": {
         "x": 0,
-        "y": 96,
+        "y": 94,
         "w": 24,
         "h": 6
       },
@@ -3569,20 +3418,20 @@
       }
     },
     {
-      "id": 44,
+      "id": 41,
       "type": "row",
       "title": "Trends",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 102,
+        "y": 100,
         "w": 24,
         "h": 1
       },
       "panels": []
     },
     {
-      "id": 45,
+      "id": 42,
       "type": "state-timeline",
       "title": "CPU busy per host",
       "datasource": {
@@ -3592,7 +3441,7 @@
       "description": "Each row is a host; colour is CPU busy %. Blue = idle, cyan = working, yellow/red = hot.",
       "gridPos": {
         "x": 0,
-        "y": 103,
+        "y": 101,
         "w": 24,
         "h": 11
       },
@@ -3664,20 +3513,20 @@
       }
     },
     {
-      "id": 46,
+      "id": 43,
       "type": "row",
       "title": "Service probes",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 114,
+        "y": 112,
         "w": 24,
         "h": 1
       },
       "panels": []
     },
     {
-      "id": 47,
+      "id": 44,
       "type": "state-timeline",
       "title": "Blackbox probes (HTTP / ICMP / DNS)",
       "datasource": {
@@ -3686,7 +3535,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 115,
+        "y": 113,
         "w": 24,
         "h": 9
       },
@@ -3755,7 +3604,7 @@
       }
     },
     {
-      "id": 48,
+      "id": 45,
       "type": "stat",
       "title": "tasks.greenbean.org cert",
       "description": "Time until the public TLS certificate expires (blackbox probe).",
@@ -3765,7 +3614,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 124,
+        "y": 122,
         "w": 5,
         "h": 7
       },
@@ -3824,7 +3673,7 @@
       }
     },
     {
-      "id": 49,
+      "id": 46,
       "type": "timeseries",
       "title": "DNS lookup time per Pi-hole",
       "description": "How long each Pi-hole takes to answer the local-record probe.",
@@ -3834,7 +3683,7 @@
       },
       "gridPos": {
         "x": 5,
-        "y": 124,
+        "y": 122,
         "w": 19,
         "h": 7
       },
