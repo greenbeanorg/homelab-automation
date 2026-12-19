@@ -78,9 +78,9 @@ panels += [
          thresholds=thr((None, GREEN), (1, RED)),
          mappings=[{"type": "value", "options": {"0": {"text": "On mains", "color": GREEN},
                                                  "1": {"text": "ON BATTERY", "color": RED}}}]),
-    stat("UPS battery", 'min(network_ups_tools_battery_charge)', 18, y, unit="percent", graph="area",
+    stat("Low battery", 'min(network_ups_tools_battery_charge)', 18, y, unit="percent", desc="Lowest charge of all UPSes.",
          thresholds=thr((None, RED), (30, ORANGE), (60, GREEN))),
-    stat("UPS runtime", 'min(network_ups_tools_battery_runtime)', 21, y, unit="s", graph="area",
+    stat("Low runtime", 'min(network_ups_tools_battery_runtime)', 21, y, unit="s", desc="Shortest runtime of all UPSes.",
          thresholds=thr((None, RED), (600, ORANGE), (1200, GREEN))),
 ]
 y += 3
@@ -118,6 +118,36 @@ panels.append(per_ups("UPS load", "network_ups_tools_ups_load", 12, 6, "percent"
 panels.append(per_ups("UPS input voltage", "network_ups_tools_input_voltage", 18, 6, "volt",
                      desc="Mains voltage seen by the UPS. Dips = brownouts / sags."))
 y += 7
+
+# ---- One row per UPS (added 2026-12-19) ----
+panels.append(row("UPS", y)); y += 1
+UPSES = [  # instance, title, rated watts, what it powers
+    ("office-apc", "Office APC", 600, "wu, ODROID-C5, XU4, Mac mini, CRS310 + ONT, TL-SG108"),
+    ("office-cyberpower", "Office CyberPower", 1000, "garrett, bullock"),
+    ("pi2b-ups", "Sunroom CyberPower", 1000, "swearengen / TrueNAS, pi2b, TL-SG108E, EAP610, YoLink hub"),
+]
+def ups_tile(title, expr, x, w, unit="none", thresholds=None, mappings=None, desc=""):
+    # -1 = no reading: shown in grey, so a dead NUT server never looks healthy
+    nodata = {"type": "value", "options": {"-1": {"text": "no data", "color": A["lgray"]}}}
+    return stat(title, f"({expr}) or vector(-1)", x, y, w=w, unit=unit, thresholds=thresholds,
+                mappings=[nodata] + (mappings or []), desc=desc)
+for inst, name, watts, powers in UPSES:
+    sel = f'instance="{inst}"'
+    panels += [
+        ups_tile(name, f'max(network_ups_tools_ups_status{{{sel},flag="OB"}})', 0, 6, thresholds=thr((None, GREEN), (1, RED)),
+                 mappings=[{"type": "value", "options": {"0": {"text": "On mains", "color": GREEN},
+                                                         "1": {"text": "ON BATTERY", "color": RED}}}],
+                 desc="Powers: " + powers),
+        ups_tile("Battery", f"max(network_ups_tools_battery_charge{{{sel}}})", 6, 4, "percent",
+                 thr((None, RED), (30, ORANGE), (60, GREEN))),
+        ups_tile("Runtime", f"max(network_ups_tools_battery_runtime{{{sel}}})", 10, 5, "s",
+                 thr((None, RED), (600, ORANGE), (1200, GREEN)), desc="Estimated time on battery at the current load."),
+        ups_tile("Load", f"max(network_ups_tools_ups_load{{{sel}}})", 15, 4, "percent",
+                 thr((None, GREEN), (60, ORANGE), (80, RED))),
+        ups_tile("Draw (approx)", f"max(network_ups_tools_ups_load{{{sel}}}) * {watts} / 100", 19, 5, "watt",
+                 thr((None, A["bcyan"])), desc=f"Load x {watts} W rating. Load is reported in 1% steps."),
+    ]
+    y += 3
 
 # ---- Backups & storage (added 2026-12-11) ----
 panels.append(row("Backups & storage", y)); y += 1
