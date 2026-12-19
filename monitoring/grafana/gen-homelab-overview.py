@@ -53,7 +53,7 @@ import pyfiglet
 art = pyfiglet.figlet_format("GREENBEAN", font="ansi_shadow").rstrip("\n").split("\n")
 ramp = [A["magenta"], A["purple"], A["bmagenta"], A["bblue"], A["cyan"], A["bcyan"]]
 lines = "".join(f'<span style="color:{ramp[i % len(ramp)]}">{l}</span>\n' for i, l in enumerate(art))
-banner_html = ('<pre style="font-family:monospace;font-size:10px;line-height:1.05;margin:0;padding-top:48px;background:none;border:none">'
+banner_html = ('<pre style="font-family:monospace;font-size:0.66vw;line-height:1.05;margin:0;padding-top:max(0px,calc(100px - 2.4vw));background:none;border:none">'
                + lines +
                f'<span style="color:{A["dgray"]}">░▒▓</span><span style="color:{A["lgray"]}"> greenbean.org :: homelab ops :: '
                f'</span><span style="color:{A["bcyan"]}">prometheus</span><span style="color:{A["lgray"]}"> / </span>'
