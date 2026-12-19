@@ -1,3 +1,4 @@
 vcsa01
 esxi01
 esxi02
+dority
