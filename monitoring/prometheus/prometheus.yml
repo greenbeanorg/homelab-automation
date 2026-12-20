@@ -133,3 +133,14 @@ scrape_configs:
           - 10.79.10.250                         # Pi-hole primary (XU4)
           - 10.79.10.249                         # Pi-hole secondary (LXC on wu)
     relabel_configs: *blackbox_relabel
+
+  - job_name: blackbox_dns_auth
+    metrics_path: /probe
+    params:
+      module: [dns_auth_soa]
+    static_configs:
+      - targets: [10.79.10.53]
+        labels: { server: ns1 }
+      - targets: [10.79.10.54]
+        labels: { server: ns2 }
+    relabel_configs: *blackbox_relabel

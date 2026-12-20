@@ -12,7 +12,7 @@ groups:
 
       # Blackbox: scrape can succeed while the probe itself fails, so check probe_success.
       - alert: ProbeFailed
-        expr: probe_success == 0
+        expr: probe_success{job!="blackbox_dns_auth"} == 0
         for: 3m
         labels: { severity: critical }
         annotations:
@@ -174,3 +174,28 @@ groups:
         labels: { severity: warning }
         annotations:
           summary: "{{ $labels.instance }}: NVMe at {{ $value | humanize }}°C"
+
+  - name: dns
+    rules:
+      # ns1/ns2 asked directly. The Pi-hole probe can't see an outage that its cache hides.
+      - alert: DNSAuthServerDown
+        expr: probe_success{job="blackbox_dns_auth"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "DNS server {{ $labels.server }} ({{ $labels.instance }}) not answering"
+          description: "{{ $labels.server }} has failed its SOA check for 2 minutes. The other server still serves clients; redundancy is gone."
+      - alert: DNSAuthAllDown
+        expr: max(probe_success{job="blackbox_dns_auth"}) == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "Both internal DNS servers down"
+          description: "ns1 and ns2 both fail their SOA check. Internal names (greenbean.org) are not resolving; internet names still work."
+      - alert: DNSSerialMismatch
+        expr: max(probe_dns_serial{job="blackbox_dns_auth"}) != min(probe_dns_serial{job="blackbox_dns_auth"})
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "ns1 and ns2 serve different versions of greenbean.org"
+          description: "SOA serials have differed for 15 minutes: zone transfers to ns2 are failing. Check named's log on ns2."

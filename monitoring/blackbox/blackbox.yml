@@ -40,3 +40,15 @@ modules:
       valid_rcodes: [NOERROR]
       validate_answer_rrs:
         fail_if_not_matches_regexp: [".*10\\.79\\.10\\.5"]
+
+  dns_auth_soa:               # asks ns1/ns2 directly; also reports the zone serial
+    prober: dns
+    timeout: 5s
+    dns:
+      preferred_ip_protocol: ip4
+      query_name: greenbean.org
+      query_type: SOA
+      recursion_desired: false
+      valid_rcodes: [NOERROR]
+      validate_answer_rrs:
+        fail_if_not_matches_regexp: [".*SOA\\s+ns1\\.greenbean\\.org\\."]
