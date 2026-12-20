@@ -1,0 +1,38 @@
+# Hosts that need DNS records but are not in any playbook inventory: devices with no
+# Ansible (network gear, appliances) and hosts managed some other way.
+# Read only by dns/pdns-sync.py (inventory mode). No playbook targets this file.
+#
+# `monitor:` records how each host is watched today (see MONITORING.md). pdns-sync.py
+# ignores it; the monitoring target generator (planned) will read it.
+all:
+  children:
+    dns_only:
+      hosts:
+        opnsense:
+          ansible_host: 10.79.10.1 # router/firewall (VM 100 on wu)
+          monitor: [node]
+        mikrotik:
+          ansible_host: 10.79.10.2 # CRS310-8G+2S+ core switch; alias mikrotik-crs310
+          monitor: [icmp]
+        ap:
+          ansible_host: 10.79.10.3 # TP-Link EAP610; alias tplink-eap610
+          monitor: [icmp]
+        tplink-sg108e:
+          ansible_host: 10.79.10.6 # secondary switch
+          monitor: [icmp]
+        pihole2:
+          ansible_host: 10.79.10.249 # LXC 1000 on wu
+          monitor: [dns]
+        truenas:
+          ansible_host: 10.79.20.20 # TrueNAS SCALE, VM 1000 on swearengen
+          monitor: [node]
+        nuttal:
+          ansible_host: 10.79.20.30 # Home Assistant OS, VM 201; alias home-assistant
+          monitor: [icmp, http]
+        adams:
+          ansible_host: 10.79.20.112 # Prometheus/Grafana/Alertmanager
+          monitor: [node]
+        yolink-hub:
+          ansible_host: 10.79.40.100 # watched by Uptime Kuma only
+        bullock:
+          ansible_host: 10.79.30.50 # Windows 11 desktop, Hyper-V host

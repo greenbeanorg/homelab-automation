@@ -1,0 +1,19 @@
+# Differences from the Pi-hole answers of 2026-12-20 that are intended.
+# Read by dns/compare.py --expect. "-" means the name should no longer answer.
+
+# Dropped as stale
+A   kea1.greenbean.org     -
+A   kea2.greenbean.org     -
+A   hickok.greenbean.org   -
+PTR 10.79.20.70            -
+PTR 10.79.20.71            -
+PTR 10.79.20.160           -
+
+# One PTR per address: the host name, or the name typed day to day
+PTR 10.79.10.2             mikrotik.greenbean.org.
+PTR 10.79.10.3             ap.greenbean.org.
+PTR 10.79.10.249           pihole2.greenbean.org.
+PTR 10.79.10.250           odroidxu4.greenbean.org.
+PTR 10.79.20.30            nuttal.greenbean.org.
+PTR 10.79.20.101           pi2b.greenbean.org.
+PTR 10.79.20.110           farnum.greenbean.org.

@@ -1,0 +1,15 @@
+# Public names in greenbean.org (hosted at afraid.org) that the internal zone copies,
+# because the internal servers answer authoritatively for greenbean.org.
+# Read by `dns/pdns-sync.py public`. afraid.org refuses zone transfers, so a new
+# public name must be added here too. A name with an internal record is skipped.
+# "@" is the zone apex (A, MX, TXT; never NS or SOA).
+@
+www
+tasks
+jellyfin
+nunchi
+opc
+vpn
+vps
+vps1
+_github-pages-challenge-greenbeanorg

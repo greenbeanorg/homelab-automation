@@ -1,0 +1,37 @@
+# One-time import of the hand-made records the Pi-holes served on 2026-12-20
+# (baseline: merrick:~/dns-baseline-2026-12-20). After import these belong to the
+# UI (PowerDNS-Admin) and this file is history, not a source of truth.
+#
+# Hosts in the Ansible inventories and in dns/extra-hosts.yml are not here:
+# `pdns-sync.py inventory` owns them. The CNAMEs below point at some of them.
+# Dropped as stale: kea1 (10.79.20.70), kea2 (10.79.20.71), hickok (10.79.20.160).
+# An A record also gets a PTR unless it says `ptr: false`.
+domain: greenbean.org
+records:
+  # MGMT
+  - {name: mikrotik-crs310, type: CNAME, content: mikrotik}
+  - {name: tplink-eap610, type: CNAME, content: ap}
+  - {name: pihole, type: CNAME, content: odroidxu4}
+  # SERVERS
+  - {name: home-assistant, type: CNAME, content: nuttal}
+  - {name: nut, type: CNAME, content: pi2b}
+  - {name: plex, type: CNAME, content: farnum}
+  - {name: hearst, type: A, content: 10.79.20.170}
+  # CLIENTS, IOT
+  - {name: abas-m4, type: A, content: 10.79.30.60}
+  # LAB (some are reservations for hosts not built yet)
+  - {name: pve1, type: A, content: 10.79.60.10}
+  - {name: pve2, type: A, content: 10.79.60.11}
+  - {name: pve3, type: A, content: 10.79.60.12}
+  - {name: pve4, type: A, content: 10.79.60.13}
+  - {name: nfs01, type: A, content: 10.79.60.15}
+  - {name: pbs1, type: A, content: 10.79.60.16}
+  - {name: cloud, type: A, content: 10.79.60.20}
+  - {name: lb2, type: A, content: 10.79.60.22}
+  - {name: db1, type: A, content: 10.79.60.41}
+  - {name: db2, type: A, content: 10.79.60.42}
+  - {name: cache1, type: A, content: 10.79.60.51}
+  # Remote site (zombie), reached over WireGuard
+  - {name: zombie-ubnt, type: A, content: 192.168.1.1}
+  - {name: zombie-pve, type: A, content: 192.168.1.100}
+  - {name: zombie-vm, type: A, content: 192.168.1.124}
