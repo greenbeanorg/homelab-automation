@@ -1,0 +1,16 @@
+// Managed by Ansible (homelab-automation, role bind_secondary). Local edits are overwritten.
+include "/etc/bind/{{ dns_tsig_key_name }}.key";
+
+// Sign every request to the primary (SOA checks and transfers) with the key.
+server {{ dns_primary_address }} {
+    keys { "{{ dns_tsig_key_name }}"; };
+};
+{% for zone in dns_zones %}
+
+zone "{{ zone }}" {
+    type secondary;
+    primaries { {{ dns_primary_address }}; };
+    file "{{ bind_secondary_dir }}/{{ zone }}.db";
+    masterfile-format text; // readable copies, handy when debugging
+};
+{% endfor %}

@@ -14,6 +14,11 @@
   roles:
     - pdns_primary
 
+- name: Install and configure the BIND secondary
+  hosts: dns_secondary
+  roles:
+    - bind_secondary
+
 - name: Run the PowerDNS-Admin web UI
   hosts: dns_ui
   become: true

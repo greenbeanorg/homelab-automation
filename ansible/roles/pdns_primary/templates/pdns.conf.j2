@@ -11,6 +11,9 @@ version-string=anonymous
 primary=yes
 secondary=no
 allow-axfr-ips={{ pdns_primary_axfr_allow | join(',') }}
+also-notify={{ dns_secondary_address }}
+# Check serials every 10 s (default 60), so UI edits reach ns2 quickly.
+xfr-cycle-interval=10
 
 api=yes
 api-key={{ pdns_primary_api_key }}

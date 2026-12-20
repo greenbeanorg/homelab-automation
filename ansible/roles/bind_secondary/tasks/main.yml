@@ -1,0 +1,66 @@
+---
+- name: Require the TSIG secret from secrets.yml
+  ansible.builtin.assert:
+    that:
+      - dns_tsig_secret is defined
+      - dns_tsig_secret is match('^[A-Za-z0-9+/]{43}=$')
+    fail_msg: Set dns_tsig_secret (openssl rand -base64 32) in group_vars/all/secrets.yml.
+    quiet: true
+
+- name: Install BIND
+  ansible.builtin.apt:
+    name: [bind9, bind9-dnsutils]
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Write the TSIG key
+  ansible.builtin.template:
+    src: tsig.key.j2
+    dest: /etc/bind/{{ dns_tsig_key_name }}.key
+    owner: root
+    group: bind
+    mode: "0640"
+  diff: false
+  no_log: true
+  notify: Restart named
+
+- name: Write named.conf.options
+  ansible.builtin.template:
+    src: named.conf.options.j2
+    dest: /etc/bind/named.conf.options
+    owner: root
+    group: bind
+    mode: "0644"
+    validate: named-checkconf %s
+  notify: Restart named
+
+- name: Write named.conf.local
+  ansible.builtin.template:
+    src: named.conf.local.j2
+    dest: /etc/bind/named.conf.local
+    owner: root
+    group: bind
+    mode: "0644"
+    validate: named-checkconf %s
+  notify: Restart named
+
+- name: Check the whole configuration
+  ansible.builtin.command: named-checkconf
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Enable and start named
+  ansible.builtin.systemd_service:
+    name: named
+    enabled: true
+    state: started
+
+- name: Apply a changed config now
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for DNS on {{ bind_secondary_listen }}
+  ansible.builtin.wait_for:
+    host: "{{ bind_secondary_listen }}"
+    port: 53
+    timeout: 30
+  when: not ansible_check_mode

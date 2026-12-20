@@ -8,7 +8,11 @@ pdns_primary_api_port: 8081
 pdns_primary_api_allow_from:
   - 10.79.20.111/32
   - 10.79.20.80/32
-# Only the secondary may transfer zones. TSIG is added in Phase 3.
+# Unsigned zone transfers: local testing only. ns2 must sign with the TSIG key,
+# which is attached to every zone in dns_zones (TSIG-ALLOW-AXFR).
 pdns_primary_axfr_allow:
-  - 10.79.10.54/32
+  - 127.0.0.1/32
+pdns_primary_api_url: http://{{ pdns_primary_listen }}:{{ pdns_primary_api_port }}/api/v1/servers/localhost
+# Set true to see API calls when debugging. They carry the API key.
+pdns_primary_debug: false
 # pdns_primary_api_key comes from group_vars/all/secrets.yml (gitignored).

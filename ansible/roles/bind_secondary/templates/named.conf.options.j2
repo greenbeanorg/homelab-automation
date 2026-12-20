@@ -1,0 +1,16 @@
+// Managed by Ansible (homelab-automation, role bind_secondary). Local edits are overwritten.
+options {
+    directory "{{ bind_secondary_dir }}";
+    listen-on { {{ bind_secondary_listen }}; 127.0.0.1; };
+    listen-on-v6 { none; };
+
+    // Authoritative only: answer for our zones, never recurse.
+    recursion no;
+    allow-query { any; };
+    allow-transfer { none; };
+    allow-notify { {{ dns_primary_address }}; };
+    notify no;
+
+    dnssec-validation no;
+    version none;
+};

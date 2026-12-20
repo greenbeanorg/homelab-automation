@@ -111,3 +111,110 @@
     port: 53
     timeout: 30
   when: not ansible_check_mode
+
+# ---- TSIG key and zones, through the API. Runs on the control node (merrick),
+# which is on the API allow list; ns1 itself is not.
+- name: Manage the TSIG key and zones over the API
+  delegate_to: localhost
+  become: false
+  no_log: "{{ not pdns_primary_debug }}"
+  block:
+    - name: Require the TSIG secret from secrets.yml
+      ansible.builtin.assert:
+        that:
+          - dns_tsig_secret is defined
+          - dns_tsig_secret is match('^[A-Za-z0-9+/]{43}=$')
+        fail_msg: Set dns_tsig_secret (openssl rand -base64 32) in group_vars/all/secrets.yml.
+        quiet: true
+
+    - name: List TSIG keys
+      ansible.builtin.uri:
+        url: "{{ pdns_primary_api_url }}/tsigkeys"
+        headers:
+          X-API-Key: "{{ pdns_primary_api_key }}"
+      register: pdns_primary_tsigkeys
+      check_mode: false
+
+    - name: Create the TSIG key
+      ansible.builtin.uri:
+        url: "{{ pdns_primary_api_url }}/tsigkeys"
+        method: POST
+        headers:
+          X-API-Key: "{{ pdns_primary_api_key }}"
+        body_format: json
+        body:
+          name: "{{ dns_tsig_key_name }}"
+          algorithm: "{{ dns_tsig_algorithm }}"
+          key: "{{ dns_tsig_secret }}"
+        status_code: 201
+      when:
+        - not ansible_check_mode
+        - dns_tsig_key_name not in (pdns_primary_tsigkeys.json | map(attribute='name') | map('regex_replace', '\.$', '') | list)
+      changed_when: true
+
+    - name: List zones
+      ansible.builtin.uri:
+        url: "{{ pdns_primary_api_url }}/zones"
+        headers:
+          X-API-Key: "{{ pdns_primary_api_key }}"
+      register: pdns_primary_zones
+      check_mode: false
+
+    - name: Create missing zones (SOA and NS only; records come later)
+      ansible.builtin.uri:
+        url: "{{ pdns_primary_api_url }}/zones"
+        method: POST
+        headers:
+          X-API-Key: "{{ pdns_primary_api_key }}"
+        body_format: json
+        body:
+          name: "{{ item }}."
+          kind: Master
+          nameservers: "{{ dns_nameservers.keys() | map('regex_replace', '$', '.') | list }}"
+          # greenbean.org also gets A records for ns1 and ns2 themselves.
+          rrsets: >-
+            {%- set r = [] -%}
+            {%- if item == 'greenbean.org' -%}
+            {%- for n, a in dns_nameservers.items() -%}
+            {%- set _ = r.append({'name': n ~ '.', 'type': 'A', 'ttl': 3600, 'records': [{'content': a, 'disabled': false}]}) -%}
+            {%- endfor -%}
+            {%- endif -%}
+            {{ r }}
+        status_code: 201
+      loop: "{{ dns_zones }}"
+      loop_control:
+        label: "{{ item }}"
+      when:
+        - not ansible_check_mode
+        - (item ~ '.') not in (pdns_primary_zones.json | map(attribute='name') | list)
+      changed_when: true
+
+    - name: Read each zone's transfer key
+      ansible.builtin.uri:
+        url: "{{ pdns_primary_api_url }}/zones/{{ item }}./metadata/TSIG-ALLOW-AXFR"
+        headers:
+          X-API-Key: "{{ pdns_primary_api_key }}"
+      register: pdns_primary_zone_tsig
+      loop: "{{ dns_zones }}"
+      loop_control:
+        label: "{{ item }}"
+      check_mode: false
+      when: not ansible_check_mode
+
+    - name: Require the TSIG key for transfers of each zone
+      ansible.builtin.uri:
+        url: "{{ pdns_primary_api_url }}/zones/{{ item.item }}./metadata/TSIG-ALLOW-AXFR"
+        method: PUT
+        headers:
+          X-API-Key: "{{ pdns_primary_api_key }}"
+        body_format: json
+        body:
+          metadata:
+            - "{{ dns_tsig_key_name }}"
+      loop: "{{ pdns_primary_zone_tsig.results | default([]) }}"
+      loop_control:
+        label: "{{ item.item }}"
+      when:
+        - not ansible_check_mode
+        - (item.json.metadata | default([]) | map('regex_replace', '\.$', '') | list) != [dns_tsig_key_name]
+      changed_when: true

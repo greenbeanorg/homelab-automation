@@ -1,0 +1,3 @@
+---
+bind_secondary_listen: "{{ ansible_host }}"
+bind_secondary_dir: /var/cache/bind

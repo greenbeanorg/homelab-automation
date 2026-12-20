@@ -18,6 +18,12 @@ all:
           ansible_host: 10.79.10.53
           pve_lxc_host: swearengen
           pve_lxc_vmid: 104
+    dns_secondary:
+      hosts:
+        ns2:
+          ansible_host: 10.79.10.54
+          pve_lxc_host: wu # moves to dority (the HP) once it is built
+          pve_lxc_vmid: 105
     dns_ui:
       hosts:
         ellsworth:
@@ -27,6 +33,22 @@ all:
     dns_servers:
       children:
         dns_primary:
+        dns_secondary:
       vars:
         ansible_user: root # new containers: root SSH by key only
         ansible_python_interpreter: /usr/bin/python3
+        # Zones served by ns1 and transferred to ns2. Ansible owns this list;
+        # records inside the zones belong to the UI (and the Phase 4 import).
+        dns_zones:
+          - greenbean.org
+          - 79.10.in-addr.arpa
+          - 0.99.10.in-addr.arpa
+          - 1.168.192.in-addr.arpa
+        dns_nameservers:
+          ns1.greenbean.org: 10.79.10.53
+          ns2.greenbean.org: 10.79.10.54
+        dns_primary_address: 10.79.10.53
+        dns_secondary_address: 10.79.10.54
+        dns_tsig_key_name: ns1-ns2
+        dns_tsig_algorithm: hmac-sha256
+        # dns_tsig_secret comes from group_vars/all/secrets.yml.
