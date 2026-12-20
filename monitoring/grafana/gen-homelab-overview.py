@@ -66,7 +66,7 @@ zero_good = thr((None, GREEN), (1, RED))
 # Off on purpose, so not counted in the red tiles: Skep lab nodes, plus anything parked here.
 # REMOVE tasks.greenbean.org from this line when the site comes back.
 EXPECTED_UP = 'role!="skep",instance!~"https://tasks[.]greenbean[.]org"'
-neutral_m = thr((None, A["purple"]))
+neutral_m = thr((None, A["bcyan"]))
 neutral_c = thr((None, A["bcyan"]))
 panels += [
     stat("Hosts monitored", 'count(up{job="node"})', 9, y, w=5, thresholds=neutral_m),
