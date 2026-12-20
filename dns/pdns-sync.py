@@ -4,6 +4,8 @@
   dns/pdns-sync.py inventory [--apply]     hosts from the Ansible inventories: A + PTR
   dns/pdns-sync.py public [--apply]        public-only names, copied from afraid.org
   dns/pdns-sync.py import FILE [--apply]   one-time import; the records then belong to the UI
+  dns/pdns-sync.py ttl [--apply]           lower every record's TTL to the default, whoever owns
+                                           it, and set each zone's SOA (also the negative TTL)
 
 Dry run by default: prints what would change. --apply makes the changes, one API
 call per zone, so each zone's serial goes up at most once per run.
@@ -45,7 +47,8 @@ DOMAIN = os.environ.get("DNS_DOMAIN", "greenbean.org")
 API = os.environ.get("PDNS_API", "http://10.79.10.53:8081/api/v1/servers/localhost")
 PUBLIC_NS = os.environ.get("PUBLIC_NS", "ns1.afraid.org")   # authoritative for the public zone
 RESOLVER = os.environ.get("PUBLIC_RESOLVER", "9.9.9.9")    # to flatten CNAMEs to outside names
-TTL = 3600
+TTL = int(os.environ.get("DNS_TTL", "300"))   # records, and how long "no such name" is cached
+SOA_TIMERS = "10800 3600 604800"               # refresh, retry, expire: ns2 serves 7 days without ns1
 PUBLIC_TYPES = ["A", "AAAA", "CNAME", "MX", "TXT"]          # never NS or SOA
 
 INVENTORIES = [
@@ -324,7 +327,7 @@ def run_public(plan, names_file):
             if name == apex and any(r["type"] == rtype and owner(r) != "public" for r in internal):
                 plan._note("SKIP", f"{name} {rtype}  (internal record wins)")
                 continue
-            plan.want(name, rtype, sorted({v for _, v in recs}), ttl=min(t for t, _ in recs))
+            plan.want(name, rtype, sorted({v for _, v in recs}), ttl=min(TTL, *(t for t, _ in recs)))
             wanted.add((name, rtype))
     plan.prune(wanted)
 
@@ -346,10 +349,41 @@ def run_import(plan, path):
             plan.want(ptr_name(value), "PTR", [name], marker=False, only_create=True)
 
 
+def run_ttl(plan):
+    """Lower TTLs above the default on every RRset except NS, keeping records and comments,
+    and give each zone's SOA a real primary name and the default as its negative TTL."""
+    print(f"ttl: every RRset to at most {TTL} s; SOA timers {SOA_TIMERS} {TTL}")
+    for zone, rrsets in sorted(plan.server.zones.items()):
+        for (name, rtype), r in sorted(rrsets.items()):
+            if rtype == "NS":
+                continue
+            if rtype == "SOA":
+                serial = r["records"][0]["content"].split()[2]
+                want = f"ns1.{DOMAIN}. hostmaster.{DOMAIN}. {serial} {SOA_TIMERS} {TTL}"
+                have = r["records"][0]["content"].split()
+                if have[:2] + have[3:] == want.split()[:2] + want.split()[3:] and r["ttl"] == TTL:
+                    plan._note("ok", f"{zone} SOA")
+                    continue
+                plan._note("UPDATE", f"{zone} SOA  {' '.join(have[:2] + have[3:])} -> {' '.join(want.split()[:2] + want.split()[3:])}")
+                plan._push(zone, {"name": name, "type": "SOA", "ttl": TTL, "changetype": "REPLACE",
+                                  "records": [{"content": want, "disabled": False}]})
+            elif r["ttl"] > TTL:
+                plan._note("UPDATE", f"{name} {rtype}  ttl {r['ttl']} -> {TTL}")
+                change = {"name": name, "type": rtype, "ttl": TTL, "changetype": "REPLACE",
+                          "records": [{"content": x["content"], "disabled": x.get("disabled", False)}
+                                      for x in r["records"]]}
+                if r.get("comments"):
+                    change["comments"] = [{"content": c["content"], "account": c.get("account", "")}
+                                          for c in r["comments"]]
+                plan._push(zone, change)
+            else:
+                plan._note("ok", f"{name} {rtype}")
+
+
 def main():
     global KEY, VERBOSE
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    p.add_argument("mode", choices=["inventory", "public", "import"])
+    p.add_argument("mode", choices=["inventory", "public", "import", "ttl"])
     p.add_argument("file", nargs="?", help="records file (import) or names file (public)")
     p.add_argument("--apply", action="store_true", help="make the changes (default: dry run)")
     p.add_argument("-v", "--verbose", action="store_true", help="also list records that are already right")
@@ -364,6 +398,8 @@ def main():
         run_inventory(plan)
     elif a.mode == "public":
         run_public(plan, a.file or os.path.join(REPO, "dns/public-names.txt"))
+    elif a.mode == "ttl":
+        run_ttl(plan)
     else:
         run_import(plan, a.file)
     summary = ", ".join(f"{v} {k}" for k, v in sorted(plan.counts.items())) or "nothing to do"

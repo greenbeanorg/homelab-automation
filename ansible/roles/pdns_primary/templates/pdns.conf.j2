@@ -7,6 +7,10 @@ gsqlite3-database={{ pdns_primary_db }}
 local-address={{ pdns_primary_listen }}, 127.0.0.1
 local-port=53
 version-string=anonymous
+# New zones: real primary name, 7-day expire, and "no such name" cached for
+# {{ pdns_primary_ttl }} s. Existing zones: dns/pdns-sync.py ttl.
+default-soa-content=ns1.{{ dns_domain | default('greenbean.org') }}. hostmaster.@ 0 10800 3600 604800 {{ pdns_primary_ttl }}
+default-ttl={{ pdns_primary_ttl }}
 
 primary=yes
 secondary=no

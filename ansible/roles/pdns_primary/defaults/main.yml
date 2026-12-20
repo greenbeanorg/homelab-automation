@@ -4,6 +4,8 @@ pdns_primary_series: "51"
 pdns_primary_listen: "{{ ansible_host }}"
 pdns_primary_db: /var/lib/powerdns/pdns.sqlite3
 pdns_primary_api_port: 8081
+# TTL for new records and zones; matches DNS_TTL in dns/pdns-sync.py.
+pdns_primary_ttl: 300
 # Only these hosts may reach the API and web server: ellsworth (UI), merrick (Ansible).
 pdns_primary_api_allow_from:
   - 10.79.20.111/32
