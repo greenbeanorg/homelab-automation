@@ -1,0 +1,20 @@
+# Managed by Ansible (homelab-automation, role pdns_primary). Local edits are overwritten.
+# No include-dir: nothing in /etc/powerdns/pdns.d is read.
+
+launch=gsqlite3
+gsqlite3-database={{ pdns_primary_db }}
+
+local-address={{ pdns_primary_listen }}, 127.0.0.1
+local-port=53
+version-string=anonymous
+
+primary=yes
+secondary=no
+allow-axfr-ips={{ pdns_primary_axfr_allow | join(',') }}
+
+api=yes
+api-key={{ pdns_primary_api_key }}
+webserver=yes
+webserver-address={{ pdns_primary_listen }}
+webserver-port={{ pdns_primary_api_port }}
+webserver-allow-from={{ pdns_primary_api_allow_from | join(',') }}

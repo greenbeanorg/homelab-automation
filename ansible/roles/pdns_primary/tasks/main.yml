@@ -1,0 +1,113 @@
+---
+- name: Require an API key from secrets.yml
+  ansible.builtin.assert:
+    that:
+      - pdns_primary_api_key is defined
+      - pdns_primary_api_key is match('^[0-9a-f]{64}$')
+    fail_msg: Set pdns_primary_api_key (64 hex characters) in group_vars/all/secrets.yml.
+    quiet: true
+
+- name: Install prerequisites
+  ansible.builtin.apt:
+    name: [ca-certificates, sqlite3]
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Create the keyrings directory
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: "0755"
+
+- name: Download the PowerDNS signing key
+  ansible.builtin.get_url:
+    url: https://repo.powerdns.com/FD380FBB-pub.asc
+    dest: /etc/apt/keyrings/auth-{{ pdns_primary_series }}-pub.asc
+    mode: "0644"
+
+- name: Add the PowerDNS repository
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/pdns.sources
+    mode: "0644"
+    content: |
+      Types: deb
+      URIs: https://repo.powerdns.com/debian
+      Suites: {{ ansible_facts['distribution_release'] }}-auth-{{ pdns_primary_series }}
+      Components: main
+      Signed-By: /etc/apt/keyrings/auth-{{ pdns_primary_series }}-pub.asc
+
+- name: Prefer the PowerDNS repository over Debian's packages
+  ansible.builtin.copy:
+    dest: /etc/apt/preferences.d/auth-{{ pdns_primary_series }}
+    mode: "0644"
+    content: |
+      Package: pdns-*
+      Pin: origin repo.powerdns.com
+      Pin-Priority: 600
+
+- name: Install PowerDNS with the SQLite backend
+  ansible.builtin.apt:
+    name: [pdns-server, pdns-backend-sqlite3]
+    update_cache: true
+
+- name: Find the SQLite schema shipped with the backend
+  ansible.builtin.shell: |
+    set -o pipefail
+    dpkg -L pdns-backend-sqlite3 | grep -m1 '/schema\.sqlite3\.sql$'
+  args:
+    executable: /bin/bash
+  register: pdns_primary_schema
+  changed_when: false
+  check_mode: false
+  when: not ansible_check_mode
+
+- name: Create the database from the schema
+  ansible.builtin.shell: |
+    set -e
+    rm -f {{ pdns_primary_db }}.new
+    sqlite3 {{ pdns_primary_db }}.new < {{ pdns_primary_schema.stdout }}
+    mv {{ pdns_primary_db }}.new {{ pdns_primary_db }}
+  args:
+    creates: "{{ pdns_primary_db }}"
+  when: not ansible_check_mode
+
+- name: Let pdns own its data directory
+  ansible.builtin.file:
+    path: "{{ pdns_primary_db | dirname }}"
+    state: directory
+    owner: pdns
+    group: pdns
+    mode: "0750"
+
+- name: Let pdns own the database
+  ansible.builtin.file:
+    path: "{{ pdns_primary_db }}"
+    owner: pdns
+    group: pdns
+    mode: "0640"
+  when: not ansible_check_mode
+
+- name: Write pdns.conf
+  ansible.builtin.template:
+    src: pdns.conf.j2
+    dest: /etc/powerdns/pdns.conf
+    owner: root
+    group: pdns
+    mode: "0640"
+  notify: Restart pdns
+
+- name: Enable and start pdns
+  ansible.builtin.systemd_service:
+    name: pdns
+    enabled: true
+    state: started
+
+- name: Apply a changed config now
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for DNS on {{ pdns_primary_listen }}
+  ansible.builtin.wait_for:
+    host: "{{ pdns_primary_listen }}"
+    port: 53
+    timeout: 30
+  when: not ansible_check_mode

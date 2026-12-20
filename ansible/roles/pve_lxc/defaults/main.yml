@@ -1,0 +1,16 @@
+---
+# Per host, set in the inventory: pve_lxc_host (Proxmox host to create it on), pve_lxc_vmid.
+pve_lxc_template_storage: local
+pve_lxc_rootfs_storage: local-lvm
+pve_lxc_rootfs_gb: 4
+pve_lxc_memory: 512
+pve_lxc_swap: 256
+pve_lxc_cores: 1
+pve_lxc_bridge: vmbr0
+pve_lxc_prefix: 24
+pve_lxc_gateway: 10.79.10.1
+pve_lxc_nameservers: 10.79.10.250 10.79.10.249 9.9.9.9
+pve_lxc_searchdomain: greenbean.org
+pve_lxc_startup: order=1 # DNS comes up before ordinary guests
+# Public key that may log in as root. Read on the control node.
+pve_lxc_ssh_pubkey_file: "{{ lookup('ansible.builtin.env', 'HOME') }}/.ssh/id_ed25519.pub"

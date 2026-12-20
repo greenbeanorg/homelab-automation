@@ -1,0 +1,14 @@
+---
+# PowerDNS Authoritative release train from repo.powerdns.com (51 = 5.1.x).
+pdns_primary_series: "51"
+pdns_primary_listen: "{{ ansible_host }}"
+pdns_primary_db: /var/lib/powerdns/pdns.sqlite3
+pdns_primary_api_port: 8081
+# Only these hosts may reach the API and web server: ellsworth (UI), merrick (Ansible).
+pdns_primary_api_allow_from:
+  - 10.79.20.111/32
+  - 10.79.20.80/32
+# Only the secondary may transfer zones. TSIG is added in Phase 3.
+pdns_primary_axfr_allow:
+  - 10.79.10.54/32
+# pdns_primary_api_key comes from group_vars/all/secrets.yml (gitignored).

@@ -1,0 +1,15 @@
+---
+# Internal authoritative DNS.
+#   ansible-playbook dns.yml --syntax-check
+#   ansible-playbook dns.yml --check --diff
+#   ansible-playbook dns.yml
+- name: Create the DNS containers on their Proxmox hosts
+  hosts: dns_servers
+  gather_facts: false
+  roles:
+    - pve_lxc
+
+- name: Install and configure the PowerDNS primary
+  hosts: dns_primary
+  roles:
+    - pdns_primary

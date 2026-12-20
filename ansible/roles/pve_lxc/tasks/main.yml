@@ -1,0 +1,125 @@
+---
+# Runs for each container host, but every task executes on its Proxmox host.
+- name: Create and start the container on {{ pve_lxc_host }}
+  delegate_to: "{{ pve_lxc_host }}"
+  become: true
+  block:
+    - name: Check whether the VMID exists - {{ pve_lxc_vmid }}
+      ansible.builtin.command: pct config {{ pve_lxc_vmid }}
+      register: pve_lxc_config
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Refuse to touch a VMID that belongs to another guest
+      ansible.builtin.assert:
+        that: >-
+          pve_lxc_config.stdout is search('(?m)^hostname: ' ~ inventory_hostname ~ '$')
+        fail_msg: VMID {{ pve_lxc_vmid }} on {{ pve_lxc_host }} exists and is not {{ inventory_hostname }}. Nothing changed.
+        quiet: true
+      when: pve_lxc_config.rc == 0
+
+    - name: Create the container
+      when: pve_lxc_config.rc != 0
+      block:
+        - name: Find the newest Debian 13 amd64 template
+          ansible.builtin.shell: |
+            set -o pipefail
+            pveam update >/dev/null
+            pveam available --section system | awk '/debian-13-standard_.*_amd64/ {print $2}' | sort -V | tail -1
+          args:
+            executable: /bin/bash
+          register: pve_lxc_template
+          changed_when: false
+          check_mode: false
+          failed_when: pve_lxc_template.rc != 0 or pve_lxc_template.stdout == ''
+
+        - name: Download the template
+          ansible.builtin.command: pveam download {{ pve_lxc_template_storage }} {{ pve_lxc_template.stdout }}
+          args:
+            creates: /var/lib/vz/template/cache/{{ pve_lxc_template.stdout }}
+
+        - name: Stage the SSH public key
+          ansible.builtin.copy:
+            content: "{{ lookup('ansible.builtin.file', pve_lxc_ssh_pubkey_file) }}\n"
+            dest: /root/.pve-lxc-{{ pve_lxc_vmid }}.pub
+            mode: "0600"
+
+        - name: Run pct create
+          ansible.builtin.command:
+            argv:
+              - pct
+              - create
+              - "{{ pve_lxc_vmid }}"
+              - "{{ pve_lxc_template_storage }}:vztmpl/{{ pve_lxc_template.stdout }}"
+              - --hostname
+              - "{{ inventory_hostname }}"
+              - --description
+              - Managed by homelab-automation ansible/dns.yml
+              - --unprivileged
+              - "1"
+              - --features
+              - nesting=1
+              - --cores
+              - "{{ pve_lxc_cores }}"
+              - --memory
+              - "{{ pve_lxc_memory }}"
+              - --swap
+              - "{{ pve_lxc_swap }}"
+              - --rootfs
+              - "{{ pve_lxc_rootfs_storage }}:{{ pve_lxc_rootfs_gb }}"
+              - --net0
+              - name=eth0,bridge={{ pve_lxc_bridge }},ip={{ ansible_host }}/{{ pve_lxc_prefix }},gw={{ pve_lxc_gateway }},firewall=0
+              - --nameserver
+              - "{{ pve_lxc_nameservers }}"
+              - --searchdomain
+              - "{{ pve_lxc_searchdomain }}"
+              - --onboot
+              - "1"
+              - --startup
+              - "{{ pve_lxc_startup }}"
+              - --ssh-public-keys
+              - /root/.pve-lxc-{{ pve_lxc_vmid }}.pub
+          changed_when: true
+
+      always:
+        - name: Remove the staged key
+          ansible.builtin.file:
+            path: /root/.pve-lxc-{{ pve_lxc_vmid }}.pub
+            state: absent
+
+    - name: Check whether the container is running
+      ansible.builtin.command: pct status {{ pve_lxc_vmid }}
+      register: pve_lxc_status
+      changed_when: false
+      check_mode: false
+      failed_when: false
+
+    - name: Start the container
+      ansible.builtin.command: pct start {{ pve_lxc_vmid }}
+      when: "'status: running' not in pve_lxc_status.stdout"
+      changed_when: true
+
+    - name: Make sure Python is present inside the container
+      ansible.builtin.command:
+        argv:
+          - pct
+          - exec
+          - "{{ pve_lxc_vmid }}"
+          - --
+          - sh
+          - -c
+          - >-
+            command -v python3 >/dev/null && echo present && exit 0;
+            apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3 >/dev/null && echo installed
+      register: pve_lxc_python
+      changed_when: "'installed' in pve_lxc_python.stdout"
+      when: not ansible_check_mode
+
+- name: Wait for SSH on {{ inventory_hostname }}
+  ansible.builtin.wait_for:
+    host: "{{ ansible_host }}"
+    port: 22
+    timeout: 60
+  delegate_to: localhost
+  when: not ansible_check_mode

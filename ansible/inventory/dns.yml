@@ -1,0 +1,26 @@
+# Internal authoritative DNS: ns1 (PowerDNS primary) and, later, ns2 (BIND secondary).
+# Containers live on MGMT (untagged on vmbr0), next to the Pi-holes that query them.
+all:
+  children:
+    pve_hosts:
+      hosts:
+        swearengen:
+          ansible_host: 10.79.10.5
+          ansible_user: aba # sudo, no root SSH
+        wu:
+          ansible_host: 10.79.10.10
+          ansible_user: aba
+      vars:
+        ansible_python_interpreter: /usr/bin/python3
+    dns_primary:
+      hosts:
+        ns1:
+          ansible_host: 10.79.10.53
+          pve_lxc_host: swearengen
+          pve_lxc_vmid: 104
+    dns_servers:
+      children:
+        dns_primary:
+      vars:
+        ansible_user: root # new containers: root SSH by key only
+        ansible_python_interpreter: /usr/bin/python3
