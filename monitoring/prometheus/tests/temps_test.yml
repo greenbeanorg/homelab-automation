@@ -1,0 +1,33 @@
+# docker compose exec prometheus promtool test rules /etc/prometheus/tests/temps_test.yml
+rule_files: [/etc/prometheus/rules/homelab.yml]
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - { series: 'node_hwmon_temp_celsius{instance="swearengen",chip="platform_coretemp_0",sensor="temp1"}', values: '90x60' }
+      - { series: 'node_hwmon_temp_celsius{instance="farnum",chip="platform_coretemp_0",sensor="temp1"}', values: '90x60' }
+      - { series: 'node_hwmon_temp_celsius{instance="wu",chip="platform_coretemp_0",sensor="temp1"}', values: '47x60' }
+      - { series: 'node_thermal_zone_temp{instance="odroidxu4",type="cpu2-thermal",zone="2"}', values: '88x60' }
+      - { series: 'node_hwmon_temp_celsius{instance="truenas",chip="target7:0:0_7:0:0:0",sensor="temp1"}', values: '55x60' }
+      - { series: 'node_hwmon_temp_celsius{instance="wu",chip="nvme_nvme0",sensor="temp1"}', values: '80x60' }
+      - { series: 'node_hwmon_temp_celsius{instance="garrett",chip="nvme_nvme0",sensor="temp3"}', values: '80x60' }
+    alert_rule_test:
+      - { eval_time: 5m, alertname: CPUHot, exp_alerts: [] }
+      - eval_time: 15m
+        alertname: CPUHot
+        exp_alerts:
+          - exp_labels: { severity: warning, instance: swearengen }
+            exp_annotations: { summary: "swearengen: CPU at 90°C" }
+          - exp_labels: { severity: warning, instance: odroidxu4 }
+            exp_annotations: { summary: "odroidxu4: CPU at 88°C" }
+      - { eval_time: 20m, alertname: HardDriveHot, exp_alerts: [] }
+      - eval_time: 35m
+        alertname: HardDriveHot
+        exp_alerts:
+          - exp_labels: { severity: warning, instance: truenas }
+            exp_annotations: { summary: "truenas: hottest hard drive at 55°C" }
+      - eval_time: 15m
+        alertname: NVMeHot
+        exp_alerts:
+          - exp_labels: { severity: warning, instance: wu }
+            exp_annotations: { summary: "wu: NVMe at 80°C" }

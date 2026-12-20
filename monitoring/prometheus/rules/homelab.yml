@@ -148,3 +148,29 @@ groups:
         labels: { severity: warning }
         annotations:
           summary: "{{ $labels.instance }}: {{ $labels.mountpoint }} projected full within 7 days"
+
+  - name: temperature
+    rules:
+      # farnum is skipped: it reports swearengen's sensors, so every alert would arrive twice.
+      - alert: CPUHot
+        expr: |
+          max by (instance) (node_hwmon_temp_celsius{instance!="farnum",chip=~"platform_coretemp_.*"}) > 85
+          or max by (instance) (node_thermal_zone_temp{instance!="farnum",type=~"soc_thermal|cpu.*"}) > 85
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.instance }}: CPU at {{ $value | humanize }}°C"
+
+      - alert: HardDriveHot
+        expr: max by (instance) (node_hwmon_temp_celsius{instance!="farnum",chip=~"target.*"}) > 50
+        for: 30m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.instance }}: hottest hard drive at {{ $value | humanize }}°C"
+
+      - alert: NVMeHot
+        expr: max by (instance) (node_hwmon_temp_celsius{instance!="farnum",chip=~"nvme_.*",sensor="temp1"}) > 75
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.instance }}: NVMe at {{ $value | humanize }}°C"

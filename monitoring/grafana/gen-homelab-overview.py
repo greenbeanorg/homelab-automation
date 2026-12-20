@@ -147,6 +147,43 @@ for inst, name, watts, powers in UPSES:
     ]
     y += 3
 
+# ---- Temperatures (added 2026-12-20) ----
+# Intel hosts report through coretemp, the ARM boards through a thermal zone.
+# farnum is skipped: it reports swearengen's sensors.
+panels.append(row("Temperatures", y)); y += 1
+CPU_TEMP = ('max by (instance) (node_hwmon_temp_celsius{{instance!="farnum",chip=~"platform_coretemp_.*"{0}}})'
+            ' or max by (instance) (node_thermal_zone_temp{{instance!="farnum",type=~"soc_thermal|cpu.*"{0}}})')
+HDD_TEMP = 'max by (instance) (node_hwmon_temp_celsius{instance="truenas",chip=~"target.*"})'
+NVME_TEMP = 'max by (instance) (node_hwmon_temp_celsius{instance!="farnum",chip=~"nvme_.*",sensor="temp1"})'
+TEMP_HOSTS = [("swearengen", A["cyan"]), ("garrett", A["purple"]), ("wu", A["lgray"]),
+              ("pi2b", A["bblue"]), ("odroidxu4", A["green"]), ("odroidc5", "#AA5500")]
+for i, (h, _) in enumerate(TEMP_HOSTS):
+    panels.append(ups_tile(h, "max(" + CPU_TEMP.format(f',instance="{h}"') + ")", i * 3, 3, "celsius",
+                           thr((None, GREEN), (75, ORANGE), (85, RED)), desc="CPU temperature, hottest sensor."))
+panels += [
+    ups_tile("tank drives", f"max({HDD_TEMP})", 18, 3, "celsius", thr((None, GREEN), (45, ORANGE), (50, RED)),
+             desc="Hottest of the four 10 TB drives."),
+    ups_tile("NVMe", f"max({NVME_TEMP})", 21, 3, "celsius", thr((None, GREEN), (65, ORANGE), (75, RED)),
+             desc="Hottest NVMe drive in the Proxmox hosts."),
+]
+y += 3
+def temp_graph(title, targets, x, colours, desc):
+    pnl = ts(title, targets, None, x, 12, "celsius", desc=desc)
+    pnl["gridPos"]["h"] = 7
+    pnl["fieldConfig"]["overrides"] = [
+        {"matcher": {"id": "byName", "options": n},
+         "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": c}}]} for n, c in colours]
+    return pnl
+panels += [
+    temp_graph("CPU temperature", [tgt(CPU_TEMP.format(""), "A", legend="{{instance}}")], 0, TEMP_HOSTS,
+               "Hottest CPU sensor per machine."),
+    temp_graph("Drive temperature", [tgt(HDD_TEMP, "A", legend="tank (hottest)"),
+                                     tgt(NVME_TEMP, "B", legend="{{instance}} NVMe")], 12,
+               [("tank (hottest)", "#AA5500")] + [(h + " NVMe", c) for h, c in TEMP_HOSTS[:3]],
+               "Hottest tank drive, and the NVMe drive in each Proxmox host."),
+]
+y += 7
+
 # ---- Backups & storage (added 2026-12-11) ----
 panels.append(row("Backups & storage", y)); y += 1
 def novalue(p, text):

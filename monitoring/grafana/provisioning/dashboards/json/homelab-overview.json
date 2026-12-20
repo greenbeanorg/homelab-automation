@@ -1941,7 +1941,7 @@
     {
       "id": 28,
       "type": "row",
-      "title": "Backups & storage",
+      "title": "Temperatures",
       "collapsed": false,
       "gridPos": {
         "x": 0,
@@ -1954,6 +1954,918 @@
     {
       "id": 29,
       "type": "stat",
+      "title": "swearengen",
+      "description": "CPU temperature, hottest sensor.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 3,
+        "h": 3
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!=\"farnum\",chip=~\"platform_coretemp_.*\",instance=\"swearengen\"}) or max by (instance) (node_thermal_zone_temp{instance!=\"farnum\",type=~\"soc_thermal|cpu.*\",instance=\"swearengen\"}))) or vector(-1)",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#55FF55",
+                "value": null
+              },
+              {
+                "color": "#FFFF55",
+                "value": 75
+              },
+              {
+                "color": "#FF5555",
+                "value": 85
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "no data",
+                  "color": "#AAAAAA"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 30,
+      "type": "stat",
+      "title": "garrett",
+      "description": "CPU temperature, hottest sensor.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 3,
+        "y": 25,
+        "w": 3,
+        "h": 3
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!=\"farnum\",chip=~\"platform_coretemp_.*\",instance=\"garrett\"}) or max by (instance) (node_thermal_zone_temp{instance!=\"farnum\",type=~\"soc_thermal|cpu.*\",instance=\"garrett\"}))) or vector(-1)",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#55FF55",
+                "value": null
+              },
+              {
+                "color": "#FFFF55",
+                "value": 75
+              },
+              {
+                "color": "#FF5555",
+                "value": 85
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "no data",
+                  "color": "#AAAAAA"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 31,
+      "type": "stat",
+      "title": "wu",
+      "description": "CPU temperature, hottest sensor.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 25,
+        "w": 3,
+        "h": 3
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!=\"farnum\",chip=~\"platform_coretemp_.*\",instance=\"wu\"}) or max by (instance) (node_thermal_zone_temp{instance!=\"farnum\",type=~\"soc_thermal|cpu.*\",instance=\"wu\"}))) or vector(-1)",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#55FF55",
+                "value": null
+              },
+              {
+                "color": "#FFFF55",
+                "value": 75
+              },
+              {
+                "color": "#FF5555",
+                "value": 85
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "no data",
+                  "color": "#AAAAAA"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 32,
+      "type": "stat",
+      "title": "pi2b",
+      "description": "CPU temperature, hottest sensor.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 9,
+        "y": 25,
+        "w": 3,
+        "h": 3
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!=\"farnum\",chip=~\"platform_coretemp_.*\",instance=\"pi2b\"}) or max by (instance) (node_thermal_zone_temp{instance!=\"farnum\",type=~\"soc_thermal|cpu.*\",instance=\"pi2b\"}))) or vector(-1)",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#55FF55",
+                "value": null
+              },
+              {
+                "color": "#FFFF55",
+                "value": 75
+              },
+              {
+                "color": "#FF5555",
+                "value": 85
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "no data",
+                  "color": "#AAAAAA"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 33,
+      "type": "stat",
+      "title": "odroidxu4",
+      "description": "CPU temperature, hottest sensor.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 25,
+        "w": 3,
+        "h": 3
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!=\"farnum\",chip=~\"platform_coretemp_.*\",instance=\"odroidxu4\"}) or max by (instance) (node_thermal_zone_temp{instance!=\"farnum\",type=~\"soc_thermal|cpu.*\",instance=\"odroidxu4\"}))) or vector(-1)",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#55FF55",
+                "value": null
+              },
+              {
+                "color": "#FFFF55",
+                "value": 75
+              },
+              {
+                "color": "#FF5555",
+                "value": 85
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "no data",
+                  "color": "#AAAAAA"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 34,
+      "type": "stat",
+      "title": "odroidc5",
+      "description": "CPU temperature, hottest sensor.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 15,
+        "y": 25,
+        "w": 3,
+        "h": 3
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!=\"farnum\",chip=~\"platform_coretemp_.*\",instance=\"odroidc5\"}) or max by (instance) (node_thermal_zone_temp{instance!=\"farnum\",type=~\"soc_thermal|cpu.*\",instance=\"odroidc5\"}))) or vector(-1)",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#55FF55",
+                "value": null
+              },
+              {
+                "color": "#FFFF55",
+                "value": 75
+              },
+              {
+                "color": "#FF5555",
+                "value": 85
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "no data",
+                  "color": "#AAAAAA"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 35,
+      "type": "stat",
+      "title": "tank drives",
+      "description": "Hottest of the four 10 TB drives.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 25,
+        "w": 3,
+        "h": 3
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance=\"truenas\",chip=~\"target.*\"}))) or vector(-1)",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#55FF55",
+                "value": null
+              },
+              {
+                "color": "#FFFF55",
+                "value": 45
+              },
+              {
+                "color": "#FF5555",
+                "value": 50
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "no data",
+                  "color": "#AAAAAA"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 36,
+      "type": "stat",
+      "title": "NVMe",
+      "description": "Hottest NVMe drive in the Proxmox hosts.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 21,
+        "y": 25,
+        "w": 3,
+        "h": 3
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!=\"farnum\",chip=~\"nvme_.*\",sensor=\"temp1\"}))) or vector(-1)",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#55FF55",
+                "value": null
+              },
+              {
+                "color": "#FFFF55",
+                "value": 65
+              },
+              {
+                "color": "#FF5555",
+                "value": 75
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "no data",
+                  "color": "#AAAAAA"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 37,
+      "type": "timeseries",
+      "title": "CPU temperature",
+      "description": "Hottest CPU sensor per machine.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (instance) (node_hwmon_temp_celsius{instance!=\"farnum\",chip=~\"platform_coretemp_.*\"}) or max by (instance) (node_thermal_zone_temp{instance!=\"farnum\",type=~\"soc_thermal|cpu.*\"})",
+          "refId": "A",
+          "legendFormat": "{{instance}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "swearengen"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00AAAA"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "garrett"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#AA55FF"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "wu"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#AAAAAA"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pi2b"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5555FF"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "odroidxu4"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00AA00"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "odroidc5"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#AA5500"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 38,
+      "type": "timeseries",
+      "title": "Drive temperature",
+      "description": "Hottest tank drive, and the NVMe drive in each Proxmox host.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 28,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (instance) (node_hwmon_temp_celsius{instance=\"truenas\",chip=~\"target.*\"})",
+          "refId": "A",
+          "legendFormat": "tank (hottest)"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (instance) (node_hwmon_temp_celsius{instance!=\"farnum\",chip=~\"nvme_.*\",sensor=\"temp1\"})",
+          "refId": "B",
+          "legendFormat": "{{instance}} NVMe"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "tank (hottest)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#AA5500"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "swearengen NVMe"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00AAAA"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "garrett NVMe"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#AA55FF"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "wu NVMe"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#AAAAAA"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 39,
+      "type": "row",
+      "title": "Backups & storage",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 35,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 40,
+      "type": "stat",
       "title": "Last backup",
       "description": "Time since the last SUCCESSFUL nightly restic backup (TrueNAS cron 00:00).",
       "datasource": {
@@ -1962,7 +2874,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 25,
+        "y": 36,
         "w": 4,
         "h": 3
       },
@@ -2027,7 +2939,7 @@
       }
     },
     {
-      "id": 30,
+      "id": 41,
       "type": "stat",
       "title": "Last check",
       "description": "Time since the last successful restic check --read-data (Sundays 03:00).",
@@ -2037,7 +2949,7 @@
       },
       "gridPos": {
         "x": 4,
-        "y": 25,
+        "y": 36,
         "w": 4,
         "h": 3
       },
@@ -2102,7 +3014,7 @@
       }
     },
     {
-      "id": 31,
+      "id": 42,
       "type": "stat",
       "title": "Backup duration",
       "description": "Wall-clock time of the last backup run, success or not.",
@@ -2112,7 +3024,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 25,
+        "y": 36,
         "w": 4,
         "h": 3
       },
@@ -2173,7 +3085,7 @@
       }
     },
     {
-      "id": 32,
+      "id": 43,
       "type": "stat",
       "title": "Prune",
       "description": "Exit code of the last restic forget --prune. The backup script exits 0 even if this fails.",
@@ -2183,7 +3095,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 25,
+        "y": 36,
         "w": 4,
         "h": 3
       },
@@ -2268,7 +3180,7 @@
       }
     },
     {
-      "id": 33,
+      "id": 44,
       "type": "stat",
       "title": "tank pool",
       "description": "",
@@ -2278,7 +3190,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 25,
+        "y": 36,
         "w": 4,
         "h": 3
       },
@@ -2356,7 +3268,7 @@
       }
     },
     {
-      "id": 34,
+      "id": 45,
       "type": "stat",
       "title": "kk1 disk (restic repo)",
       "description": "Root disk on kk1, where the restic repository lives (it filled on 2026-12-03).",
@@ -2366,7 +3278,7 @@
       },
       "gridPos": {
         "x": 20,
-        "y": 25,
+        "y": 36,
         "w": 4,
         "h": 3
       },
@@ -2433,20 +3345,20 @@
       }
     },
     {
-      "id": 35,
+      "id": 46,
       "type": "row",
       "title": "Hosts",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 28,
+        "y": 39,
         "w": 24,
         "h": 1
       },
       "panels": []
     },
     {
-      "id": 36,
+      "id": 47,
       "type": "table",
       "title": "Hosts",
       "datasource": {
@@ -2456,7 +3368,7 @@
       "description": "One row per node_exporter target. Click a host for its Node Exporter Full dashboard.",
       "gridPos": {
         "x": 0,
-        "y": 29,
+        "y": 40,
         "w": 24,
         "h": 22
       },
@@ -2896,20 +3808,20 @@
       }
     },
     {
-      "id": 37,
+      "id": 48,
       "type": "row",
       "title": "Proxmox guests",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 51,
+        "y": 62,
         "w": 24,
         "h": 1
       },
       "panels": []
     },
     {
-      "id": 38,
+      "id": 49,
       "type": "table",
       "title": "Guests on swearengen, wu and garrett",
       "datasource": {
@@ -2918,7 +3830,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 52,
+        "y": 63,
         "w": 24,
         "h": 38
       },
@@ -3224,7 +4136,7 @@
       }
     },
     {
-      "id": 39,
+      "id": 50,
       "type": "bargauge",
       "title": "Proxmox storage used",
       "datasource": {
@@ -3234,7 +4146,7 @@
       "description": "Every storage on every Proxmox host, from the PVE API.",
       "gridPos": {
         "x": 0,
-        "y": 90,
+        "y": 101,
         "w": 24,
         "h": 7
       },
@@ -3303,7 +4215,7 @@
       }
     },
     {
-      "id": 40,
+      "id": 51,
       "type": "table",
       "title": "Filesystems filling up (30-day forecast)",
       "datasource": {
@@ -3313,7 +4225,7 @@
       "description": "Filesystems whose free space, at the last 24h's rate, runs out within 30 days. Empty is good.",
       "gridPos": {
         "x": 0,
-        "y": 97,
+        "y": 108,
         "w": 24,
         "h": 6
       },
@@ -3418,20 +4330,20 @@
       }
     },
     {
-      "id": 41,
+      "id": 52,
       "type": "row",
       "title": "Trends",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 103,
+        "y": 114,
         "w": 24,
         "h": 1
       },
       "panels": []
     },
     {
-      "id": 42,
+      "id": 53,
       "type": "state-timeline",
       "title": "CPU busy per host",
       "datasource": {
@@ -3441,7 +4353,7 @@
       "description": "Each row is a host; colour is CPU busy %. Blue = idle, cyan = working, yellow/red = hot.",
       "gridPos": {
         "x": 0,
-        "y": 104,
+        "y": 115,
         "w": 24,
         "h": 11
       },
@@ -3513,20 +4425,20 @@
       }
     },
     {
-      "id": 43,
+      "id": 54,
       "type": "row",
       "title": "Service probes",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 115,
+        "y": 126,
         "w": 24,
         "h": 1
       },
       "panels": []
     },
     {
-      "id": 44,
+      "id": 55,
       "type": "state-timeline",
       "title": "Blackbox probes (HTTP / ICMP / DNS)",
       "datasource": {
@@ -3535,7 +4447,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 116,
+        "y": 127,
         "w": 24,
         "h": 9
       },
@@ -3604,7 +4516,7 @@
       }
     },
     {
-      "id": 45,
+      "id": 56,
       "type": "stat",
       "title": "tasks.greenbean.org cert",
       "description": "Time until the public TLS certificate expires (blackbox probe).",
@@ -3614,7 +4526,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 125,
+        "y": 136,
         "w": 5,
         "h": 7
       },
@@ -3673,7 +4585,7 @@
       }
     },
     {
-      "id": 46,
+      "id": 57,
       "type": "timeseries",
       "title": "DNS lookup time per Pi-hole",
       "description": "How long each Pi-hole takes to answer the local-record probe.",
@@ -3683,7 +4595,7 @@
       },
       "gridPos": {
         "x": 5,
-        "y": 125,
+        "y": 136,
         "w": 19,
         "h": 7
       },
