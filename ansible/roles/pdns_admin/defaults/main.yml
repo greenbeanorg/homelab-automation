@@ -1,0 +1,14 @@
+---
+pdns_admin_image: powerdnsadmin/pda-legacy
+pdns_admin_image_tag: "2026.11.3" # pinned; change deliberately
+pdns_admin_dir: /opt/powerdns-admin
+# Host networking: the app listens on the host itself, so firewalld's normal rules
+# apply. Docker-published ports would bypass firewalld.
+pdns_admin_listen: "{{ ansible_host }}"
+pdns_admin_port: 9191
+# Admin machines allowed to open the UI: Mac, bullock (desktop), merrick.
+pdns_admin_allow_from:
+  - 10.79.30.60
+  - 10.79.30.50
+  - 10.79.20.80
+# pdns_admin_secret_key and pdns_admin_salt come from group_vars/all/secrets.yml.

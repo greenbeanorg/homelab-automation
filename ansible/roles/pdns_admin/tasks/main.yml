@@ -1,0 +1,58 @@
+---
+- name: Require the UI secrets from secrets.yml
+  ansible.builtin.assert:
+    that:
+      - pdns_admin_secret_key is defined
+      - pdns_admin_secret_key is match('^[0-9a-f]{64}$')
+      - pdns_admin_salt is defined
+      - pdns_admin_salt is match('^\$2[aby]\$[0-9]{2}\$[./A-Za-z0-9]{22}$')
+    fail_msg: Set pdns_admin_secret_key (64 hex) and pdns_admin_salt (bcrypt salt) in group_vars/all/secrets.yml.
+    quiet: true
+
+- name: Create the project directory
+  ansible.builtin.file:
+    path: "{{ pdns_admin_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Write compose.yaml
+  ansible.builtin.template:
+    src: compose.yaml.j2
+    dest: "{{ pdns_admin_dir }}/compose.yaml"
+    owner: root
+    group: root
+    mode: "0640"
+
+- name: Write .env
+  ansible.builtin.template:
+    src: env.j2
+    dest: "{{ pdns_admin_dir }}/.env"
+    owner: root
+    group: root
+    mode: "0600"
+  diff: false
+  no_log: true
+
+- name: Start the container
+  community.docker.docker_compose_v2:
+    project_src: "{{ pdns_admin_dir }}"
+    state: present
+    pull: missing
+  when: not ansible_check_mode
+
+- name: Allow the UI from the admin machines only
+  ansible.posix.firewalld:
+    rich_rule: rule family="ipv4" source address="{{ item }}" port port="{{ pdns_admin_port }}" protocol="tcp" accept
+    permanent: true
+    immediate: true
+    state: enabled
+  loop: "{{ pdns_admin_allow_from }}"
+
+- name: Wait for the UI on {{ pdns_admin_listen }}
+  ansible.builtin.wait_for:
+    host: "{{ pdns_admin_listen }}"
+    port: "{{ pdns_admin_port }}"
+    timeout: 90
+  when: not ansible_check_mode

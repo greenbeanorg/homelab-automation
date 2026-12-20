@@ -18,6 +18,12 @@ all:
           ansible_host: 10.79.10.53
           pve_lxc_host: swearengen
           pve_lxc_vmid: 104
+    dns_ui:
+      hosts:
+        ellsworth:
+          ansible_host: 10.79.20.111
+          ansible_user: aba # sudo; Fedora 44 Docker host
+          ansible_python_interpreter: /usr/bin/python3
     dns_servers:
       children:
         dns_primary:

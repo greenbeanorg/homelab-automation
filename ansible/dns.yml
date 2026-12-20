@@ -13,3 +13,9 @@
   hosts: dns_primary
   roles:
     - pdns_primary
+
+- name: Run the PowerDNS-Admin web UI
+  hosts: dns_ui
+  become: true
+  roles:
+    - pdns_admin

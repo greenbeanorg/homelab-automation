@@ -1,0 +1,13 @@
+# Managed by Ansible (homelab-automation, role pdns_admin). Local edits are overwritten.
+services:
+  powerdns-admin:
+    image: {{ pdns_admin_image }}:{{ pdns_admin_image_tag }}
+    container_name: powerdns-admin
+    restart: unless-stopped
+    network_mode: host
+    env_file: .env
+    volumes:
+      - pda-data:/data
+
+volumes:
+  pda-data:
