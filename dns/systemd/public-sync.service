@@ -1,0 +1,10 @@
+[Unit]
+Description=Copy public greenbean.org names from afraid.org into ns1
+Documentation=file:///home/aba/git/homelab-automation/dns/public-sync.sh
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=aba
+ExecStart=/home/aba/git/homelab-automation/dns/public-sync.sh
