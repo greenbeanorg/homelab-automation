@@ -22,6 +22,9 @@ all:
         wu:
           ansible_host: 10.79.10.10
           ansible_user: aba
+        garrett:
+          ansible_host: 10.79.10.25
+          ansible_user: aba
       vars:
         ansible_python_interpreter: /usr/bin/python3
     dns_primary:
@@ -65,3 +68,14 @@ all:
       vars:
         ansible_user: root
         ansible_python_interpreter: /usr/bin/python3
+    resolv_clients:
+      # Plain glibc resolvers (no systemd-resolved) that get options timeout:1.
+      # Lab containers (qnetd01 on VLAN 60) stay out; pihole2 resolves via itself.
+      children:
+        pve_hosts:
+        dns_servers:
+      hosts:
+        farnum:
+          ansible_host: 10.79.20.110 # Plex, CT 301 on swearengen
+          ansible_user: root
+          ansible_python_interpreter: /usr/bin/python3

@@ -30,3 +30,9 @@
   gather_facts: false
   roles:
     - pihole_forwarding
+
+- name: Fail over to the next nameserver after 1 s on glibc clients
+  hosts: resolv_clients
+  gather_facts: false
+  roles:
+    - resolv_options

@@ -1,0 +1,7 @@
+---
+- name: Fail over to the next nameserver after 1 s
+  ansible.builtin.lineinfile:
+    path: "{{ resolv_options_file }}"
+    regexp: '^options\s'
+    line: "{{ resolv_options_line }}"
+  become: "{{ ansible_user | default('root') != 'root' }}"

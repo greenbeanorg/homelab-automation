@@ -1,0 +1,11 @@
+---
+# glibc tries the first nameserver for `timeout` seconds (default 5) before the
+# next one. With timeout:1 a dead first Pi-hole costs ~1 s per lookup, not 5 s
+# (measured on garrett 2026-12-20: 5.01 s -> 1.00 s). No `rotate`: with one
+# server down it would cost 1 s on half of all lookups, all the time.
+#
+# Proxmox keeps this line: a host DNS save (GUI or pvesh) rewrites only search
+# and nameserver lines, and in containers PVE writes only between
+# "# --- BEGIN PVE ---" and "# --- END PVE ---".
+resolv_options_line: "options timeout:1 attempts:2"
+resolv_options_file: /etc/resolv.conf
