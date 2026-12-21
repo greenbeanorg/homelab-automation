@@ -17,3 +17,4 @@ PTR 10.79.10.250           odroidxu4.greenbean.org.
 PTR 10.79.20.30            nuttal.greenbean.org.
 PTR 10.79.20.101           pi2b.greenbean.org.
 PTR 10.79.20.110           farnum.greenbean.org.
+A   mikrotik.greenbean.org      10.79.10.2
