@@ -14,6 +14,8 @@ all:
         ellsworth:  { ansible_host: 10.79.20.111 }
         pi2b:       { ansible_host: 10.79.20.101 }
         odroidxu4:  { ansible_host: 10.79.10.250, ansible_user: root }
+        ns1:        { ansible_host: 10.79.10.53, ansible_user: root, ansible_become: false }  # no sudo in the container
+        ns2:        { ansible_host: 10.79.10.54, ansible_user: root, ansible_become: false }
         odroidc5:   { ansible_host: 10.79.10.40, ansible_user: odroid }
         kk1:        { ansible_host: 10.99.0.1 }
     freebsd:

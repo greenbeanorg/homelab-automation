@@ -28,6 +28,10 @@
   labels: { instance: odroidc5, role: nut }
 - targets: ["10.79.10.250:9100"]               # primary Pi-hole
   labels: { instance: odroidxu4, role: dns }
+- targets: ["10.79.10.53:9100"]                # PowerDNS primary, LXC 104 on swearengen
+  labels: { instance: ns1, role: dns }
+- targets: ["10.79.10.54:9100"]                # BIND secondary, LXC 105 on wu
+  labels: { instance: ns2, role: dns }
 - targets: ["10.79.10.15:9100"]                # OpenBSD guest on wu
   labels: { instance: utter, role: infra, os: openbsd }
 - targets: ["10.99.0.1:9100"]                 # over WireGuard
