@@ -54,7 +54,6 @@ PUBLIC_TYPES = ["A", "AAAA", "CNAME", "MX", "TXT"]          # never NS or SOA
 INVENTORIES = [
     "ansible/node-exporter/inventory.yml",
     "lab-fleet/inventory.yml",
-    "ansible/inventory/lab.yml",
     "ansible/inventory/dns.yml",
     "dns/extra-hosts.yml",
 ]
