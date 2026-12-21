@@ -1,0 +1,10 @@
+[Unit]
+Description=Nightly merrick home backup, before TrueNAS's 00:00 restic run
+
+[Timer]
+OnCalendar=*-*-* 23:35
+RandomizedDelaySec=10m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

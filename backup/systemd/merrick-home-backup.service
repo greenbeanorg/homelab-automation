@@ -1,0 +1,10 @@
+[Unit]
+Description=Back up what merrick holds that exists nowhere else, to TrueNAS
+Documentation=file:///home/aba/git/homelab-automation/backup/merrick-home-backup.sh
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=aba
+ExecStart=/home/aba/git/homelab-automation/backup/merrick-home-backup.sh
