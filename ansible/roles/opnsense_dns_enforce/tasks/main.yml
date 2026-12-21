@@ -1,0 +1,187 @@
+---
+- name: Load OPNsense API credentials
+  ansible.builtin.set_fact:
+    opn_key: "{{ lookup('file', opn_cred_file) | regex_search('(?m)^key=(.*)$', '\\1') | first }}"
+    opn_secret: "{{ lookup('file', opn_cred_file) | regex_search('(?m)^secret=(.*)$', '\\1') | first }}"
+  no_log: true
+
+- name: Enforce DNS policy on OPNsense
+  module_defaults:
+    ansible.builtin.uri:
+      url_username: "{{ opn_key }}"
+      url_password: "{{ opn_secret }}"
+      force_basic_auth: true
+      validate_certs: "{{ opn_validate_certs }}"
+      return_content: true
+  block:
+
+    # ---------- preflight: fail loudly if the API schema isn't what we expect ----------
+    - name: Fetch filter rule schema
+      ansible.builtin.uri: { url: "{{ opn_url }}/api/firewall/filter/get_rule" }
+      register: f_schema
+
+    - name: Fetch destination NAT rule schema
+      ansible.builtin.uri: { url: "{{ opn_url }}/api/firewall/d_nat/get_rule" }
+      register: n_schema
+
+    - name: Pick the filter API's spelling of TCP/UDP
+      ansible.builtin.set_fact:
+        filter_proto: >-
+          {{ ['TCP/UDP', 'tcp/udp'] | select('in', f_schema.json.rule.protocol.keys() | list) | first }}
+
+    - name: Check schemas
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - >-
+            ['enabled', 'action', 'quick', 'interface', 'direction', 'ipprotocol', 'protocol',
+             'source_net', 'source_not', 'destination_net', 'destination_port', 'description']
+            | difference(f_schema.json.rule.keys() | list) | length == 0
+          - >-
+            ['interface', 'ipprotocol', 'protocol', 'source', 'destination', 'target',
+             'local-port', 'pass', 'descr', 'disabled']
+            | difference(n_schema.json.rule.keys() | list) | length == 0
+          - >-
+            ['address', 'not', 'port']
+            | difference(n_schema.json.rule.destination.keys() | list) | length == 0
+          - "'tcp/udp' in n_schema.json.rule.protocol"
+        fail_msg: "OPNsense API schema changed; re-check field names before applying."
+
+    # ---------- alias ----------
+    - name: Look up {{ dns_alias_name }} alias
+      ansible.builtin.uri: { url: "{{ opn_url }}/api/firewall/alias/get_alias_u_u_i_d/{{ dns_alias_name }}" }
+      register: alias_lookup
+
+    - name: Upsert {{ dns_alias_name }} alias
+      ansible.builtin.uri:
+        url: >-
+          {{ opn_url }}/api/firewall/alias/{{ 'set_item/' ~ alias_lookup.json.uuid
+             if (alias_lookup.json is mapping and alias_lookup.json.uuid | default('')) else 'add_item' }}
+        method: POST
+        body_format: json
+        body:
+          alias:
+            enabled: "1"
+            name: "{{ dns_alias_name }}"
+            type: host
+            content: "{{ dns_servers | join('\n') }}"
+            description: "{{ dns_descr_prefix }}: hosts allowed to resolve upstream"
+      register: alias_set
+      failed_when: alias_set.json.result | default('') != 'saved'
+
+    - name: Reconfigure aliases
+      ansible.builtin.uri: { url: "{{ opn_url }}/api/firewall/alias/reconfigure", method: POST, body_format: json, body: {} }
+
+    - name: Apply rules, verify, confirm
+      block:
+        # OPNsense 26.7 has no savepoint/rollback API for d_nat or filter. None of
+        # these rules touch 443/22, so they can't lock out the API; the rescue
+        # below disables every "DNS enforce" rule if any step fails.
+        - name: Destination NAT rules
+          ansible.builtin.include_tasks: upsert.yml
+          vars: { ctrl: d_nat, descr_key: descr }
+          loop: "{{ dns_nat_rules }}"
+          loop_control: { label: "{{ item.descr }}" }
+
+        # The API answers "saved" even when it drops a field, so read back and check.
+        - name: Read back destination NAT rules
+          ansible.builtin.uri:
+            url: "{{ opn_url }}/api/firewall/d_nat/search_rule"
+            method: POST
+            body_format: json
+            body: { searchPhrase: "{{ dns_descr_prefix }}" }
+          register: nat_readback
+
+        - name: Check NAT rules stored what we sent
+          vars:
+            stored: "{{ nat_readback.json.rows | selectattr('descr', 'equalto', item.descr) | first }}"
+          ansible.builtin.assert:
+            quiet: true
+            that:
+              - stored['source.network'] == item.source.network
+              - stored['source.not'] == item.source.not
+              - stored['destination.network'] == item.destination.network
+              - stored['destination.not'] == item.destination.not
+              - stored['destination.port'] == item.destination.port
+              - stored.target == item.target
+              - stored.natreflection == item.natreflection
+            fail_msg: "OPNsense stored something different for '{{ item.descr }}': {{ stored }}"
+          loop: "{{ dns_nat_rules }}"
+          loop_control: { label: "{{ item.descr }}" }
+
+        - name: Apply destination NAT
+          ansible.builtin.uri: { url: "{{ opn_url }}/api/firewall/d_nat/apply", method: POST, body_format: json, body: {} }
+
+        - name: Filter rules
+          ansible.builtin.include_tasks: upsert.yml
+          vars: { ctrl: filter, descr_key: description }
+          loop: "{{ dns_filter_rules }}"
+          loop_control: { label: "{{ item.description }}" }
+
+        - name: Apply filter
+          ansible.builtin.uri: { url: "{{ opn_url }}/api/firewall/filter/apply", method: POST, body_format: json, body: {} }
+
+        - name: Verify redirect from the controller
+          ansible.builtin.command: "{{ dns_verify_cmd }}"
+          register: verify
+          changed_when: false
+          retries: 5
+          delay: 3
+          until: verify.stdout is regex(dns_verify_expect)
+          when: dns_verify | bool
+
+        - name: Verify exempt servers are not redirected
+          ansible.builtin.command: "{{ dns_verify_exempt_cmd }}"
+          register: verify_exempt
+          changed_when: false
+          failed_when: verify_exempt.stdout is regex(dns_verify_expect)
+          when: dns_verify | bool
+
+      rescue:
+        - name: Find redirect rule to back out
+          ansible.builtin.uri:
+            url: "{{ opn_url }}/api/firewall/d_nat/search_rule"
+            method: POST
+            body_format: json
+            body: { searchPhrase: "{{ dns_descr_prefix }}" }
+          register: nat_found
+
+        - name: Disable redirect rule
+          ansible.builtin.uri:
+            url: "{{ opn_url }}/api/firewall/d_nat/set_rule/{{ item.uuid }}"
+            method: POST
+            body_format: json
+            body: { rule: { disabled: "1" } }
+          loop: "{{ nat_found.json.rows | selectattr('descr', 'search', '^' ~ dns_descr_prefix) | list }}"
+          loop_control: { label: "{{ item.descr }}" }
+
+        - name: Re-apply destination NAT
+          ansible.builtin.uri: { url: "{{ opn_url }}/api/firewall/d_nat/apply", method: POST, body_format: json, body: {} }
+          failed_when: false
+
+        - name: Find filter rules to back out
+          ansible.builtin.uri:
+            url: "{{ opn_url }}/api/firewall/filter/search_rule"
+            method: POST
+            body_format: json
+            body: { searchPhrase: "{{ dns_descr_prefix }}" }
+          register: filter_found
+
+        - name: Disable filter rules
+          ansible.builtin.uri:
+            url: "{{ opn_url }}/api/firewall/filter/set_rule/{{ item.uuid }}"
+            method: POST
+            body_format: json
+            body: { rule: { enabled: "0" } }
+          loop: "{{ filter_found.json.rows | selectattr('description', 'search', '^' ~ dns_descr_prefix) | list }}"
+          loop_control: { label: "{{ item.description }}" }
+
+        - name: Re-apply filter
+          ansible.builtin.uri: { url: "{{ opn_url }}/api/firewall/filter/apply", method: POST, body_format: json, body: {} }
+          failed_when: false
+
+        - name: Report failure
+          ansible.builtin.fail:
+            msg: >-
+              Backed out: all "{{ dns_descr_prefix }}" rules disabled and re-applied.
+              Failed task: {{ ansible_failed_task.name | default('?') }}

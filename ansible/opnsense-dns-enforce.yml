@@ -1,0 +1,10 @@
+---
+# Force all client DNS through the Pi-holes: redirect stray :53, block DoT/DoQ.
+# Runs against the OPNsense API from the controller (merrick); no inventory host needed.
+#   ansible-playbook ansible/opnsense-dns-enforce.yml
+- name: OPNsense DNS enforcement
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  roles:
+    - opnsense_dns_enforce

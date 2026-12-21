@@ -1,0 +1,24 @@
+---
+# Create-or-update one rule, matched by its description.
+# Expects: ctrl (d_nat | filter), descr_key (descr | description), item (rule dict)
+- name: "Look up '{{ item[descr_key] }}'"
+  ansible.builtin.uri:
+    url: "{{ opn_url }}/api/firewall/{{ ctrl }}/search_rule"
+    method: POST
+    body_format: json
+    body: { searchPhrase: "{{ item[descr_key] }}" }
+  register: found
+  changed_when: false
+
+- name: "Upsert '{{ item[descr_key] }}'"
+  vars:
+    existing: "{{ found.json.rows | selectattr(descr_key, 'equalto', item[descr_key]) | list }}"
+  ansible.builtin.uri:
+    url: >-
+      {{ opn_url }}/api/firewall/{{ ctrl }}/{{ 'set_rule/' ~ existing[0].uuid
+         if existing | length > 0 else 'add_rule' }}
+    method: POST
+    body_format: json
+    body: { rule: "{{ item }}" }
+  register: upsert
+  failed_when: upsert.json.result | default('') != 'saved'

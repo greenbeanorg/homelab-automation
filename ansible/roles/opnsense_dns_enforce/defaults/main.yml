@@ -1,0 +1,83 @@
+---
+# OPNsense API endpoint and credentials file (key=/secret= lines, as downloaded
+# from System > Access > Users). Lives on the controller, never in the repo.
+opn_url: "https://10.79.10.1"
+opn_cred_file: "{{ lookup('env', 'HOME') }}/.opnsense-api"
+opn_validate_certs: false
+
+# Hosts allowed to send DNS to the internet / exempt from enforcement.
+dns_alias_name: DNS_Servers
+dns_servers:
+  - 10.79.10.250   # pihole primary
+  - 10.79.10.249   # pihole secondary
+  - 10.79.10.53    # ns1 (PowerDNS)
+  - 10.79.10.54    # ns2 (BIND)
+
+# Stray DNS on these interfaces is redirected (rdr pass) to the primary Pi-hole.
+# Interface IDs are OPNsense config IDs, not descriptions:
+#   opt1 SERVERS, opt2 CLIENTS, opt3 IOT, opt4 GUEST, opt5 LAB,
+#   opt6 MGMT, opt7 DHCPTEST, lan LAN (untagged), wireguard WireGuard group
+# MGMT is deliberately absent: the Pi-holes share its subnet, so a redirect
+# there would get an asymmetric reply. MGMT gets a block rule instead.
+dns_redirect_target: 10.79.10.250
+dns_redirect_ifaces: [opt1, opt2, opt3, opt4, opt5, opt7, wireguard]
+
+# DoT/DoQ (853) is blocked outright on these.
+dns_block_dot_ifaces: [lan, opt1, opt2, opt3, opt4, opt5, opt6, opt7, wireguard]
+
+# Same-subnet interfaces: plain-DNS block for anything that isn't a DNS server.
+dns_block_plain_ifaces: [opt6]
+
+# Post-apply check, run from the controller (merrick, SERVERS VLAN, so it is
+# itself subject to the redirect). Real Quad9 knows nothing about pi.hole;
+# if the answer is a Pi-hole address, the redirect is working.
+# If the check fails, the rescue disables every "DNS enforce" rule and re-applies.
+dns_verify: true
+dns_verify_cmd: "dig +short +time=2 +tries=1 @9.9.9.9 pi.hole"
+dns_verify_expect: '^10\.79\.10\.'
+# ...and traffic TO an exempt server must NOT be redirected: ns1 is authoritative-only
+# and won't answer pi.hole. If this returns a Pi-hole address, the exemption is broken.
+dns_verify_exempt_cmd: "dig +short +time=2 +tries=1 @10.79.10.53 pi.hole"
+
+dns_descr_prefix: "DNS enforce"
+
+# ---------- rule definitions ----------
+dns_nat_rules:
+  - disabled: "0"
+    interface: "{{ dns_redirect_ifaces | join(',') }}"
+    ipprotocol: inet
+    protocol: tcp/udp
+    # Aliases go in "network"; "address" silently drops them (26.7).
+    source: { network: "{{ dns_alias_name }}", address: "", not: "1" }
+    destination: { network: "{{ dns_alias_name }}", address: "", not: "1", port: "53" }
+    target: "{{ dns_redirect_target }}"
+    local-port: "53"
+    pass: pass
+    natreflection: disable   # global reflection would clone this onto every internal iface
+    descr: "{{ dns_descr_prefix }}: redirect stray DNS to Pi-hole"
+
+dns_filter_rules:
+  - enabled: "1"
+    action: block
+    quick: "1"
+    interface: "{{ dns_block_dot_ifaces | join(',') }}"
+    direction: in
+    ipprotocol: inet
+    protocol: "{{ filter_proto }}"
+    source_net: any
+    source_not: "0"
+    destination_net: any
+    destination_port: "853"
+    description: "{{ dns_descr_prefix }}: block DoT/DoQ"
+  - enabled: "1"
+    action: block
+    quick: "1"
+    interface: "{{ dns_block_plain_ifaces | join(',') }}"
+    direction: in
+    ipprotocol: inet
+    protocol: "{{ filter_proto }}"
+    source_net: "{{ dns_alias_name }}"
+    source_not: "1"
+    destination_net: any
+    destination_port: "53"
+    description: "{{ dns_descr_prefix }}: block stray plain DNS (same-subnet VLANs)"
