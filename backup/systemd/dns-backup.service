@@ -1,0 +1,10 @@
+[Unit]
+Description=Back up the DNS databases (ns1, PowerDNS-Admin) to TrueNAS
+Documentation=file:///home/aba/git/homelab-automation/backup/dns-backup.sh
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=aba
+ExecStart=/home/aba/git/homelab-automation/backup/dns-backup.sh
