@@ -6,7 +6,6 @@
 @
 www
 tasks
-jellyfin
 nunchi
 opc
 vpn
