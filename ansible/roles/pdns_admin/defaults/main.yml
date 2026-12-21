@@ -10,5 +10,6 @@ pdns_admin_port: 9191
 pdns_admin_allow_from:
   - 10.79.30.60
   - 10.79.30.50
+  - 10.79.30.196
   - 10.79.20.80
 # pdns_admin_secret_key and pdns_admin_salt come from group_vars/all/secrets.yml.
