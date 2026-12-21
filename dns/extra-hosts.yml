@@ -3,7 +3,7 @@
 # Read only by dns/pdns-sync.py (inventory mode). No playbook targets this file.
 #
 # `monitor:` records how each host is watched today (see MONITORING.md). pdns-sync.py
-# ignores it; the monitoring target generator (planned) will read it.
+# ignores it; monitoring/gen-targets.py reads `node` (with monitor_role) for targets/node.yml.
 all:
   children:
     dns_only:
@@ -11,6 +11,7 @@ all:
         opnsense:
           ansible_host: 10.79.10.1 # router/firewall (VM 100 on wu)
           monitor: [node]
+          monitor_role: firewall
         mikrotik:
           ansible_host: 10.79.10.2 # CRS310-8G+2S+ core switch; alias mikrotik-crs310
           monitor: [icmp]
@@ -26,12 +27,14 @@ all:
         truenas:
           ansible_host: 10.79.20.20 # TrueNAS SCALE, VM 1000 on swearengen
           monitor: [node]
+          monitor_role: storage
         nuttal:
           ansible_host: 10.79.20.30 # Home Assistant OS, VM 201; alias home-assistant
           monitor: [icmp, http]
         adams:
           ansible_host: 10.79.20.112 # Prometheus/Grafana/Alertmanager
           monitor: [node]
+          monitor_role: monitoring
         yolink-hub:
           ansible_host: 10.79.40.100 # watched by Uptime Kuma only
         bullock:

@@ -105,6 +105,20 @@ while IFS= read -r f; do
   done <<< "$patterns"
 done <<< "$staged"
 
+# --- 2b. Repo-specific checks -----------------------------------------------
+#
+# Executables in scripts/pre-commit.d/ run from the repo root with the staged
+# file list on stdin; a non-zero exit blocks the commit. Repos without the
+# directory are unaffected.
+if [ -d "$repo_root/scripts/pre-commit.d" ]; then
+  for check in "$repo_root"/scripts/pre-commit.d/*; do
+    [ -f "$check" ] && [ -x "$check" ] || continue
+    if ! (cd "$repo_root" && printf '%s\n' "$staged" | "$check"); then
+      bad "$(basename "$check") — repo check failed (output above)"
+    fi
+  done
+fi
+
 # --- 3. Result --------------------------------------------------------------
 
 if [ "$fail" -ne 0 ]; then

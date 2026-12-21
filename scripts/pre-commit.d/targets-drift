@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Prometheus target files must match the inventories they are generated from.
+# Runs only when an input or output of monitoring/gen-targets.py is staged.
+# It checks the working tree: stage these files whole (no `git add -p`).
+set -uo pipefail
+grep -qE '^(ansible/node-exporter/inventory\.yml|dns/extra-hosts\.yml|monitoring/prometheus/targets/|monitoring/gen-targets\.py)' || exit 0
+python3 monitoring/gen-targets.py --check

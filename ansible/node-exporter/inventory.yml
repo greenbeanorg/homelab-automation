@@ -1,4 +1,5 @@
-# node_exporter targets — mirrors monitoring/prometheus/targets/node.yml
+# node_exporter hosts. monitoring/gen-targets.py builds monitoring/prometheus/targets/node.yml
+# from this file (every host; labels from monitor_role / monitor_os) plus dns/extra-hosts.yml.
 # (adams runs the Debian package already; OPNsense uses its GUI plugin.)
 all:
   vars:
@@ -6,20 +7,22 @@ all:
   children:
     linux:
       hosts:
-        swearengen: { ansible_host: 10.79.10.5, ansible_user: root }
-        wu:         { ansible_host: 10.79.10.10, ansible_user: root }
-        garrett:    { ansible_host: 10.79.10.25 }
-        merrick:    { ansible_host: 10.79.20.80, ansible_connection: local }
-        farnum:     { ansible_host: 10.79.20.110, ansible_user: root }
-        ellsworth:  { ansible_host: 10.79.20.111 }
-        pi2b:       { ansible_host: 10.79.20.101 }
-        odroidxu4:  { ansible_host: 10.79.10.250, ansible_user: root }
-        ns1:        { ansible_host: 10.79.10.53, ansible_user: root, ansible_become: false }  # no sudo in the container
-        ns2:        { ansible_host: 10.79.10.54, ansible_user: root, ansible_become: false }
-        odroidc5:   { ansible_host: 10.79.10.40, ansible_user: odroid }
-        kk1:        { ansible_host: 10.99.0.1 }
+        swearengen: { ansible_host: 10.79.10.5, ansible_user: root, monitor_role: proxmox }
+        wu:         { ansible_host: 10.79.10.10, ansible_user: root, monitor_role: proxmox }
+        garrett:    { ansible_host: 10.79.10.25, monitor_role: proxmox }
+        merrick:    { ansible_host: 10.79.20.80, ansible_connection: local, monitor_role: dev }
+        farnum:     { ansible_host: 10.79.20.110, ansible_user: root, monitor_role: media }
+        ellsworth:  { ansible_host: 10.79.20.111, monitor_role: docker }
+        pi2b:       { ansible_host: 10.79.20.101, monitor_role: nut }
+        odroidxu4:  { ansible_host: 10.79.10.250, ansible_user: root, monitor_role: dns }
+        ns1:        { ansible_host: 10.79.10.53, ansible_user: root, ansible_become: false, monitor_role: dns }  # no sudo in the container
+        ns2:        { ansible_host: 10.79.10.54, ansible_user: root, ansible_become: false, monitor_role: dns }
+        odroidc5:   { ansible_host: 10.79.10.40, ansible_user: odroid, monitor_role: nut }
+        kk1:        { ansible_host: 10.99.0.1, monitor_role: vpn-hub }
     freebsd:
       vars:
+        monitor_role: skep  # Skep lab nodes: not paged (MONITORING.md 6.2)
+        monitor_os: freebsd
         ansible_python_interpreter: /usr/local/bin/python3
       hosts:
         smith:      { ansible_host: 10.79.20.81 }
@@ -28,6 +31,7 @@ all:
         blazanov:   { ansible_host: 10.79.20.84 }
     openbsd:
       vars:
+        monitor_os: openbsd
         ansible_become_method: doas
       hosts:
-        utter:      { ansible_host: 10.79.10.15 }
+        utter:      { ansible_host: 10.79.10.15, monitor_role: infra }
