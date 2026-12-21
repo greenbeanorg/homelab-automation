@@ -1,0 +1,38 @@
+---
+# Pi-hole forwarding of the internal zones to ns1 and ns2 (Phase 5/6 config).
+# Needs dns_zones, dns_primary_address and dns_secondary_address from the
+# inventory (all.vars in inventory/dns.yml).
+
+# Command prefix to reach pihole-FTL. Native install: none.
+# Docker install: set in host vars, e.g. [docker, exec, pihole].
+pihole_forwarding_exec_prefix: []
+
+# all-servers: every forwarded query goes to ns1 and ns2, first reply wins
+# (Phase 6: without it, one dead server broke internal DNS through dnsmasq).
+pihole_forwarding_dnsmasq_lines: >-
+  {{ ['all-servers']
+     + (dns_zones
+        | product([dns_primary_address, dns_secondary_address])
+        | map('join', '/')
+        | map('regex_replace', '^', 'server=/')
+        | list) }}
+
+# key:     FTL setting
+# value:   what is passed to `pihole-FTL --config <key> <value>` (JSON for arrays)
+# display: what `pihole-FTL --config <key>` prints when the setting is right
+pihole_forwarding_settings:
+  - key: misc.dnsmasq_lines
+    value: "{{ pihole_forwarding_dnsmasq_lines | to_json }}"
+    display: "{{ '[ ' ~ (pihole_forwarding_dnsmasq_lines | join(', ')) ~ ' ]' }}"
+  - key: dns.piholePTR      # forward the PTR for the Pi-hole's own address
+    value: "NONE"
+    display: "NONE"
+  - key: dns.hosts          # no local records: they would beat forwarding
+    value: "[]"
+    display: "[]"
+  - key: dns.revServers     # forwarding is done by the server= lines above
+    value: "[]"
+    display: "[]"
+  - key: misc.etc_dnsmasq_d # no drop-in files adding forwarding behind our back
+    value: "false"
+    display: "false"

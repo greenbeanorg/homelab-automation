@@ -1,6 +1,18 @@
-# Internal authoritative DNS: ns1 (PowerDNS primary) and, later, ns2 (BIND secondary).
+# Internal authoritative DNS: ns1 (PowerDNS primary), ns2 (BIND secondary)
+# and the Pi-holes that forward the internal zones to them.
 # Containers live on MGMT (untagged on vmbr0), next to the Pi-holes that query them.
 all:
+  vars:
+    # Zones served by ns1, transferred to ns2 and forwarded to both by the
+    # Pi-holes. Ansible owns this list; records inside the zones belong to the
+    # UI (and the Phase 4 import).
+    dns_zones:
+      - greenbean.org
+      - 79.10.in-addr.arpa
+      - 0.99.10.in-addr.arpa
+      - 1.168.192.in-addr.arpa
+    dns_primary_address: 10.79.10.53
+    dns_secondary_address: 10.79.10.54
   children:
     pve_hosts:
       hosts:
@@ -37,18 +49,19 @@ all:
       vars:
         ansible_user: root # new containers: root SSH by key only
         ansible_python_interpreter: /usr/bin/python3
-        # Zones served by ns1 and transferred to ns2. Ansible owns this list;
-        # records inside the zones belong to the UI (and the Phase 4 import).
-        dns_zones:
-          - greenbean.org
-          - 79.10.in-addr.arpa
-          - 0.99.10.in-addr.arpa
-          - 1.168.192.in-addr.arpa
         dns_nameservers:
           ns1.greenbean.org: 10.79.10.53
           ns2.greenbean.org: 10.79.10.54
-        dns_primary_address: 10.79.10.53
-        dns_secondary_address: 10.79.10.54
         dns_tsig_key_name: ns1-ns2
         dns_tsig_algorithm: hmac-sha256
         # dns_tsig_secret comes from group_vars/all/secrets.yml.
+    pihole:
+      hosts:
+        odroidxu4:
+          ansible_host: 10.79.10.250 # primary Pi-hole, Docker on the XU4
+          pihole_forwarding_exec_prefix: [docker, exec, pihole]
+        pihole2:
+          ansible_host: 10.79.10.249 # native install, LXC 1000 on wu
+      vars:
+        ansible_user: root
+        ansible_python_interpreter: /usr/bin/python3

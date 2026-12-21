@@ -24,3 +24,9 @@
   become: true
   roles:
     - pdns_admin
+
+- name: Pi-hole forwarding of the internal zones to ns1 and ns2
+  hosts: pihole
+  gather_facts: false
+  roles:
+    - pihole_forwarding

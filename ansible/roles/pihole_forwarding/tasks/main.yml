@@ -1,0 +1,29 @@
+---
+- name: Read current FTL settings
+  ansible.builtin.command:
+    argv: "{{ pihole_forwarding_exec_prefix + ['pihole-FTL', '--config', item.key] }}"
+  loop: "{{ pihole_forwarding_settings }}"
+  loop_control:
+    label: "{{ item.key }}"
+  register: pihole_forwarding_current
+  changed_when: false
+  check_mode: false
+
+- name: Show settings that would change (check mode only)
+  ansible.builtin.debug:
+    msg: "{{ item.item.key }}: have {{ item.stdout | trim }} / want {{ item.item.display }}"
+  loop: "{{ pihole_forwarding_current.results }}"
+  loop_control:
+    label: "{{ item.item.key }}"
+  when:
+    - ansible_check_mode
+    - (item.stdout | trim) != item.item.display
+
+- name: Set FTL settings that differ
+  ansible.builtin.command:
+    argv: "{{ pihole_forwarding_exec_prefix + ['pihole-FTL', '--config', item.item.key, item.item.value] }}"
+  loop: "{{ pihole_forwarding_current.results }}"
+  loop_control:
+    label: "{{ item.item.key }}"
+  when: (item.stdout | trim) != item.item.display
+  changed_when: true
