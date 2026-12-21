@@ -1,0 +1,78 @@
+---
+# Declare Pi-hole blocklists and keep both Pi-holes identical.
+#   ansible-playbook -i pihole/inventory.yml pihole-lists.yml -K
+# -K: pihole1 needs sudo for docker. Lists are only added/enabled, never removed,
+# unless pihole_prune_lists=true (then anything not declared below is disabled).
+- name: Pi-hole blocklists
+  hosts: piholes
+  gather_facts: false
+  vars:
+    pihole_db: /etc/pihole/gravity.db
+    pihole_prune_lists: false
+    pihole_lists:
+      - url: https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/pro.txt
+        comment: HaGeZi Multi PRO
+      - url: https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/spam-tlds-adblock.txt
+        comment: HaGeZi spam TLDs
+      - url: https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/tif.txt
+        comment: HaGeZi Threat Intelligence Feeds
+      - url: https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/doh.txt
+        comment: HaGeZi DoH-only
+    # names that must come back 0.0.0.0 from every Pi-hole after gravity
+    pihole_check_blocked: [dns.google]
+
+  tasks:
+    - name: Find Pi-hole container
+      ansible.builtin.shell: docker ps --format '{{ "{{" }}.Names{{ "}}" }} {{ "{{" }}.Image{{ "}}" }}' | awk '/pihole/{print $1; exit}'
+      register: pihole_container
+      changed_when: false
+      failed_when: pihole_container.stdout | length == 0
+      when: pihole_docker | bool
+
+    - name: Set command prefix
+      ansible.builtin.set_fact:
+        pihole_exec: "{{ ['docker', 'exec', pihole_container.stdout] if pihole_docker | bool else [] }}"
+
+    # INSERT OR IGNORE adds the list once; the UPDATE re-enables it if someone
+    # disabled it in the UI. changes() reports whether either did anything.
+    - name: Declare lists
+      ansible.builtin.command:
+        argv: >-
+          {{ pihole_exec + ['pihole-FTL', 'sqlite3', pihole_db,
+             "INSERT OR IGNORE INTO adlist (address, enabled, comment) VALUES ('" ~ item.url ~ "', 1, '" ~ item.comment ~ "');"
+             ~ " SELECT changes();"
+             ~ " UPDATE adlist SET enabled = 1 WHERE address = '" ~ item.url ~ "' AND enabled = 0;"
+             ~ " SELECT changes();"] }}
+      loop: "{{ pihole_lists }}"
+      loop_control: { label: "{{ item.comment }}" }
+      register: declared
+      changed_when: declared.stdout_lines | map('int') | sum > 0
+      notify: Rebuild gravity
+
+    - name: Disable undeclared lists
+      ansible.builtin.command:
+        argv: >-
+          {{ pihole_exec + ['pihole-FTL', 'sqlite3', pihole_db,
+             "UPDATE adlist SET enabled = 0 WHERE enabled = 1 AND address NOT IN ('"
+             ~ (pihole_lists | map(attribute='url') | join("','")) ~ "'); SELECT changes();"] }}
+      register: pruned
+      changed_when: pruned.stdout | int > 0
+      notify: Rebuild gravity
+      when: pihole_prune_lists | bool
+
+    - name: Rebuild gravity now if anything changed
+      ansible.builtin.meta: flush_handlers
+
+    - name: Check blocked names from the controller
+      ansible.builtin.command: "dig +short +time=2 +tries=1 @{{ ansible_host }} {{ item }}"
+      delegate_to: localhost
+      become: false
+      loop: "{{ pihole_check_blocked }}"
+      register: blocked_check
+      changed_when: false
+      failed_when: blocked_check.stdout_lines[:1] != ['0.0.0.0']
+
+  handlers:
+    - name: Rebuild gravity
+      ansible.builtin.command:
+        argv: "{{ pihole_exec + ['pihole', '-g'] }}"

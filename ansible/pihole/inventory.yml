@@ -1,0 +1,17 @@
+---
+# Pi-hole v6 hosts. pihole1 runs in Docker on the ODROID-XU4; pihole2 is a native LXC on wu.
+all:
+  children:
+    piholes:
+      vars:
+        ansible_python_interpreter: /usr/bin/python3
+      hosts:
+        pihole1:
+          ansible_host: 10.79.10.250
+          ansible_user: aba
+          ansible_become: true
+          pihole_docker: true
+        pihole2:
+          ansible_host: 10.79.10.249
+          ansible_user: root
+          pihole_docker: false
