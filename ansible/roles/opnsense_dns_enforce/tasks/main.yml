@@ -47,27 +47,11 @@
           - "'tcp/udp' in n_schema.json.rule.protocol"
         fail_msg: "OPNsense API schema changed; re-check field names before applying."
 
-    # ---------- alias ----------
-    - name: Look up {{ dns_alias_name }} alias
-      ansible.builtin.uri: { url: "{{ opn_url }}/api/firewall/alias/get_alias_u_u_i_d/{{ dns_alias_name }}" }
-      register: alias_lookup
-
-    - name: Upsert {{ dns_alias_name }} alias
-      ansible.builtin.uri:
-        url: >-
-          {{ opn_url }}/api/firewall/alias/{{ 'set_item/' ~ alias_lookup.json.uuid
-             if (alias_lookup.json is mapping and alias_lookup.json.uuid | default('')) else 'add_item' }}
-        method: POST
-        body_format: json
-        body:
-          alias:
-            enabled: "1"
-            name: "{{ dns_alias_name }}"
-            type: host
-            content: "{{ dns_servers | join('\n') }}"
-            description: "{{ dns_descr_prefix }}: hosts allowed to resolve upstream"
-      register: alias_set
-      failed_when: alias_set.json.result | default('') != 'saved'
+    # ---------- aliases ----------
+    - name: Aliases
+      ansible.builtin.include_tasks: alias.yml
+      loop: "{{ dns_aliases }}"
+      loop_control: { label: "{{ item.name }}" }
 
     - name: Reconfigure aliases
       ansible.builtin.uri: { url: "{{ opn_url }}/api/firewall/alias/reconfigure", method: POST, body_format: json, body: {} }
@@ -118,6 +102,29 @@
           loop: "{{ dns_filter_rules }}"
           loop_control: { label: "{{ item.description }}" }
 
+        - name: Read back filter rules
+          ansible.builtin.uri:
+            url: "{{ opn_url }}/api/firewall/filter/search_rule"
+            method: POST
+            body_format: json
+            body: { searchPhrase: "{{ dns_descr_prefix }}" }
+          register: filter_readback
+
+        - name: Check filter rules stored what we sent
+          vars:
+            stored: "{{ filter_readback.json.rows | selectattr('description', 'equalto', item.description) | first }}"
+          ansible.builtin.assert:
+            quiet: true
+            that:
+              - stored.source_net == item.source_net
+              - stored.source_not == item.source_not
+              - stored.destination_net == item.destination_net
+              - stored.destination_port == item.destination_port
+              - stored.interface == item.interface
+            fail_msg: "OPNsense stored something different for '{{ item.description }}': {{ stored }}"
+          loop: "{{ dns_filter_rules }}"
+          loop_control: { label: "{{ item.description }}" }
+
         - name: Apply filter
           ansible.builtin.uri: { url: "{{ opn_url }}/api/firewall/filter/apply", method: POST, body_format: json, body: {} }
 
@@ -128,6 +135,13 @@
           retries: 5
           delay: 3
           until: verify.stdout is regex(dns_verify_expect)
+          when: dns_verify | bool
+
+        - name: Verify DoH to a hardcoded IP is blocked
+          ansible.builtin.command: "{{ dns_verify_doh_cmd }}"
+          register: verify_doh
+          changed_when: false
+          failed_when: verify_doh.rc == 0
           when: dns_verify | bool
 
         - name: Verify exempt servers are not redirected

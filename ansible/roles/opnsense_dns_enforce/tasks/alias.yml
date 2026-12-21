@@ -1,0 +1,16 @@
+---
+# Create-or-update one alias by name. Expects: item (alias dict with .name)
+- name: "Look up alias {{ item.name }}"
+  ansible.builtin.uri: { url: "{{ opn_url }}/api/firewall/alias/get_alias_u_u_i_d/{{ item.name }}" }
+  register: alias_lookup
+
+- name: "Upsert alias {{ item.name }}"
+  ansible.builtin.uri:
+    url: >-
+      {{ opn_url }}/api/firewall/alias/{{ 'set_item/' ~ alias_lookup.json.uuid
+         if (alias_lookup.json is mapping and alias_lookup.json.uuid | default('')) else 'add_item' }}
+    method: POST
+    body_format: json
+    body: { alias: "{{ item }}" }
+  register: alias_set
+  failed_when: alias_set.json.result | default('') != 'saved'

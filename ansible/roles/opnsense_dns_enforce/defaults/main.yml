@@ -37,9 +37,33 @@ dns_verify_cmd: "dig +short +time=2 +tries=1 @9.9.9.9 pi.hole"
 dns_verify_expect: '^10\.79\.10\.'
 # ...and traffic TO an exempt server must NOT be redirected: ns1 is authoritative-only
 # and won't answer pi.hole. If this returns a Pi-hole address, the exemption is broken.
+# DoH straight to 1.1.1.1 (no DNS lookup involved) must fail -> firewall layer works.
+dns_verify_doh_cmd: >-
+  curl -sS -o /dev/null --max-time 5 -H 'accept: application/dns-json'
+  --resolve cloudflare-dns.com:443:1.1.1.1
+  'https://cloudflare-dns.com/dns-query?name=example.com&type=A'
 dns_verify_exempt_cmd: "dig +short +time=2 +tries=1 @10.79.10.53 pi.hole"
 
 dns_descr_prefix: "DNS enforce"
+
+# HaGeZi encrypted-DNS server IPs (IPv4). Companion to the DoH-only domain list on
+# the Pi-holes; catches clients with DoH endpoints hardcoded by IP.
+dns_doh_alias_name: DoH_IPs
+dns_doh_ip_url: "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/ips/doh.txt"
+dns_block_doh_ifaces: "{{ dns_block_dot_ifaces }}"
+
+dns_aliases:
+  - enabled: "1"
+    name: "{{ dns_alias_name }}"
+    type: host
+    content: "{{ dns_servers | join('\n') }}"
+    description: "{{ dns_descr_prefix }}: hosts allowed to resolve upstream"
+  - enabled: "1"
+    name: "{{ dns_doh_alias_name }}"
+    type: urltable
+    content: "{{ dns_doh_ip_url }}"
+    updatefreq: "1"   # days
+    description: "{{ dns_descr_prefix }}: HaGeZi encrypted-DNS server IPs"
 
 # ---------- rule definitions ----------
 dns_nat_rules:
@@ -81,3 +105,15 @@ dns_filter_rules:
     destination_net: any
     destination_port: "53"
     description: "{{ dns_descr_prefix }}: block stray plain DNS (same-subnet VLANs)"
+  - enabled: "1"
+    action: block
+    quick: "1"
+    interface: "{{ dns_block_doh_ifaces | join(',') }}"
+    direction: in
+    ipprotocol: inet
+    protocol: "{{ filter_proto }}"   # UDP too: DoH3/QUIC
+    source_net: any
+    source_not: "0"
+    destination_net: "{{ dns_doh_alias_name }}"
+    destination_port: "443"
+    description: "{{ dns_descr_prefix }}: block DoH to known resolver IPs"
