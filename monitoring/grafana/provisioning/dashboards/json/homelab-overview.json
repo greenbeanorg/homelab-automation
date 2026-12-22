@@ -1963,7 +1963,7 @@
       "gridPos": {
         "x": 0,
         "y": 25,
-        "w": 3,
+        "w": 6,
         "h": 3
       },
       "targets": [
@@ -1972,7 +1972,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!=\"farnum\",chip=~\"platform_coretemp_.*\",instance=\"swearengen\"}) or max by (instance) (node_thermal_zone_temp{instance!=\"farnum\",type=~\"soc_thermal|cpu.*\",instance=\"swearengen\"}))) or vector(-1)",
+          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!~\"farnum|ns1|ns2\",chip=~\"platform_coretemp_.*\",instance=\"swearengen\"}) or max by (instance) (node_thermal_zone_temp{instance!~\"farnum|ns1|ns2\",type=~\"soc_thermal|cpu.*\",instance=\"swearengen\"}))) or vector(-1)",
           "refId": "A",
           "instant": true,
           "range": false
@@ -2040,9 +2040,9 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 3,
+        "x": 6,
         "y": 25,
-        "w": 3,
+        "w": 6,
         "h": 3
       },
       "targets": [
@@ -2051,7 +2051,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!=\"farnum\",chip=~\"platform_coretemp_.*\",instance=\"garrett\"}) or max by (instance) (node_thermal_zone_temp{instance!=\"farnum\",type=~\"soc_thermal|cpu.*\",instance=\"garrett\"}))) or vector(-1)",
+          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!~\"farnum|ns1|ns2\",chip=~\"platform_coretemp_.*\",instance=\"garrett\"}) or max by (instance) (node_thermal_zone_temp{instance!~\"farnum|ns1|ns2\",type=~\"soc_thermal|cpu.*\",instance=\"garrett\"}))) or vector(-1)",
           "refId": "A",
           "instant": true,
           "range": false
@@ -2119,9 +2119,9 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 6,
+        "x": 12,
         "y": 25,
-        "w": 3,
+        "w": 6,
         "h": 3
       },
       "targets": [
@@ -2130,7 +2130,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!=\"farnum\",chip=~\"platform_coretemp_.*\",instance=\"wu\"}) or max by (instance) (node_thermal_zone_temp{instance!=\"farnum\",type=~\"soc_thermal|cpu.*\",instance=\"wu\"}))) or vector(-1)",
+          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!~\"farnum|ns1|ns2\",chip=~\"platform_coretemp_.*\",instance=\"wu\"}) or max by (instance) (node_thermal_zone_temp{instance!~\"farnum|ns1|ns2\",type=~\"soc_thermal|cpu.*\",instance=\"wu\"}))) or vector(-1)",
           "refId": "A",
           "instant": true,
           "range": false
@@ -2191,16 +2191,16 @@
     {
       "id": 32,
       "type": "stat",
-      "title": "pi2b",
+      "title": "dority",
       "description": "CPU temperature, hottest sensor.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 9,
+        "x": 18,
         "y": 25,
-        "w": 3,
+        "w": 6,
         "h": 3
       },
       "targets": [
@@ -2209,7 +2209,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!=\"farnum\",chip=~\"platform_coretemp_.*\",instance=\"pi2b\"}) or max by (instance) (node_thermal_zone_temp{instance!=\"farnum\",type=~\"soc_thermal|cpu.*\",instance=\"pi2b\"}))) or vector(-1)",
+          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!~\"farnum|ns1|ns2\",chip=~\"platform_coretemp_.*\",instance=\"dority\"}) or max by (instance) (node_thermal_zone_temp{instance!~\"farnum|ns1|ns2\",type=~\"soc_thermal|cpu.*\",instance=\"dority\"}))) or vector(-1)",
           "refId": "A",
           "instant": true,
           "range": false
@@ -2270,16 +2270,16 @@
     {
       "id": 33,
       "type": "stat",
-      "title": "odroidxu4",
+      "title": "pi2b",
       "description": "CPU temperature, hottest sensor.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 12,
-        "y": 25,
-        "w": 3,
+        "x": 0,
+        "y": 28,
+        "w": 5,
         "h": 3
       },
       "targets": [
@@ -2288,7 +2288,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!=\"farnum\",chip=~\"platform_coretemp_.*\",instance=\"odroidxu4\"}) or max by (instance) (node_thermal_zone_temp{instance!=\"farnum\",type=~\"soc_thermal|cpu.*\",instance=\"odroidxu4\"}))) or vector(-1)",
+          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!~\"farnum|ns1|ns2\",chip=~\"platform_coretemp_.*\",instance=\"pi2b\"}) or max by (instance) (node_thermal_zone_temp{instance!~\"farnum|ns1|ns2\",type=~\"soc_thermal|cpu.*\",instance=\"pi2b\"}))) or vector(-1)",
           "refId": "A",
           "instant": true,
           "range": false
@@ -2349,16 +2349,16 @@
     {
       "id": 34,
       "type": "stat",
-      "title": "odroidc5",
+      "title": "odroidxu4",
       "description": "CPU temperature, hottest sensor.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 15,
-        "y": 25,
-        "w": 3,
+        "x": 5,
+        "y": 28,
+        "w": 5,
         "h": 3
       },
       "targets": [
@@ -2367,7 +2367,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!=\"farnum\",chip=~\"platform_coretemp_.*\",instance=\"odroidc5\"}) or max by (instance) (node_thermal_zone_temp{instance!=\"farnum\",type=~\"soc_thermal|cpu.*\",instance=\"odroidc5\"}))) or vector(-1)",
+          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!~\"farnum|ns1|ns2\",chip=~\"platform_coretemp_.*\",instance=\"odroidxu4\"}) or max by (instance) (node_thermal_zone_temp{instance!~\"farnum|ns1|ns2\",type=~\"soc_thermal|cpu.*\",instance=\"odroidxu4\"}))) or vector(-1)",
           "refId": "A",
           "instant": true,
           "range": false
@@ -2428,6 +2428,85 @@
     {
       "id": 35,
       "type": "stat",
+      "title": "odroidc5",
+      "description": "CPU temperature, hottest sensor.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 10,
+        "y": 28,
+        "w": 5,
+        "h": 3
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!~\"farnum|ns1|ns2\",chip=~\"platform_coretemp_.*\",instance=\"odroidc5\"}) or max by (instance) (node_thermal_zone_temp{instance!~\"farnum|ns1|ns2\",type=~\"soc_thermal|cpu.*\",instance=\"odroidc5\"}))) or vector(-1)",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#55FF55",
+                "value": null
+              },
+              {
+                "color": "#FFFF55",
+                "value": 75
+              },
+              {
+                "color": "#FF5555",
+                "value": 85
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "no data",
+                  "color": "#AAAAAA"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 36,
+      "type": "stat",
       "title": "tank drives",
       "description": "Hottest of the four 10 TB drives.",
       "datasource": {
@@ -2435,9 +2514,9 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 18,
-        "y": 25,
-        "w": 3,
+        "x": 15,
+        "y": 28,
+        "w": 5,
         "h": 3
       },
       "targets": [
@@ -2505,7 +2584,7 @@
       }
     },
     {
-      "id": 36,
+      "id": 37,
       "type": "stat",
       "title": "NVMe",
       "description": "Hottest NVMe drive in the Proxmox hosts.",
@@ -2514,9 +2593,9 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 21,
-        "y": 25,
-        "w": 3,
+        "x": 20,
+        "y": 28,
+        "w": 4,
         "h": 3
       },
       "targets": [
@@ -2525,7 +2604,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!=\"farnum\",chip=~\"nvme_.*\",sensor=\"temp1\"}))) or vector(-1)",
+          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!~\"farnum|ns1|ns2\",chip=~\"nvme_.*\",sensor=\"temp1\"}))) or vector(-1)",
           "refId": "A",
           "instant": true,
           "range": false
@@ -2584,7 +2663,7 @@
       }
     },
     {
-      "id": 37,
+      "id": 38,
       "type": "timeseries",
       "title": "CPU temperature",
       "description": "Hottest CPU sensor per machine.",
@@ -2594,7 +2673,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 28,
+        "y": 31,
         "w": 12,
         "h": 7
       },
@@ -2604,7 +2683,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (instance) (node_hwmon_temp_celsius{instance!=\"farnum\",chip=~\"platform_coretemp_.*\"}) or max by (instance) (node_thermal_zone_temp{instance!=\"farnum\",type=~\"soc_thermal|cpu.*\"})",
+          "expr": "max by (instance) (node_hwmon_temp_celsius{instance!~\"farnum|ns1|ns2\",chip=~\"platform_coretemp_.*\"}) or max by (instance) (node_thermal_zone_temp{instance!~\"farnum|ns1|ns2\",type=~\"soc_thermal|cpu.*\"})",
           "refId": "A",
           "legendFormat": "{{instance}}"
         }
@@ -2671,6 +2750,21 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "dority"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FFFF55"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "pi2b"
             },
             "properties": [
@@ -2728,7 +2822,7 @@
       }
     },
     {
-      "id": 38,
+      "id": 39,
       "type": "timeseries",
       "title": "Drive temperature",
       "description": "Hottest tank drive, and the NVMe drive in each Proxmox host.",
@@ -2738,7 +2832,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 28,
+        "y": 31,
         "w": 12,
         "h": 7
       },
@@ -2757,7 +2851,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (instance) (node_hwmon_temp_celsius{instance!=\"farnum\",chip=~\"nvme_.*\",sensor=\"temp1\"})",
+          "expr": "max by (instance) (node_hwmon_temp_celsius{instance!~\"farnum|ns1|ns2\",chip=~\"nvme_.*\",sensor=\"temp1\"})",
           "refId": "B",
           "legendFormat": "{{instance}} NVMe"
         }
@@ -2835,6 +2929,21 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "dority NVMe"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FFFF55"
+                }
+              }
+            ]
           }
         ]
       },
@@ -2851,20 +2960,20 @@
       }
     },
     {
-      "id": 39,
+      "id": 40,
       "type": "row",
       "title": "Backups & storage",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 35,
+        "y": 38,
         "w": 24,
         "h": 1
       },
       "panels": []
     },
     {
-      "id": 40,
+      "id": 41,
       "type": "stat",
       "title": "Last backup",
       "description": "Time since the last SUCCESSFUL nightly restic backup (TrueNAS cron 00:00).",
@@ -2874,7 +2983,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 36,
+        "y": 39,
         "w": 4,
         "h": 3
       },
@@ -2939,7 +3048,7 @@
       }
     },
     {
-      "id": 41,
+      "id": 42,
       "type": "stat",
       "title": "Last check",
       "description": "Time since the last successful restic check --read-data (Sundays 03:00).",
@@ -2949,7 +3058,7 @@
       },
       "gridPos": {
         "x": 4,
-        "y": 36,
+        "y": 39,
         "w": 4,
         "h": 3
       },
@@ -3014,7 +3123,7 @@
       }
     },
     {
-      "id": 42,
+      "id": 43,
       "type": "stat",
       "title": "Backup duration",
       "description": "Wall-clock time of the last backup run, success or not.",
@@ -3024,7 +3133,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 36,
+        "y": 39,
         "w": 4,
         "h": 3
       },
@@ -3085,7 +3194,7 @@
       }
     },
     {
-      "id": 43,
+      "id": 44,
       "type": "stat",
       "title": "Prune",
       "description": "Exit code of the last restic forget --prune. The backup script exits 0 even if this fails.",
@@ -3095,7 +3204,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 36,
+        "y": 39,
         "w": 4,
         "h": 3
       },
@@ -3180,7 +3289,7 @@
       }
     },
     {
-      "id": 44,
+      "id": 45,
       "type": "stat",
       "title": "tank pool",
       "description": "",
@@ -3190,7 +3299,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 36,
+        "y": 39,
         "w": 4,
         "h": 3
       },
@@ -3268,7 +3377,7 @@
       }
     },
     {
-      "id": 45,
+      "id": 46,
       "type": "stat",
       "title": "kk1 disk (restic repo)",
       "description": "Root disk on kk1, where the restic repository lives (it filled on 2026-12-03).",
@@ -3278,7 +3387,7 @@
       },
       "gridPos": {
         "x": 20,
-        "y": 36,
+        "y": 39,
         "w": 4,
         "h": 3
       },
@@ -3345,20 +3454,20 @@
       }
     },
     {
-      "id": 46,
+      "id": 47,
       "type": "row",
       "title": "Hosts",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 39,
+        "y": 42,
         "w": 24,
         "h": 1
       },
       "panels": []
     },
     {
-      "id": 47,
+      "id": 48,
       "type": "table",
       "title": "Hosts",
       "datasource": {
@@ -3368,9 +3477,9 @@
       "description": "One row per node_exporter target. Click a host for its Node Exporter Full dashboard.",
       "gridPos": {
         "x": 0,
-        "y": 40,
+        "y": 43,
         "w": 24,
-        "h": 22
+        "h": 25
       },
       "targets": [
         {
@@ -3808,20 +3917,20 @@
       }
     },
     {
-      "id": 48,
+      "id": 49,
       "type": "row",
       "title": "Proxmox guests",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 62,
+        "y": 68,
         "w": 24,
         "h": 1
       },
       "panels": []
     },
     {
-      "id": 49,
+      "id": 50,
       "type": "table",
       "title": "Guests on swearengen, wu and garrett",
       "datasource": {
@@ -3830,7 +3939,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 63,
+        "y": 69,
         "w": 24,
         "h": 38
       },
@@ -4136,7 +4245,7 @@
       }
     },
     {
-      "id": 50,
+      "id": 51,
       "type": "bargauge",
       "title": "Proxmox storage used",
       "datasource": {
@@ -4146,7 +4255,7 @@
       "description": "Every storage on every Proxmox host, from the PVE API.",
       "gridPos": {
         "x": 0,
-        "y": 101,
+        "y": 107,
         "w": 24,
         "h": 7
       },
@@ -4215,7 +4324,7 @@
       }
     },
     {
-      "id": 51,
+      "id": 52,
       "type": "table",
       "title": "Filesystems filling up (30-day forecast)",
       "datasource": {
@@ -4225,7 +4334,7 @@
       "description": "Filesystems whose free space, at the last 24h's rate, runs out within 30 days. Empty is good.",
       "gridPos": {
         "x": 0,
-        "y": 108,
+        "y": 114,
         "w": 24,
         "h": 6
       },
@@ -4330,20 +4439,20 @@
       }
     },
     {
-      "id": 52,
+      "id": 53,
       "type": "row",
       "title": "Trends",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 114,
+        "y": 120,
         "w": 24,
         "h": 1
       },
       "panels": []
     },
     {
-      "id": 53,
+      "id": 54,
       "type": "state-timeline",
       "title": "CPU busy per host",
       "datasource": {
@@ -4353,7 +4462,7 @@
       "description": "Each row is a host; colour is CPU busy %. Blue = idle, cyan = working, yellow/red = hot.",
       "gridPos": {
         "x": 0,
-        "y": 115,
+        "y": 121,
         "w": 24,
         "h": 11
       },
@@ -4425,20 +4534,20 @@
       }
     },
     {
-      "id": 54,
+      "id": 55,
       "type": "row",
       "title": "Service probes",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 126,
+        "y": 132,
         "w": 24,
         "h": 1
       },
       "panels": []
     },
     {
-      "id": 55,
+      "id": 56,
       "type": "state-timeline",
       "title": "Blackbox probes (HTTP / ICMP / DNS)",
       "datasource": {
@@ -4447,7 +4556,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 127,
+        "y": 133,
         "w": 24,
         "h": 9
       },
@@ -4516,7 +4625,7 @@
       }
     },
     {
-      "id": 56,
+      "id": 57,
       "type": "stat",
       "title": "tasks.greenbean.org cert",
       "description": "Time until the public TLS certificate expires (blackbox probe).",
@@ -4526,7 +4635,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 136,
+        "y": 142,
         "w": 5,
         "h": 7
       },
@@ -4585,7 +4694,7 @@
       }
     },
     {
-      "id": 57,
+      "id": 58,
       "type": "timeseries",
       "title": "DNS lookup time per Pi-hole",
       "description": "How long each Pi-hole takes to answer the local-record probe.",
@@ -4595,7 +4704,7 @@
       },
       "gridPos": {
         "x": 5,
-        "y": 136,
+        "y": 142,
         "w": 19,
         "h": 7
       },

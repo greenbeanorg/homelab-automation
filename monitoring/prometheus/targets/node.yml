@@ -25,6 +25,8 @@
   labels: { instance: odroidc5, role: nut }
 - targets: ["10.79.20.101:9100"]
   labels: { instance: pi2b, role: nut }
+- targets: ["10.79.10.20:9100"]
+  labels: { instance: dority, role: proxmox }
 - targets: ["10.79.10.25:9100"]
   labels: { instance: garrett, role: proxmox }
 - targets: ["10.79.10.5:9100"]

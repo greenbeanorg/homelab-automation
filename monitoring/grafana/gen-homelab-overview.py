@@ -41,7 +41,7 @@ def fit_h(rows):
     px = rows * 36 + 36 + 48
     return max(4, -(-(px + 8) // 38))
 
-HOST_ROWS = 20     # 18 node_exporter targets (ODROIDs added 2026-12-19) + 2 headroom — bump when you add hosts
+HOST_ROWS = 23     # 21 node_exporter targets (dority added 2026-12-22) + 2 headroom — bump when you add hosts
 GUEST_ROWS = 37    # 32 guests on 2026-12-10 + 5 headroom — bump when you add guests
 
 def row(title, y):
@@ -149,21 +149,23 @@ for inst, name, watts, powers in UPSES:
 
 # ---- Temperatures (added 2026-12-20) ----
 # Intel hosts report through coretemp, the ARM boards through a thermal zone.
-# farnum is skipped: it reports swearengen's sensors.
+# Containers are skipped: they report their host's sensors (farnum, ns1: swearengen; ns2: wu).
 panels.append(row("Temperatures", y)); y += 1
-CPU_TEMP = ('max by (instance) (node_hwmon_temp_celsius{{instance!="farnum",chip=~"platform_coretemp_.*"{0}}})'
-            ' or max by (instance) (node_thermal_zone_temp{{instance!="farnum",type=~"soc_thermal|cpu.*"{0}}})')
+CPU_TEMP = ('max by (instance) (node_hwmon_temp_celsius{{instance!~"farnum|ns1|ns2",chip=~"platform_coretemp_.*"{0}}})'
+            ' or max by (instance) (node_thermal_zone_temp{{instance!~"farnum|ns1|ns2",type=~"soc_thermal|cpu.*"{0}}})')
 HDD_TEMP = 'max by (instance) (node_hwmon_temp_celsius{instance="truenas",chip=~"target.*"})'
-NVME_TEMP = 'max by (instance) (node_hwmon_temp_celsius{instance!="farnum",chip=~"nvme_.*",sensor="temp1"})'
-TEMP_HOSTS = [("swearengen", A["cyan"]), ("garrett", A["purple"]), ("wu", A["lgray"]),
+NVME_TEMP = 'max by (instance) (node_hwmon_temp_celsius{instance!~"farnum|ns1|ns2",chip=~"nvme_.*",sensor="temp1"})'
+TEMP_HOSTS = [("swearengen", A["cyan"]), ("garrett", A["purple"]), ("wu", A["lgray"]), ("dority", A["yellow"]),
               ("pi2b", A["bblue"]), ("odroidxu4", A["green"]), ("odroidc5", "#AA5500")]
+# Two rows: the four Proxmox hosts, then the small boards and the drives.
 for i, (h, _) in enumerate(TEMP_HOSTS):
-    panels.append(ups_tile(h, "max(" + CPU_TEMP.format(f',instance="{h}"') + ")", i * 3, 3, "celsius",
+    if i == 4: y += 3
+    panels.append(ups_tile(h, "max(" + CPU_TEMP.format(f',instance="{h}"') + ")", i * 6 if i < 4 else (i - 4) * 5, 6 if i < 4 else 5, "celsius",
                            thr((None, GREEN), (75, ORANGE), (85, RED)), desc="CPU temperature, hottest sensor."))
 panels += [
-    ups_tile("tank drives", f"max({HDD_TEMP})", 18, 3, "celsius", thr((None, GREEN), (45, ORANGE), (50, RED)),
+    ups_tile("tank drives", f"max({HDD_TEMP})", 15, 5, "celsius", thr((None, GREEN), (45, ORANGE), (50, RED)),
              desc="Hottest of the four 10 TB drives."),
-    ups_tile("NVMe", f"max({NVME_TEMP})", 21, 3, "celsius", thr((None, GREEN), (65, ORANGE), (75, RED)),
+    ups_tile("NVMe", f"max({NVME_TEMP})", 20, 4, "celsius", thr((None, GREEN), (65, ORANGE), (75, RED)),
              desc="Hottest NVMe drive in the Proxmox hosts."),
 ]
 y += 3
@@ -179,7 +181,7 @@ panels += [
                "Hottest CPU sensor per machine."),
     temp_graph("Drive temperature", [tgt(HDD_TEMP, "A", legend="tank (hottest)"),
                                      tgt(NVME_TEMP, "B", legend="{{instance}} NVMe")], 12,
-               [("tank (hottest)", "#AA5500")] + [(h + " NVMe", c) for h, c in TEMP_HOSTS[:3]],
+               [("tank (hottest)", "#AA5500")] + [(h + " NVMe", c) for h, c in TEMP_HOSTS[:4]],
                "Hottest tank drive, and the NVMe drive in each Proxmox host."),
 ]
 y += 7

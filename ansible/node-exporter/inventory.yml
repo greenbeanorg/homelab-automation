@@ -9,6 +9,7 @@ all:
       hosts:
         swearengen: { ansible_host: 10.79.10.5, ansible_user: root, monitor_role: proxmox }
         wu:         { ansible_host: 10.79.10.10, ansible_user: root, monitor_role: proxmox }
+        dority:     { ansible_host: 10.79.10.20, ansible_user: root, monitor_role: proxmox }
         garrett:    { ansible_host: 10.79.10.25, monitor_role: proxmox }
         merrick:    { ansible_host: 10.79.20.80, ansible_connection: local, monitor_role: dev }
         farnum:     { ansible_host: 10.79.20.110, ansible_user: root, monitor_role: media }

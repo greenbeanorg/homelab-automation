@@ -151,25 +151,25 @@ groups:
 
   - name: temperature
     rules:
-      # farnum is skipped: it reports swearengen's sensors, so every alert would arrive twice.
+      # Containers are skipped: they report their host's sensors, so every alert would arrive twice.
       - alert: CPUHot
         expr: |
-          max by (instance) (node_hwmon_temp_celsius{instance!="farnum",chip=~"platform_coretemp_.*"}) > 85
-          or max by (instance) (node_thermal_zone_temp{instance!="farnum",type=~"soc_thermal|cpu.*"}) > 85
+          max by (instance) (node_hwmon_temp_celsius{instance!~"farnum|ns1|ns2",chip=~"platform_coretemp_.*"}) > 85
+          or max by (instance) (node_thermal_zone_temp{instance!~"farnum|ns1|ns2",type=~"soc_thermal|cpu.*"}) > 85
         for: 10m
         labels: { severity: warning }
         annotations:
           summary: "{{ $labels.instance }}: CPU at {{ $value | humanize }}°C"
 
       - alert: HardDriveHot
-        expr: max by (instance) (node_hwmon_temp_celsius{instance!="farnum",chip=~"target.*"}) > 50
+        expr: max by (instance) (node_hwmon_temp_celsius{instance!~"farnum|ns1|ns2",chip=~"target.*"}) > 50
         for: 30m
         labels: { severity: warning }
         annotations:
           summary: "{{ $labels.instance }}: hottest hard drive at {{ $value | humanize }}°C"
 
       - alert: NVMeHot
-        expr: max by (instance) (node_hwmon_temp_celsius{instance!="farnum",chip=~"nvme_.*",sensor="temp1"}) > 75
+        expr: max by (instance) (node_hwmon_temp_celsius{instance!~"farnum|ns1|ns2",chip=~"nvme_.*",sensor="temp1"}) > 75
         for: 10m
         labels: { severity: warning }
         annotations:

@@ -6,6 +6,8 @@ tests:
     input_series:
       - { series: 'node_hwmon_temp_celsius{instance="swearengen",chip="platform_coretemp_0",sensor="temp1"}', values: '90x60' }
       - { series: 'node_hwmon_temp_celsius{instance="farnum",chip="platform_coretemp_0",sensor="temp1"}', values: '90x60' }
+      - { series: 'node_hwmon_temp_celsius{instance="ns1",chip="platform_coretemp_0",sensor="temp1"}', values: '90x60' }
+      - { series: 'node_hwmon_temp_celsius{instance="ns2",chip="nvme_nvme0",sensor="temp1"}', values: '90x60' }
       - { series: 'node_hwmon_temp_celsius{instance="wu",chip="platform_coretemp_0",sensor="temp1"}', values: '47x60' }
       - { series: 'node_thermal_zone_temp{instance="odroidxu4",type="cpu2-thermal",zone="2"}', values: '88x60' }
       - { series: 'node_hwmon_temp_celsius{instance="truenas",chip="target7:0:0_7:0:0:0",sensor="temp1"}', values: '55x60' }
