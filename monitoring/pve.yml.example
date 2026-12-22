@@ -12,6 +12,12 @@ wu:
   token_value: "<proxmox-token-secret>"
   verify_ssl: false
 
+dority:
+  user: prometheus@pve
+  token_name: monitoring
+  token_value: "<proxmox-token-secret>"
+  verify_ssl: false
+
 garrett:
   user: prometheus@pve
   token_name: monitoring

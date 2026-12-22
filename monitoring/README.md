@@ -19,7 +19,7 @@ Prometheus + Alertmanager + Grafana for the home site, running in Docker Compose
 SERVERS → MGMT, source `10.79.20.112`, TCP 9100 (node_exporter on Proxmox hosts,
 OPNsense, utter) and TCP 8006 (Proxmox API).
 
-### Proxmox API token (on each of swearengen, wu, garrett — unclustered)
+### Proxmox API token (on each of swearengen, wu, dority, garrett — unclustered)
 ```bash
 pveum user add prometheus@pve
 pveum acl modify / -user prometheus@pve -role PVEAuditor

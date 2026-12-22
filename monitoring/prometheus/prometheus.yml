@@ -42,6 +42,8 @@ scrape_configs:
         labels: { __param_module: swearengen, instance: swearengen }
       - targets: ["10.79.10.10"]
         labels: { __param_module: wu, instance: wu }
+      - targets: ["10.79.10.20"]
+        labels: { __param_module: dority, instance: dority }
       - targets: ["10.79.10.25"]
         labels: { __param_module: garrett, instance: garrett }
     relabel_configs:

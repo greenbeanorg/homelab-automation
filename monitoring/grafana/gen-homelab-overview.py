@@ -42,7 +42,7 @@ def fit_h(rows):
     return max(4, -(-(px + 8) // 38))
 
 HOST_ROWS = 23     # 21 node_exporter targets (dority added 2026-12-22) + 2 headroom — bump when you add hosts
-GUEST_ROWS = 37    # 32 guests on 2026-12-10 + 5 headroom — bump when you add guests
+GUEST_ROWS = 43    # 32 guests on 2026-12-10 + 5 headroom + 6 for old copies while guests move to dority — bump when you add guests
 
 def row(title, y):
     return {"id": nid(), "type": "row", "title": title, "collapsed": False, "gridPos": {"x": 0, "y": y, "w": 24, "h": 1}, "panels": []}
@@ -286,7 +286,7 @@ pve_targets = [
     tgt(f'max by (instance, id) (pve_uptime_seconds{G})', "E", instant=True, fmt="table"),
 ]
 panels.append({
-    "id": nid(), "type": "table", "title": "Guests on swearengen, wu and garrett", "datasource": DS,
+    "id": nid(), "type": "table", "title": "Guests on swearengen, wu, dority and garrett", "datasource": DS,
     "gridPos": {"x": 0, "y": y, "w": 24, "h": fit_h(GUEST_ROWS)}, "targets": pve_targets,
     "transformations": [
         {"id": "merge", "options": {}},
