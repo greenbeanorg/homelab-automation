@@ -151,7 +151,7 @@ for inst, name, watts, powers in UPSES:
 
 # ---- Temperatures (added 2026-12-20) ----
 # Intel hosts report through coretemp, the ARM boards through a thermal zone.
-# Containers are skipped: they report their host's sensors (farnum, ns1: swearengen; ns2: wu).
+# Containers are skipped: they report their host's sensors (farnum, ns1: swearengen; ns2: dority).
 panels.append(row("Temperatures", y)); y += 1
 CPU_TEMP = ('max by (instance) (node_hwmon_temp_celsius{{instance!~"farnum|ns1|ns2",chip=~"platform_coretemp_.*"{0}}})'
             ' or max by (instance) (node_thermal_zone_temp{{instance!~"farnum|ns1|ns2",type=~"soc_thermal|cpu.*"{0}}})')

@@ -67,7 +67,7 @@ all:
           ansible_host: 10.79.10.250 # primary Pi-hole, Docker on the XU4
           pihole_forwarding_exec_prefix: [docker, exec, pihole]
         pihole2:
-          ansible_host: 10.79.10.249 # native install, LXC 1000 on wu
+          ansible_host: 10.79.10.249 # native install, LXC 108 on dority
       vars:
         ansible_user: root
         ansible_python_interpreter: /usr/bin/python3

@@ -22,7 +22,7 @@ all:
           ansible_host: 10.79.10.6 # secondary switch
           monitor: [icmp]
         pihole2:
-          ansible_host: 10.79.10.249 # LXC 1000 on wu
+          ansible_host: 10.79.10.249 # LXC 108 on dority
           monitor: [dns]
         truenas:
           ansible_host: 10.79.20.20 # TrueNAS SCALE, VM 1000 on swearengen
