@@ -1,0 +1,1589 @@
+{
+  "uid": "homelab-disks",
+  "title": "Homelab Disks",
+  "tags": [
+    "homelab",
+    "fleet"
+  ],
+  "timezone": "browser",
+  "refresh": "1m",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "graphTooltip": 1,
+  "links": [
+    {
+      "type": "dashboards",
+      "tags": [
+        "homelab"
+      ],
+      "asDropdown": false,
+      "includeVars": false,
+      "keepTime": true,
+      "title": "",
+      "icon": "external link",
+      "targetBlank": false
+    }
+  ],
+  "panels": [
+    {
+      "type": "row",
+      "title": "Now",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "w": 24,
+        "y": 0,
+        "h": 1
+      },
+      "id": 1
+    },
+    {
+      "type": "stat",
+      "title": "Fullest filesystem",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "w": 6,
+        "y": 1,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "topk(1, sum without (mountpoint) (100 * (1 - label_replace(max by (instance, mountpoint) (node_filesystem_avail_bytes{job=\"node\",fstype!~\"tmpfs|devtmpfs|overlay|squashfs|devfs|nullfs|fdescfs|linprocfs|linsysfs|procfs|ramfs|efivarfs|nfs.*|fuse.*|vfat|msdosfs|iso9660|zfs\"}), \"what\", \"$1\", \"mountpoint\", \"(.*)\") / label_replace(max by (instance, mountpoint) (node_filesystem_size_bytes{job=\"node\",fstype!~\"tmpfs|devtmpfs|overlay|squashfs|devfs|nullfs|fdescfs|linprocfs|linsysfs|procfs|ramfs|efivarfs|nfs.*|fuse.*|vfat|msdosfs|iso9660|zfs\"}), \"what\", \"$1\", \"mountpoint\", \"(.*)\"))) or 100 * (max by (instance, what) (label_replace(28910055114112 - node_filesystem_avail_bytes{job=\"node\",instance=\"truenas\",mountpoint=\"/mnt/tank\"}, \"what\", \"zpool tank\", \"\", \"\")) or sum by (instance, what) (label_replace(max by (instance, device) (node_filesystem_size_bytes{job=\"node\",fstype=\"zfs\",device!~\"tank(/.*)?\"} - node_filesystem_avail_bytes{job=\"node\",fstype=\"zfs\",device!~\"tank(/.*)?\"}), \"what\", \"zpool $1\", \"device\", \"([^/]+).*\"))) / ((max by (instance, what) (label_replace(28910055114112 - node_filesystem_avail_bytes{job=\"node\",instance=\"truenas\",mountpoint=\"/mnt/tank\"}, \"what\", \"zpool tank\", \"\", \"\")) or sum by (instance, what) (label_replace(max by (instance, device) (node_filesystem_size_bytes{job=\"node\",fstype=\"zfs\",device!~\"tank(/.*)?\"} - node_filesystem_avail_bytes{job=\"node\",fstype=\"zfs\",device!~\"tank(/.*)?\"}), \"what\", \"zpool $1\", \"device\", \"([^/]+).*\"))) + max by (instance, what) (label_replace(node_filesystem_avail_bytes{job=\"node\",fstype=\"zfs\"}, \"what\", \"zpool $1\", \"device\", \"([^/]+).*\"))))",
+          "refId": "A",
+          "legendFormat": "{{instance}} {{what}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#5555FF",
+                "value": null
+              },
+              {
+                "color": "#55FFFF",
+                "value": 60
+              },
+              {
+                "color": "#FFFF55",
+                "value": 75
+              },
+              {
+                "color": "#FF5555",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "textMode": "value_and_name",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Fullest Proxmox storage",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 6,
+        "w": 6,
+        "y": 1,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "topk(1, label_replace(100 * max by (id) (pve_disk_usage_bytes{id=~\"storage/.*\"}) / (max by (id) (pve_disk_size_bytes{id=~\"storage/.*\"}) > 0), \"store\", \"$1\", \"id\", \"storage/(.*)\"))",
+          "refId": "A",
+          "legendFormat": "{{store}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#5555FF",
+                "value": null
+              },
+              {
+                "color": "#55FFFF",
+                "value": 60
+              },
+              {
+                "color": "#FFFF55",
+                "value": 75
+              },
+              {
+                "color": "#FF5555",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "textMode": "value_and_name",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "tank used",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "w": 4,
+        "y": 1,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "100 * (1 - max(node_filesystem_avail_bytes{job=\"node\",instance=\"truenas\",mountpoint=\"/mnt/tank\"}) / 28910055114112)",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#5555FF",
+                "value": null
+              },
+              {
+                "color": "#55FFFF",
+                "value": 60
+              },
+              {
+                "color": "#FFFF55",
+                "value": 75
+              },
+              {
+                "color": "#FF5555",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 4
+    },
+    {
+      "type": "stat",
+      "title": "Busiest machine",
+      "description": "Read + write, last 5 minutes.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 16,
+        "w": 4,
+        "y": 1,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "topk(1, sum by (instance) (rate(node_disk_read_bytes_total{job=\"node\",instance!~\"farnum|ns1|ns2\",device=~\"sd[a-z]+|vd[a-z]+|xvd[a-z]+|nvme[0-9]+n[0-9]+|mmcblk[0-9]+\"}[5m])) + sum by (instance) (rate(node_disk_written_bytes_total{job=\"node\",instance!~\"farnum|ns1|ns2\",device=~\"sd[a-z]+|vd[a-z]+|xvd[a-z]+|nvme[0-9]+n[0-9]+|mmcblk[0-9]+\"}[5m])))",
+          "refId": "A",
+          "legendFormat": "{{instance}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#55FF55",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "textMode": "value_and_name",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "title": "Busiest guest",
+      "description": "Read + write, last 5 minutes.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 20,
+        "w": 4,
+        "y": 1,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "topk(1, (max by (instance, id) (rate(pve_disk_read_bytes_total{id=~\"qemu/.*|lxc/.*\"}[5m])) * on (instance, id) group_left (name) max by (instance, id, name) (pve_guest_info{id=~\"qemu/.*|lxc/.*\"})) + (max by (instance, id) (rate(pve_disk_written_bytes_total{id=~\"qemu/.*|lxc/.*\"}[5m])) * on (instance, id) group_left (name) max by (instance, id, name) (pve_guest_info{id=~\"qemu/.*|lxc/.*\"})))",
+          "refId": "A",
+          "legendFormat": "{{name}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "no data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#55FF55",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "textMode": "value_and_name",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 6
+    },
+    {
+      "type": "row",
+      "title": "Space",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "w": 24,
+        "y": 5,
+        "h": 1
+      },
+      "id": 7
+    },
+    {
+      "type": "table",
+      "title": "Every filesystem and ZFS pool",
+      "description": "ZFS is one row per pool. Pool use counts mounted datasets, so snapshots and VM zvols are missed; free space is exact. NFS mounts and EFI partitions are left out.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "w": 24,
+        "y": 6,
+        "h": 37
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum without (mountpoint) (100 * (1 - label_replace(max by (instance, mountpoint) (node_filesystem_avail_bytes{job=\"node\",fstype!~\"tmpfs|devtmpfs|overlay|squashfs|devfs|nullfs|fdescfs|linprocfs|linsysfs|procfs|ramfs|efivarfs|nfs.*|fuse.*|vfat|msdosfs|iso9660|zfs\"}), \"what\", \"$1\", \"mountpoint\", \"(.*)\") / label_replace(max by (instance, mountpoint) (node_filesystem_size_bytes{job=\"node\",fstype!~\"tmpfs|devtmpfs|overlay|squashfs|devfs|nullfs|fdescfs|linprocfs|linsysfs|procfs|ramfs|efivarfs|nfs.*|fuse.*|vfat|msdosfs|iso9660|zfs\"}), \"what\", \"$1\", \"mountpoint\", \"(.*)\"))) or 100 * (max by (instance, what) (label_replace(28910055114112 - node_filesystem_avail_bytes{job=\"node\",instance=\"truenas\",mountpoint=\"/mnt/tank\"}, \"what\", \"zpool tank\", \"\", \"\")) or sum by (instance, what) (label_replace(max by (instance, device) (node_filesystem_size_bytes{job=\"node\",fstype=\"zfs\",device!~\"tank(/.*)?\"} - node_filesystem_avail_bytes{job=\"node\",fstype=\"zfs\",device!~\"tank(/.*)?\"}), \"what\", \"zpool $1\", \"device\", \"([^/]+).*\"))) / ((max by (instance, what) (label_replace(28910055114112 - node_filesystem_avail_bytes{job=\"node\",instance=\"truenas\",mountpoint=\"/mnt/tank\"}, \"what\", \"zpool tank\", \"\", \"\")) or sum by (instance, what) (label_replace(max by (instance, device) (node_filesystem_size_bytes{job=\"node\",fstype=\"zfs\",device!~\"tank(/.*)?\"} - node_filesystem_avail_bytes{job=\"node\",fstype=\"zfs\",device!~\"tank(/.*)?\"}), \"what\", \"zpool $1\", \"device\", \"([^/]+).*\"))) + max by (instance, what) (label_replace(node_filesystem_avail_bytes{job=\"node\",fstype=\"zfs\"}, \"what\", \"zpool $1\", \"device\", \"([^/]+).*\")))",
+          "refId": "A",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum without (mountpoint) (label_replace(max by (instance, mountpoint) (node_filesystem_size_bytes{job=\"node\",fstype!~\"tmpfs|devtmpfs|overlay|squashfs|devfs|nullfs|fdescfs|linprocfs|linsysfs|procfs|ramfs|efivarfs|nfs.*|fuse.*|vfat|msdosfs|iso9660|zfs\"}), \"what\", \"$1\", \"mountpoint\", \"(.*)\") - label_replace(max by (instance, mountpoint) (node_filesystem_avail_bytes{job=\"node\",fstype!~\"tmpfs|devtmpfs|overlay|squashfs|devfs|nullfs|fdescfs|linprocfs|linsysfs|procfs|ramfs|efivarfs|nfs.*|fuse.*|vfat|msdosfs|iso9660|zfs\"}), \"what\", \"$1\", \"mountpoint\", \"(.*)\")) or (max by (instance, what) (label_replace(28910055114112 - node_filesystem_avail_bytes{job=\"node\",instance=\"truenas\",mountpoint=\"/mnt/tank\"}, \"what\", \"zpool tank\", \"\", \"\")) or sum by (instance, what) (label_replace(max by (instance, device) (node_filesystem_size_bytes{job=\"node\",fstype=\"zfs\",device!~\"tank(/.*)?\"} - node_filesystem_avail_bytes{job=\"node\",fstype=\"zfs\",device!~\"tank(/.*)?\"}), \"what\", \"zpool $1\", \"device\", \"([^/]+).*\")))",
+          "refId": "B",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum without (mountpoint) (label_replace(max by (instance, mountpoint) (node_filesystem_avail_bytes{job=\"node\",fstype!~\"tmpfs|devtmpfs|overlay|squashfs|devfs|nullfs|fdescfs|linprocfs|linsysfs|procfs|ramfs|efivarfs|nfs.*|fuse.*|vfat|msdosfs|iso9660|zfs\"}), \"what\", \"$1\", \"mountpoint\", \"(.*)\")) or max by (instance, what) (label_replace(node_filesystem_avail_bytes{job=\"node\",fstype=\"zfs\"}, \"what\", \"zpool $1\", \"device\", \"([^/]+).*\"))",
+          "refId": "C",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum without (mountpoint) (label_replace(max by (instance, mountpoint) (node_filesystem_size_bytes{job=\"node\",fstype!~\"tmpfs|devtmpfs|overlay|squashfs|devfs|nullfs|fdescfs|linprocfs|linsysfs|procfs|ramfs|efivarfs|nfs.*|fuse.*|vfat|msdosfs|iso9660|zfs\"}), \"what\", \"$1\", \"mountpoint\", \"(.*)\")) or ((max by (instance, what) (label_replace(28910055114112 - node_filesystem_avail_bytes{job=\"node\",instance=\"truenas\",mountpoint=\"/mnt/tank\"}, \"what\", \"zpool tank\", \"\", \"\")) or sum by (instance, what) (label_replace(max by (instance, device) (node_filesystem_size_bytes{job=\"node\",fstype=\"zfs\",device!~\"tank(/.*)?\"} - node_filesystem_avail_bytes{job=\"node\",fstype=\"zfs\",device!~\"tank(/.*)?\"}), \"what\", \"zpool $1\", \"device\", \"([^/]+).*\"))) + max by (instance, what) (label_replace(node_filesystem_avail_bytes{job=\"node\",fstype=\"zfs\"}, \"what\", \"zpool $1\", \"device\", \"([^/]+).*\")))",
+          "refId": "D",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum without (mountpoint) (label_replace(max by (instance, mountpoint) (node_filesystem_avail_bytes{job=\"node\",fstype!~\"tmpfs|devtmpfs|overlay|squashfs|devfs|nullfs|fdescfs|linprocfs|linsysfs|procfs|ramfs|efivarfs|nfs.*|fuse.*|vfat|msdosfs|iso9660|zfs\"} offset 7d), \"what\", \"$1\", \"mountpoint\", \"(.*)\") - label_replace(max by (instance, mountpoint) (node_filesystem_avail_bytes{job=\"node\",fstype!~\"tmpfs|devtmpfs|overlay|squashfs|devfs|nullfs|fdescfs|linprocfs|linsysfs|procfs|ramfs|efivarfs|nfs.*|fuse.*|vfat|msdosfs|iso9660|zfs\"}), \"what\", \"$1\", \"mountpoint\", \"(.*)\")) or (max by (instance, what) (label_replace(node_filesystem_avail_bytes{job=\"node\",fstype=\"zfs\"} offset 7d, \"what\", \"zpool $1\", \"device\", \"([^/]+).*\")) - max by (instance, what) (label_replace(node_filesystem_avail_bytes{job=\"node\",fstype=\"zfs\"}, \"what\", \"zpool $1\", \"device\", \"([^/]+).*\")))",
+          "refId": "E",
+          "format": "table",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "instance": 0,
+              "what": 1,
+              "Value #A": 2,
+              "Value #B": 3,
+              "Value #C": 4,
+              "Value #D": 5,
+              "Value #E": 6
+            },
+            "renameByName": {
+              "instance": "Host",
+              "what": "Filesystem",
+              "Value #A": "Used %",
+              "Value #B": "Used",
+              "Value #C": "Free",
+              "Value #D": "Size",
+              "Value #E": "Growth, 7 days"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Used %",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "fieldMinMax": true,
+          "custom": {
+            "align": "auto",
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Host"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Used %"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "lcd",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#5555FF",
+                      "value": null
+                    },
+                    {
+                      "color": "#55FFFF",
+                      "value": 60
+                    },
+                    {
+                      "color": "#FFFF55",
+                      "value": 75
+                    },
+                    {
+                      "color": "#FF5555",
+                      "value": 90
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Used"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Free"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Size"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Growth, 7 days"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "custom.width",
+                "value": 140
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "id": 8
+    },
+    {
+      "type": "table",
+      "title": "Proxmox storage",
+      "description": "node/storage, from the Proxmox API.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "w": 24,
+        "y": 43,
+        "h": 16
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "label_replace(100 * max by (id) (pve_disk_usage_bytes{id=~\"storage/.*\"}) / (max by (id) (pve_disk_size_bytes{id=~\"storage/.*\"}) > 0), \"store\", \"$1\", \"id\", \"storage/(.*)\")",
+          "refId": "A",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "label_replace(max by (id) (pve_disk_usage_bytes{id=~\"storage/.*\"}) and (max by (id) (pve_disk_size_bytes{id=~\"storage/.*\"}) > 0), \"store\", \"$1\", \"id\", \"storage/(.*)\")",
+          "refId": "B",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "label_replace((max by (id) (pve_disk_size_bytes{id=~\"storage/.*\"}) > 0) - max by (id) (pve_disk_usage_bytes{id=~\"storage/.*\"}), \"store\", \"$1\", \"id\", \"storage/(.*)\")",
+          "refId": "C",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "label_replace(max by (id) (pve_disk_size_bytes{id=~\"storage/.*\"}) > 0, \"store\", \"$1\", \"id\", \"storage/(.*)\")",
+          "refId": "D",
+          "format": "table",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "id": true
+            },
+            "indexByName": {
+              "store": 0,
+              "Value #A": 2,
+              "Value #B": 3,
+              "Value #C": 4,
+              "Value #D": 5
+            },
+            "renameByName": {
+              "store": "Storage",
+              "Value #A": "Used %",
+              "Value #B": "Used",
+              "Value #C": "Free",
+              "Value #D": "Size"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Used %",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "fieldMinMax": true,
+          "custom": {
+            "align": "auto",
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Used %"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "lcd",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#5555FF",
+                      "value": null
+                    },
+                    {
+                      "color": "#55FFFF",
+                      "value": 60
+                    },
+                    {
+                      "color": "#FFFF55",
+                      "value": 75
+                    },
+                    {
+                      "color": "#FF5555",
+                      "value": 90
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Used"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Free"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Size"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "id": 9
+    },
+    {
+      "type": "row",
+      "title": "Machines: reads and writes (node_exporter)",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "w": 24,
+        "y": 59,
+        "h": 1
+      },
+      "id": 10
+    },
+    {
+      "type": "timeseries",
+      "title": "Reading",
+      "description": "The 8 busiest over the selected time range.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "interval": "1m",
+      "gridPos": {
+        "x": 0,
+        "w": 12,
+        "y": 60,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(sum by (instance) (rate(node_disk_read_bytes_total{job=\"node\",instance!~\"farnum|ns1|ns2\",device=~\"sd[a-z]+|vd[a-z]+|xvd[a-z]+|nvme[0-9]+n[0-9]+|mmcblk[0-9]+\"}[$__rate_interval]))) and on (instance) topk(8, sum by (instance) (increase(node_disk_read_bytes_total{job=\"node\",instance!~\"farnum|ns1|ns2\",device=~\"sd[a-z]+|vd[a-z]+|xvd[a-z]+|nvme[0-9]+n[0-9]+|mmcblk[0-9]+\"}[$__range] @ end())))",
+          "refId": "A",
+          "legendFormat": "{{instance}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": 180000
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 11
+    },
+    {
+      "type": "timeseries",
+      "title": "Writing",
+      "description": "The 8 busiest over the selected time range.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "interval": "1m",
+      "gridPos": {
+        "x": 12,
+        "w": 12,
+        "y": 60,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(sum by (instance) (rate(node_disk_written_bytes_total{job=\"node\",instance!~\"farnum|ns1|ns2\",device=~\"sd[a-z]+|vd[a-z]+|xvd[a-z]+|nvme[0-9]+n[0-9]+|mmcblk[0-9]+\"}[$__rate_interval]))) and on (instance) topk(8, sum by (instance) (increase(node_disk_written_bytes_total{job=\"node\",instance!~\"farnum|ns1|ns2\",device=~\"sd[a-z]+|vd[a-z]+|xvd[a-z]+|nvme[0-9]+n[0-9]+|mmcblk[0-9]+\"}[$__range] @ end())))",
+          "refId": "A",
+          "legendFormat": "{{instance}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": 180000
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 12
+    },
+    {
+      "type": "timeseries",
+      "title": "Disk busy (worst disk per machine)",
+      "description": "Share of time the busiest disk had work queued. Near 100% on a hard drive means it's the bottleneck; SSDs and NVMe can sit high and still have headroom.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "interval": "1m",
+      "gridPos": {
+        "x": 0,
+        "w": 24,
+        "y": 69,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "100 * max by (instance) (rate(node_disk_io_time_seconds_total{job=\"node\",instance!~\"farnum|ns1|ns2\",device=~\"sd[a-z]+|vd[a-z]+|xvd[a-z]+|nvme[0-9]+n[0-9]+|mmcblk[0-9]+\"}[$__rate_interval]))",
+          "refId": "A",
+          "legendFormat": "{{instance}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": 180000
+          },
+          "max": 100
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 13
+    },
+    {
+      "type": "row",
+      "title": "VMs and containers (Proxmox)",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "w": 24,
+        "y": 77,
+        "h": 1
+      },
+      "id": 14
+    },
+    {
+      "type": "timeseries",
+      "title": "Reading",
+      "description": "The 8 busiest over the selected time range.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "interval": "1m",
+      "gridPos": {
+        "x": 0,
+        "w": 12,
+        "y": 78,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(max by (instance, id) (rate(pve_disk_read_bytes_total{id=~\"qemu/.*|lxc/.*\"}[$__rate_interval])) * on (instance, id) group_left (name) max by (instance, id, name) (pve_guest_info{id=~\"qemu/.*|lxc/.*\"})) and on (instance, id) topk(8, max by (instance, id) (increase(pve_disk_read_bytes_total{id=~\"qemu/.*|lxc/.*\"}[$__range] @ end())) * on (instance, id) group_left (name) max by (instance, id, name) (pve_guest_info{id=~\"qemu/.*|lxc/.*\"}))",
+          "refId": "A",
+          "legendFormat": "{{name}} ({{instance}})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": 180000
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 15
+    },
+    {
+      "type": "timeseries",
+      "title": "Writing",
+      "description": "The 8 busiest over the selected time range.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "interval": "1m",
+      "gridPos": {
+        "x": 12,
+        "w": 12,
+        "y": 78,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(max by (instance, id) (rate(pve_disk_written_bytes_total{id=~\"qemu/.*|lxc/.*\"}[$__rate_interval])) * on (instance, id) group_left (name) max by (instance, id, name) (pve_guest_info{id=~\"qemu/.*|lxc/.*\"})) and on (instance, id) topk(8, max by (instance, id) (increase(pve_disk_written_bytes_total{id=~\"qemu/.*|lxc/.*\"}[$__range] @ end())) * on (instance, id) group_left (name) max by (instance, id, name) (pve_guest_info{id=~\"qemu/.*|lxc/.*\"}))",
+          "refId": "A",
+          "legendFormat": "{{name}} ({{instance}})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": 180000
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 16
+    },
+    {
+      "type": "table",
+      "title": "Every guest",
+      "description": "Proxmox can't see inside a VM's disk, so space used is for containers only; VMs with node_exporter are in the filesystem table above. Disk size is the boot disk. Drives passed through to TrueNAS don't count here.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "w": 24,
+        "y": 87,
+        "h": 44
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (instance, id) (pve_up{id=~\"qemu/.*|lxc/.*\"}) * on (instance, id) group_left (name) max by (instance, id, name) (pve_guest_info{id=~\"qemu/.*|lxc/.*\"})",
+          "refId": "A",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (instance, id) (pve_disk_size_bytes{id=~\"qemu/.*|lxc/.*\"} > 0) * on (instance, id) group_left (name) max by (instance, id, name) (pve_guest_info{id=~\"qemu/.*|lxc/.*\"})",
+          "refId": "B",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (instance, id) (pve_disk_usage_bytes{id=~\"lxc/.*\"} > 0) * on (instance, id) group_left (name) max by (instance, id, name) (pve_guest_info{id=~\"qemu/.*|lxc/.*\"})",
+          "refId": "C",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (instance, id) (rate(pve_disk_read_bytes_total{id=~\"qemu/.*|lxc/.*\"}[5m])) * on (instance, id) group_left (name) max by (instance, id, name) (pve_guest_info{id=~\"qemu/.*|lxc/.*\"})",
+          "refId": "D",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (instance, id) (rate(pve_disk_written_bytes_total{id=~\"qemu/.*|lxc/.*\"}[5m])) * on (instance, id) group_left (name) max by (instance, id, name) (pve_guest_info{id=~\"qemu/.*|lxc/.*\"})",
+          "refId": "E",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (instance, id) (increase(pve_disk_read_bytes_total{id=~\"qemu/.*|lxc/.*\"}[$__range])) * on (instance, id) group_left (name) max by (instance, id, name) (pve_guest_info{id=~\"qemu/.*|lxc/.*\"})",
+          "refId": "F",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (instance, id) (increase(pve_disk_written_bytes_total{id=~\"qemu/.*|lxc/.*\"}[$__range])) * on (instance, id) group_left (name) max by (instance, id, name) (pve_guest_info{id=~\"qemu/.*|lxc/.*\"})",
+          "refId": "G",
+          "format": "table",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "name": 0,
+              "instance": 1,
+              "id": 2,
+              "Value #A": 3,
+              "Value #B": 4,
+              "Value #C": 5,
+              "Value #D": 6,
+              "Value #E": 7,
+              "Value #F": 8,
+              "Value #G": 9
+            },
+            "renameByName": {
+              "name": "Guest",
+              "instance": "Node",
+              "id": "ID",
+              "Value #A": "State",
+              "Value #B": "Disk size",
+              "Value #C": "Used (LXC only)",
+              "Value #D": "Read now",
+              "Value #E": "Write now",
+              "Value #F": "Read total",
+              "Value #G": "Written total"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Written total",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "fieldMinMax": true,
+          "custom": {
+            "align": "auto",
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "1": {
+                        "text": "running"
+                      },
+                      "0": {
+                        "text": "stopped"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 100
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#555555",
+                      "value": null
+                    },
+                    {
+                      "color": "#55FF55",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Disk size"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "custom.width",
+                "value": 110
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Used (LXC only)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Read now"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "Bps"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "lcd",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00AAAA"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Write now"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "Bps"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "lcd",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#AA55FF"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Read total"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "lcd",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00AAAA"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Written total"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "lcd",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#AA55FF"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "id": 17
+    }
+  ],
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  }
+}

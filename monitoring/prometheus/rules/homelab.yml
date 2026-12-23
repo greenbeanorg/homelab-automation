@@ -33,6 +33,17 @@ groups:
           summary: "{{ $labels.instance }}: {{ $labels.mountpoint }} under 15% free"
           description: "{{ $value | humanizePercentage }} free on {{ $labels.mountpoint }}."
 
+      # DiskSpaceLow can miss the pool: a ZFS dataset's "size" is its own data + the pool's free space,
+      # so the ratio looks healthy on every dataset that isn't huge. Compare with the real pool size:
+      # used + avail from `zfs list -Hp -o used,avail tank` (also in grafana/gen-fleet-dashboards.py).
+      - alert: TankSpaceLow
+        expr: node_filesystem_avail_bytes{instance="truenas",mountpoint="/mnt/tank"} / 28910055114112 < 0.15
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "truenas: tank pool under 15% free"
+          description: "{{ $value | humanizePercentage }} of the pool is free."
+
       # Linear regression over the last 6h, projected 24h ahead.
       - alert: DiskWillFillIn24h
         expr: |

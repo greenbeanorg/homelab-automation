@@ -65,3 +65,26 @@ tests:
         exp_alerts:
           - exp_labels: { severity: warning, instance: langrishe, mountpoint: /zroot/data, fstype: zfs }
             exp_annotations: { summary: "langrishe: /zroot/data projected full within 24h" }
+
+  # tank at 10 % free, seen through its nearly empty root dataset: TankSpaceLow fires, DiskSpaceLow can't see it.
+  - interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{instance="truenas",mountpoint="/mnt/tank",fstype="zfs"}'
+        values: '2891005511411x60'
+      - series: 'node_filesystem_size_bytes{instance="truenas",mountpoint="/mnt/tank",fstype="zfs"}'
+        values: '2892005511411x60'
+    alert_rule_test:
+      - { eval_time: 30m, alertname: DiskSpaceLow, exp_alerts: [] }
+      - eval_time: 30m
+        alertname: TankSpaceLow
+        exp_alerts:
+          - exp_labels: { severity: warning, instance: truenas, mountpoint: /mnt/tank, fstype: zfs }
+            exp_annotations: { summary: "truenas: tank pool under 15% free", description: "10% of the pool is free." }
+
+  # tank at 20 % free -> quiet.
+  - interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{instance="truenas",mountpoint="/mnt/tank",fstype="zfs"}'
+        values: '5782011022822x60'
+    alert_rule_test:
+      - { eval_time: 30m, alertname: TankSpaceLow, exp_alerts: [] }
