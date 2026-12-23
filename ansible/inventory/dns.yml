@@ -22,6 +22,9 @@ all:
         wu:
           ansible_host: 10.79.10.10
           ansible_user: aba
+        dority:
+          ansible_host: 10.79.10.20
+          ansible_user: root
         garrett:
           ansible_host: 10.79.10.25
           ansible_user: aba
@@ -37,7 +40,7 @@ all:
       hosts:
         ns2:
           ansible_host: 10.79.10.54
-          pve_lxc_host: wu # moves to dority (the HP) once it is built
+          pve_lxc_host: dority
           pve_lxc_vmid: 105
     dns_ui:
       hosts:
