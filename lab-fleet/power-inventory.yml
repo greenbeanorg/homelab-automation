@@ -1,0 +1,31 @@
+# Hosts for lab-down.yml and lab-up.yml (the nested Proxmox cluster labcl).
+# Kept apart from inventory.yml so the fleet playbooks never see these hosts.
+all:
+  children:
+    labcl_outer: # real Proxmox host that runs the cluster nodes
+      hosts:
+        swearengen:
+          ansible_host: 10.79.10.5
+          ansible_user: aba
+          ansible_become: true
+          lab_nodes:
+            - {name: pve1, vmid: 960}
+            - {name: pve2, vmid: 961}
+    lab_support: # real Proxmox host that runs the lab's NFS server and QDevice
+      hosts:
+        dority:
+          ansible_host: 10.79.10.20
+          ansible_user: root
+          nfs01_vmid: 964
+          qnetd01_vmid: 965
+    labcl: # the nested nodes
+      hosts:
+        pve1: {ansible_host: 10.79.60.10}
+        pve2: {ansible_host: 10.79.60.11}
+      vars:
+        ansible_user: root
+  vars:
+    ansible_python_interpreter: /usr/bin/python3
+    lab_ha_vmid: 201 # lb1, the only guest under HA
+    lab_nfs_storage: nfs-lab
+    lab_state_file: /root/lab-running-vms.json

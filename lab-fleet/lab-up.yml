@@ -1,0 +1,121 @@
+# Power the labcl lab back on, in dependency order:
+#   nfs01 -> qnetd01 -> pve1 + pve2 -> (quorum and NFS checked) -> lab VMs
+# Usage: ansible-playbook -i power-inventory.yml lab-up.yml
+# Starts only the VMs that lab-down.yml recorded, so the old migration
+# source VMs stay off.
+
+- name: Start the NFS server and the QDevice
+  hosts: lab_support
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - name: Read nfs01's power state
+      ansible.builtin.command: "qm status {{ nfs01_vmid }}"
+      register: nfs01_status
+      changed_when: false
+      check_mode: false
+
+    - name: Read qnetd01's power state
+      ansible.builtin.command: "pct status {{ qnetd01_vmid }}"
+      register: qnetd01_status
+      changed_when: false
+      check_mode: false
+
+    - name: Turn start at boot back on
+      ansible.builtin.command: "{{ item }}"
+      loop:
+        - "qm set {{ nfs01_vmid }} --onboot 1"
+        - "pct set {{ qnetd01_vmid }} --onboot 1"
+      changed_when: true
+
+    - name: Start nfs01
+      ansible.builtin.command: "qm start {{ nfs01_vmid }}"
+      when: "'running' not in nfs01_status.stdout"
+      changed_when: true
+
+    - name: Start qnetd01
+      ansible.builtin.command: "pct start {{ qnetd01_vmid }}"
+      when: "'running' not in qnetd01_status.stdout"
+      changed_when: true
+
+- name: Start the cluster nodes
+  hosts: labcl_outer
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - name: Read each node's power state
+      ansible.builtin.command: "qm status {{ item.vmid }}"
+      loop: "{{ lab_nodes }}"
+      loop_control: {label: "{{ item.name }}"}
+      register: node_status
+      changed_when: false
+      check_mode: false
+
+    - name: Start the node
+      ansible.builtin.command: "qm start {{ item.item.vmid }}"
+      loop: "{{ node_status.results }}"
+      loop_control: {label: "{{ item.item.name }}"}
+      when: "'running' not in item.stdout"
+      changed_when: true
+
+- name: Check the cluster, then start its VMs
+  hosts: labcl
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - name: Wait for SSH
+      ansible.builtin.wait_for_connection:
+        timeout: 300
+
+    - name: Wait for quorum
+      ansible.builtin.command: pvecm status
+      register: quorum
+      changed_when: false
+      until: quorum.rc == 0 and quorum.stdout is search('Quorate:\s+Yes')
+      retries: 30
+      delay: 10
+
+    # Starting VMs before the storage is up made HA move lb1 on 2026-12-23
+    - name: Wait for the NFS storage
+      ansible.builtin.command: "pvesm status --storage {{ lab_nfs_storage }}"
+      register: nfs
+      changed_when: false
+      until: nfs.rc == 0 and nfs.stdout is search(lab_nfs_storage ~ '\s+nfs\s+active')
+      retries: 30
+      delay: 10
+
+    - name: Hand lb1 back to HA
+      ansible.builtin.command: "ha-manager set vm:{{ lab_ha_vmid }} --state started"
+      run_once: true
+      changed_when: true
+
+    - name: Look for the list that lab-down.yml saved
+      ansible.builtin.stat:
+        path: "{{ lab_state_file }}"
+      register: state_file
+
+    - name: Start the VMs on it
+      when: state_file.stat.exists
+      block:
+        - name: Read the list
+          ansible.builtin.slurp:
+            src: "{{ lab_state_file }}"
+          register: saved
+
+        - name: List the VMs on this node
+          ansible.builtin.command: "pvesh get /nodes/{{ inventory_hostname }}/qemu --output-format json"
+          register: vms
+          changed_when: false
+
+        - name: Start each one that is still off
+          ansible.builtin.command: "qm start {{ item }}"
+          loop: "{{ saved.content | b64decode | from_json }}"
+          when: >-
+            item | int not in (vms.stdout | from_json | selectattr('status', 'equalto', 'running')
+            | map(attribute='vmid') | map('int') | list)
+          changed_when: true
+
+        - name: Remove the list
+          ansible.builtin.file:
+            path: "{{ lab_state_file }}"
+            state: absent

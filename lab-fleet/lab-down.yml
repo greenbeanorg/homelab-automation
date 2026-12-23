@@ -1,0 +1,178 @@
+# Power off the labcl lab, in dependency order:
+#   lab VMs -> pve1 -> pve2 -> qnetd01 -> nfs01
+# Usage: ansible-playbook -i power-inventory.yml lab-down.yml
+# Safe to run again if it stops partway. Undo with lab-up.yml.
+# Never forces anything off: if a guest won't shut down, the play stops there.
+
+- name: Check the VMIDs and see which nodes are up
+  hosts: labcl_outer
+  gather_facts: false
+  tasks:
+    - name: Read each node's VM config
+      ansible.builtin.command: "qm config {{ item.vmid }}"
+      loop: "{{ lab_nodes }}"
+      loop_control: {label: "{{ item.name }}"}
+      register: node_config
+      changed_when: false
+      check_mode: false
+
+    - name: Refuse to continue if a VMID is not the node we expect
+      ansible.builtin.assert:
+        that: item.stdout is search('(?m)^name:\s+' ~ item.item.name ~ '\s*$')
+        fail_msg: "VM {{ item.item.vmid }} is not {{ item.item.name }}. Nothing changed."
+        quiet: true
+      loop: "{{ node_config.results }}"
+      loop_control: {label: "{{ item.item.name }}"}
+
+    - name: Read each node's power state
+      ansible.builtin.command: "qm status {{ item.vmid }}"
+      loop: "{{ lab_nodes }}"
+      loop_control: {label: "{{ item.name }}"}
+      register: node_status
+      changed_when: false
+      check_mode: false
+
+    - name: Remember the nodes that are running
+      ansible.builtin.add_host:
+        name: "{{ item.item.name }}"
+        groups: labcl_running
+      loop: "{{ node_status.results }}"
+      loop_control: {label: "{{ item.item.name }}"}
+      when: "'running' in item.stdout"
+      changed_when: false
+
+- name: Check the support guests' VMIDs
+  hosts: lab_support
+  gather_facts: false
+  tasks:
+    - name: Read the nfs01 config
+      ansible.builtin.command: "qm config {{ nfs01_vmid }}"
+      register: nfs01_config
+      changed_when: false
+      check_mode: false
+
+    - name: Read the qnetd01 config
+      ansible.builtin.command: "pct config {{ qnetd01_vmid }}"
+      register: qnetd01_config
+      changed_when: false
+      check_mode: false
+
+    - name: Refuse to continue if either is not the guest we expect
+      ansible.builtin.assert:
+        that:
+          - nfs01_config.stdout is search('(?m)^name:\s+nfs01\s*$')
+          - qnetd01_config.stdout is search('(?m)^hostname:\s+qnetd01\s*$')
+        fail_msg: "A VMID on {{ inventory_hostname }} is not the expected lab guest. Nothing changed."
+        quiet: true
+
+- name: Shut down the VMs inside the cluster
+  hosts: labcl_running
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - name: Check that the cluster is quorate
+      ansible.builtin.command: pvecm status
+      register: quorum
+      changed_when: false
+      check_mode: false
+      failed_when: quorum.rc != 0 or quorum.stdout is not search('Quorate:\s+Yes')
+
+    - name: List the VMs on this node
+      ansible.builtin.command: "pvesh get /nodes/{{ inventory_hostname }}/qemu --output-format json"
+      register: vms
+      changed_when: false
+      check_mode: false
+
+    - name: Work out which ones are running (lb1 is left to HA)
+      ansible.builtin.set_fact:
+        lab_running: >-
+          {{ vms.stdout | from_json | selectattr('status', 'equalto', 'running')
+             | map(attribute='vmid') | map('int') | reject('equalto', lab_ha_vmid | int) | sort }}
+
+    - name: Record them so lab-up.yml starts the same ones
+      ansible.builtin.copy:
+        content: "{{ lab_running | to_json }}\n"
+        dest: "{{ lab_state_file }}"
+        mode: "0600"
+        force: false # a re-run must not overwrite the first, complete list
+
+    # disabled, not stopped: HA would still move a "stopped" VM when its node goes away
+    - name: Tell HA to stop lb1 and leave it alone
+      ansible.builtin.command: "ha-manager set vm:{{ lab_ha_vmid }} --state disabled"
+      run_once: true
+      changed_when: true
+
+    - name: Shut down the other VMs
+      ansible.builtin.command: "qm shutdown {{ item }} --timeout 180"
+      loop: "{{ lab_running }}"
+      changed_when: true
+
+    - name: Wait until nothing is running on this node
+      ansible.builtin.command: "pvesh get /nodes/{{ inventory_hostname }}/qemu --output-format json"
+      register: left
+      changed_when: false
+      until: left.stdout | from_json | selectattr('status', 'equalto', 'running') | list | length == 0
+      retries: 30
+      delay: 5
+      when: not ansible_check_mode
+
+    - name: Mark this node as safe to power off
+      ansible.builtin.set_fact:
+        lab_vms_off: true
+
+- name: Shut down the cluster nodes, one at a time
+  hosts: labcl_outer
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    # any_errors_fatal doesn't cover a node that SSH can't reach, so check here
+    - name: Refuse to continue unless every running node was emptied first
+      ansible.builtin.assert:
+        that: hostvars[item].lab_vms_off | default(false)
+        fail_msg: "{{ item }} is running but its VMs weren't shut down (SSH problem?). No node was powered off."
+        quiet: true
+      loop: "{{ groups['labcl_running'] | default([]) }}"
+
+    - name: Shut down the node
+      ansible.builtin.command: "qm shutdown {{ item.item.vmid }} --timeout 300"
+      loop: "{{ node_status.results }}"
+      loop_control: {label: "{{ item.item.name }}"}
+      when: "'running' in item.stdout"
+      changed_when: true
+
+- name: Shut down the QDevice, then the NFS server
+  hosts: lab_support
+  gather_facts: false
+  tasks:
+    # onboot off, so they stay down when dority reboots
+    - name: Turn off start at boot for qnetd01
+      ansible.builtin.command: "pct set {{ qnetd01_vmid }} --onboot 0"
+      when: qnetd01_config.stdout is search('(?m)^onboot:\s+1')
+      changed_when: true
+
+    - name: Turn off start at boot for nfs01
+      ansible.builtin.command: "qm set {{ nfs01_vmid }} --onboot 0"
+      when: nfs01_config.stdout is search('(?m)^onboot:\s+1')
+      changed_when: true
+
+    - name: Read qnetd01's power state
+      ansible.builtin.command: "pct status {{ qnetd01_vmid }}"
+      register: qnetd01_status
+      changed_when: false
+      check_mode: false
+
+    - name: Shut down qnetd01
+      ansible.builtin.command: "pct shutdown {{ qnetd01_vmid }} --timeout 120"
+      when: "'running' in qnetd01_status.stdout"
+      changed_when: true
+
+    - name: Read nfs01's power state
+      ansible.builtin.command: "qm status {{ nfs01_vmid }}"
+      register: nfs01_status
+      changed_when: false
+      check_mode: false
+
+    - name: Shut down nfs01
+      ansible.builtin.command: "qm shutdown {{ nfs01_vmid }} --timeout 180"
+      when: "'running' in nfs01_status.stdout"
+      changed_when: true
