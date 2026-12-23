@@ -538,8 +538,8 @@
     {
       "id": 10,
       "type": "timeseries",
-      "title": "UPS load",
-      "description": "Percent of the UPS's rated capacity in use.",
+      "title": "UPS draw (approx)",
+      "description": "Load % x rated watts. Load comes in 1% steps: 10 W on the CyberPowers, 6 W on the APC.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -556,14 +556,14 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (instance) (network_ups_tools_ups_load)",
+          "expr": "max by (instance) (network_ups_tools_ups_load{instance=\"office-apc\"} * 600 / 100 or network_ups_tools_ups_load{instance=\"office-cyberpower\"} * 1000 / 100 or network_ups_tools_ups_load{instance=\"pi2b-ups\"} * 1000 / 100)",
           "refId": "A",
           "legendFormat": "{{instance}}"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percent",
+          "unit": "watt",
           "color": {
             "mode": "fixed",
             "fixedColor": "#00AAAA"

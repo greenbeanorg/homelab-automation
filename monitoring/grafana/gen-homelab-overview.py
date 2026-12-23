@@ -111,19 +111,21 @@ def per_ups(title, expr, x, w, unit, desc=""):
          "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": colour}}]}
         for name, colour in (("office-apc", A["cyan"]), ("office-cyberpower", A["purple"]), ("pi2b-ups", A["lgray"]))]
     return pnl
-panels.append(per_ups("UPS load", "network_ups_tools_ups_load", 12, 6, "percent",
-                     desc="Percent of the UPS's rated capacity in use."))
+UPSES = [  # instance, title, rated watts, what it powers
+    ("office-apc", "Office APC", 600, "wu, ODROID-C5, XU4, Mac mini, CRS310 + ONT, TL-SG108"),
+    ("office-cyberpower", "Office CyberPower", 1000, "garrett, bullock"),
+    ("pi2b-ups", "Sunroom CyberPower", 1000, "swearengen / TrueNAS, pi2b, TL-SG108E, EAP610, YoLink hub"),
+]
+# Draw = load % x rated watts, one term per UPS because the ratings differ.
+UPS_WATTS = " or ".join(f'network_ups_tools_ups_load{{instance="{inst}"}} * {watts} / 100' for inst, _, watts, _ in UPSES)
+panels.append(per_ups("UPS draw (approx)", UPS_WATTS, 12, 6, "watt",
+                     desc="Load % x rated watts. Load comes in 1% steps: 10 W on the CyberPowers, 6 W on the APC."))
 panels.append(per_ups("UPS input voltage", "network_ups_tools_input_voltage", 18, 6, "volt",
                      desc="Mains voltage seen by the UPS. Dips = brownouts / sags."))
 y += 7
 
 # ---- One row per UPS (added 2026-12-19) ----
 panels.append(row("UPS", y)); y += 1
-UPSES = [  # instance, title, rated watts, what it powers
-    ("office-apc", "Office APC", 600, "wu, ODROID-C5, XU4, Mac mini, CRS310 + ONT, TL-SG108"),
-    ("office-cyberpower", "Office CyberPower", 1000, "garrett, bullock"),
-    ("pi2b-ups", "Sunroom CyberPower", 1000, "swearengen / TrueNAS, pi2b, TL-SG108E, EAP610, YoLink hub"),
-]
 def ups_tile(title, expr, x, w, unit="none", thresholds=None, mappings=None, desc=""):
     # -1 = no reading: shown in grey, so a dead NUT server never looks healthy
     nodata = {"type": "value", "options": {"-1": {"text": "no data", "color": A["lgray"]}}}
