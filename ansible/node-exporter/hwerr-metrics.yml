@@ -1,0 +1,68 @@
+# Publish swearengen's CPU error count to Prometheus.
+#   ansible-playbook -i inventory.yml site.yml --limit swearengen     # first: turns on the textfile collector
+#   ansible-playbook -i inventory.yml hwerr-metrics.yml
+- name: CPU error metrics
+  hosts: swearengen
+  tasks:
+    - name: Needed tools and database are there
+      ansible.builtin.command: "{{ item }}"
+      loop: [which sqlite3, test -r /var/lib/rasdaemon/ras-mc_event.db]
+      changed_when: false
+
+    - name: Script
+      ansible.builtin.copy:
+        src: files/hwerr-metrics.sh
+        dest: /usr/local/sbin/hwerr-metrics.sh
+        mode: "0755"
+
+    - name: Service
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/hwerr-metrics.service
+        mode: "0644"
+        content: |
+          [Unit]
+          Description=Publish CPU error counts for node_exporter
+
+          [Service]
+          Type=oneshot
+          ExecStart=/usr/local/sbin/hwerr-metrics.sh
+
+    - name: Timer
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/hwerr-metrics.timer
+        mode: "0644"
+        content: |
+          [Unit]
+          Description=Publish CPU error counts every 5 minutes
+
+          [Timer]
+          OnBootSec=2min
+          OnUnitActiveSec=5min
+
+          [Install]
+          WantedBy=timers.target
+
+    - name: Run it once now
+      ansible.builtin.systemd:
+        name: hwerr-metrics.service
+        state: started
+        daemon_reload: true
+      changed_when: false
+
+    - name: Enable the timer
+      ansible.builtin.systemd:
+        name: hwerr-metrics.timer
+        enabled: true
+        state: started
+
+    - name: Read the metrics back through node_exporter
+      ansible.builtin.uri:
+        url: http://127.0.0.1:9100/metrics
+        return_content: true
+      register: metrics
+      changed_when: false
+      failed_when: "'\nhwerr_mce_records ' not in metrics.content"
+
+    - name: Show them
+      ansible.builtin.debug:
+        msg: "{{ metrics.content | regex_findall('(?m)^hwerr_.*$') }}"

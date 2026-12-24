@@ -1,0 +1,39 @@
+# docker compose exec prometheus promtool test rules /etc/prometheus/tests/hwerr_test.yml
+rule_files: [/etc/prometheus/rules/homelab.yml]
+evaluation_interval: 1m
+tests:
+  # One new error at minute 30: quiet before, one alert, then resolved. Old errors never fire.
+  - interval: 1m
+    input_series:
+      - { series: 'hwerr_mce_records{instance="swearengen"}', values: '125x29 126x90' }
+      - { series: 'hwerr_mce_unexpected_records{instance="swearengen"}', values: '0x120' }
+      - { series: 'hwerr_last_run_timestamp_seconds{instance="swearengen"}', values: '0+60x120' }
+    alert_rule_test:
+      - { eval_time: 29m, alertname: CPUErrorLogged, exp_alerts: [] }
+      - eval_time: 32m
+        alertname: CPUErrorLogged
+        exp_alerts:
+          - exp_labels: { severity: warning, instance: swearengen }
+            exp_annotations: { summary: "swearengen: 1 new corrected CPU error(s)" }
+      - { eval_time: 50m, alertname: CPUErrorLogged, exp_alerts: [] }
+      - { eval_time: 100m, alertname: CPUErrorUnexpected, exp_alerts: [] }
+      - { eval_time: 100m, alertname: CPUErrorCheckStale, exp_alerts: [] }
+  # A new kind of error, and a check that stopped running.
+  - interval: 1m
+    input_series:
+      - { series: 'hwerr_mce_unexpected_records{instance="swearengen"}', values: '0x9 1x60' }
+      - { series: 'hwerr_last_run_timestamp_seconds{instance="swearengen"}', values: '0x70' }
+    alert_rule_test:
+      - eval_time: 11m
+        alertname: CPUErrorUnexpected
+        exp_alerts:
+          - exp_labels: { severity: critical, instance: swearengen }
+            exp_annotations:
+              summary: "swearengen: a new kind of CPU error was logged"
+              description: "Not the usual corrected parity error. Run hwerr-check.sh --all on swearengen."
+      - { eval_time: 35m, alertname: CPUErrorCheckStale, exp_alerts: [] }
+      - eval_time: 45m
+        alertname: CPUErrorCheckStale
+        exp_alerts:
+          - exp_labels: { severity: warning, instance: swearengen }
+            exp_annotations: { summary: "swearengen: CPU error check hasn't run for 30 minutes" }

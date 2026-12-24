@@ -7,7 +7,7 @@ all:
   children:
     linux:
       hosts:
-        swearengen: { ansible_host: 10.79.10.5, ansible_user: root, monitor_role: proxmox }
+        swearengen: { ansible_host: 10.79.10.5, ansible_user: root, monitor_role: proxmox, ne_textfile: true }  # hwerr-metrics.yml
         wu:         { ansible_host: 10.79.10.10, ansible_user: root, monitor_role: proxmox }
         dority:     { ansible_host: 10.79.10.20, ansible_user: root, monitor_role: proxmox }
         garrett:    { ansible_host: 10.79.10.25, monitor_role: proxmox }

@@ -186,6 +186,34 @@ groups:
         annotations:
           summary: "{{ $labels.instance }}: NVMe at {{ $value | humanize }}°C"
 
+  - name: hardware
+    rules:
+      # From hwerr-metrics.sh. One push per error: it fires for about 15 minutes, then resolves.
+      - alert: CPUErrorLogged
+        expr: hwerr_mce_records - hwerr_mce_records offset 15m > 0
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.instance }}: {{ $value }} new corrected CPU error(s)"
+      - alert: CPUErrorRateHigh
+        expr: hwerr_mce_records - hwerr_mce_records offset 7d > 21
+        for: 1h
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.instance }}: {{ $value }} CPU errors in 7 days (over 3 a day)"
+      # Uncorrected, another bank, or any signature not seen before.
+      - alert: CPUErrorUnexpected
+        expr: hwerr_mce_unexpected_records > 0
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.instance }}: a new kind of CPU error was logged"
+          description: "Not the usual corrected parity error. Run hwerr-check.sh --all on {{ $labels.instance }}."
+      - alert: CPUErrorCheckStale
+        expr: time() - hwerr_last_run_timestamp_seconds > 1800
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.instance }}: CPU error check hasn't run for 30 minutes"
+
   - name: dns
     rules:
       # ns1/ns2 asked directly. The Pi-hole probe can't see an outage that its cache hides.

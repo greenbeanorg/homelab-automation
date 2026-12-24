@@ -1,0 +1,16 @@
+# docker compose exec prometheus promtool test rules /etc/prometheus/tests/hwerr_rate_test.yml
+# Separate from hwerr_test.yml: it covers 8 days, so it evaluates less often to stay quick.
+rule_files: [/etc/prometheus/rules/homelab.yml]
+evaluation_interval: 30m
+tests:
+  # 1 error a day stays quiet; 4 a day trips the weekly limit.
+  - interval: 4m
+    input_series:
+      - { series: 'hwerr_mce_records{instance="normal"}', values: '100x359 101x359 102x359 103x359 104x359 105x359 106x359 107x359' }
+      - { series: 'hwerr_mce_records{instance="fast"}', values: '100x359 104x359 108x359 112x359 116x359 120x359 124x359 128x359' }
+    alert_rule_test:
+      - eval_time: 180h
+        alertname: CPUErrorRateHigh
+        exp_alerts:
+          - exp_labels: { severity: warning, instance: fast }
+            exp_annotations: { summary: "fast: 28 CPU errors in 7 days (over 3 a day)" }

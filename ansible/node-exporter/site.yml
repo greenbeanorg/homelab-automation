@@ -41,6 +41,10 @@
         force: true
       notify: restart node_exporter
 
+    - name: Textfile directory (hosts with ne_textfile, for metrics written by scripts)
+      ansible.builtin.file: { path: /var/lib/node_exporter/textfile, state: directory, owner: root, group: root, mode: "0755" }
+      when: ne_textfile | default(false)
+
     - name: systemd unit
       ansible.builtin.copy:
         dest: /etc/systemd/system/node_exporter.service
@@ -53,7 +57,7 @@
 
           [Service]
           User=node_exporter
-          ExecStart=/usr/local/bin/node_exporter --web.listen-address=:9100
+          ExecStart=/usr/local/bin/node_exporter --web.listen-address=:9100{{ ' --collector.textfile.directory=/var/lib/node_exporter/textfile' if ne_textfile | default(false) else '' }}
           Restart=on-failure
           NoNewPrivileges=true
           ProtectSystem=strict
