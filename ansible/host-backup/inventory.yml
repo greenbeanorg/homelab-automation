@@ -1,0 +1,24 @@
+# Hosts that push a nightly backup to TrueNAS with backup/host-backup.sh.
+host_backup:
+  hosts:
+    odroidc5:
+      ansible_host: 10.79.10.40
+      ansible_user: odroid
+      host_backup_time: "22:40"
+      host_backup_paths: [/etc/nut]
+    cochran:
+      ansible_host: 10.79.20.113
+      ansible_user: aba
+      host_backup_time: "22:50"
+      host_backup_pg_db: xwiki
+      host_backup_pg_table: xwikidoc
+      host_backup_paths:
+        - /var/lib/xwiki/data
+        - /var/lib/tomcat/webapps/xwiki/WEB-INF/hibernate.cfg.xml
+        - /var/lib/tomcat/webapps/xwiki/WEB-INF/xwiki.cfg
+        - /var/lib/tomcat/webapps/xwiki/WEB-INF/xwiki.properties
+        - /etc/sysconfig/tomcat
+        - /etc/tomcat/server.xml
+        - /etc/nginx/conf.d/xwiki.conf
+        - /var/lib/pgsql/data/pg_hba.conf
+        - /var/lib/pgsql/data/postgresql.auto.conf
