@@ -1,7 +1,8 @@
 # monitoring
 
 Prometheus + Alertmanager + Grafana for the home site, running in Docker Compose on
-`adams` (10.79.20.112, VLAN 20). Dry run for the zombie-pve client monitoring build.
+`adams` (10.79.20.112, VLAN 20). Design, alerts and lessons learned are in
+[MONITORING.md](https://github.com/greenbeanorg/homelab-docs/blob/main/MONITORING.md).
 
 | Component | Port | Purpose |
 |---|---|---|
@@ -11,13 +12,13 @@ Prometheus + Alertmanager + Grafana for the home site, running in Docker Compose
 | Grafana | 3000 | Dashboards |
 | blackbox_exporter | 9115 | HTTP / ICMP / DNS probes |
 | pve-exporter | 9221 | Proxmox API metrics (per guest) |
-| nut_exporter | 9199 | UPS metrics from pi2b |
+| nut_exporter | 9199 | UPS metrics from pi2b and odroidc5 |
 
 ## Prerequisites
 
 ### Firewall (OPNsense)
 SERVERS → MGMT, source `10.79.20.112`, TCP 9100 (node_exporter on Proxmox hosts,
-OPNsense, utter) and TCP 8006 (Proxmox API).
+OPNsense, utter), TCP 8006 (Proxmox API) and TCP 3493 (NUT on odroidc5).
 
 ### Proxmox API token (on each of swearengen, wu, dority, garrett — unclustered)
 ```bash
@@ -37,8 +38,8 @@ Put each token value in `pve.yml` under that host's module.
 | OPNsense | System → Firmware → Plugins → `os-node_exporter`, enable, listen on LAN/MGMT |
 
 ### NUT
-`upsd` on pi2b must listen on its LAN address (it already does if the secondaries
-connect). Confirm the UPS name with `upsc -l` and match it in `prometheus.yml`.
+`upsd` on pi2b and odroidc5 must listen on its LAN address (it already does if the
+secondaries connect). Confirm the UPS name with `upsc -l` and match it in `prometheus.yml`.
 
 ## Bring-up
 ```bash

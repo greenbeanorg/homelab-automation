@@ -1,19 +1,56 @@
 # homelab-automation
 
-Terraform and Ansible that build a small k3s cluster on Proxmox, run a
-Flask + PostgreSQL task app on it, and serve it publicly over TLS at
-[tasks.greenbean.org](https://tasks.greenbean.org).
+The code that runs my homelab: DNS, firewall policy, monitoring, patching,
+backups and lab builds, across Proxmox, OPNsense, TrueNAS and a cloud host.
 
-## What's in it
+The reasoning, test results and failures are written up as runbooks in
+[homelab-docs](https://github.com/greenbeanorg/homelab-docs). This repo is the
+code behind them.
 
-Six hosts, all built from this repo:
+## Start here
 
-- **garrett (Proxmox)** — five LXCs provisioned with Terraform:
-  `k3s1` (server), `k3s2` and `k3s3` (agents), `postgres1`, `icinga2`
-- **kk1 (Oracle Cloud)** — nginx + certbot reverse proxy, connected
-  back to the home network over WireGuard
+| Project | Code | Write-up |
+| --- | --- | --- |
+| **Internal DNS:** PowerDNS primary, BIND secondary, signed transfers, records generated from the inventories | [`ansible/dns.yml`](ansible/dns.yml), [`dns/`](dns) | [AUTHORITATIVE-DNS](https://github.com/greenbeanorg/homelab-docs/blob/main/AUTHORITATIVE-DNS.md) |
+| **DNS policy on the firewall:** an OPNsense API role that reads back what it wrote, tests with live traffic, and backs out on failure | [`ansible/roles/opnsense_dns_enforce/`](ansible/roles/opnsense_dns_enforce) | [DNS-ENFORCEMENT](https://github.com/greenbeanorg/homelab-docs/blob/main/DNS-ENFORCEMENT.md) |
+| **Rolling patches:** a canary, growing batches, load-balancer drain, health checks | [`lab-fleet/patch.yml`](lab-fleet/patch.yml) | [ROLLING-PATCH-CANARY](https://github.com/greenbeanorg/homelab-docs/blob/main/ROLLING-PATCH-CANARY-2026-12.md) |
+| **Ordered lab power up and down:** quorum and storage checks before any VM starts | [`lab-fleet/lab-up.yml`](lab-fleet/lab-up.yml), [`lab-down.yml`](lab-fleet/lab-down.yml) | [LAB-POWER-CYCLE](https://github.com/greenbeanorg/homelab-docs/blob/main/LAB-POWER-CYCLE-ANSIBLE-2026-12.md) |
+| **Router host rebuild:** the script that copied, restored and checked the live router before a 6.5-minute cutover | [`router-host/`](router-host) | [ROUTER-HOST-REBUILD](https://github.com/greenbeanorg/homelab-docs/blob/main/ROUTER-HOST-REBUILD-2026-12.md) |
+| **Monitoring:** Prometheus, Alertmanager and Grafana for 21 hosts, with unit-tested alert rules | [`monitoring/`](monitoring) | [MONITORING](https://github.com/greenbeanorg/homelab-docs/blob/main/MONITORING.md) |
 
-Ansible configures all six.
+## Everything else
+
+| Folder | What it does |
+| --- | --- |
+| [`ansible/node-exporter/`](ansible/node-exporter) | Rolls node_exporter out to Linux and the BSDs. Its inventory also feeds DNS and the monitoring targets |
+| [`ansible/pihole-lists.yml`](ansible/pihole-lists.yml) | Keeps the blocklists identical on both Pi-holes |
+| [`backup/`](backup) | Nightly backups of the DNS databases, and of anything on the control node that isn't on GitHub |
+| [`kea/`](kea) | A hot-standby Kea DHCP pair: configs, a deploy check and a scripted failover test |
+| [`uptime-kuma/`](uptime-kuma) | Uptime Kuma monitors defined in YAML and synced by a script |
+| [`terraform/`](terraform), [`ansible/site.yml`](ansible/site.yml), [`app/`](app), [`k8s/`](k8s) | The k3s demo below |
+
+## How it fits together
+
+One inventory describes the hosts. DNS records, monitoring targets and
+node_exporter are all driven from it, so a new machine is described once.
+
+```mermaid
+flowchart LR
+    inv["Ansible inventories"]
+    inv -->|pdns-sync.py| dns["PowerDNS + BIND"]
+    inv -->|gen-targets.py| prom["Prometheus targets"]
+    inv -->|site.yml| ne["node_exporter<br/>on each host"]
+    ne --> prom
+    prom --> am["Alertmanager"] --> phone["Phone"]
+    prom --> graf["Grafana"]
+```
+
+## The k3s demo
+
+Terraform and Ansible build a small k3s cluster on one Proxmox host, run a
+Flask + PostgreSQL task app on it, and publish it over TLS through nginx on a
+cloud host connected by WireGuard. **The app is offline at the moment**, so its
+host can be used for other labs.
 
 ```mermaid
 flowchart TB
@@ -38,60 +75,45 @@ flowchart TB
     icinga -->|HTTP check| k3s1
 ```
 
-All three k3s nodes are LXCs on the same physical host, so this is a
-working multi-node cluster, not real fault tolerance.
+All three k3s nodes are LXCs on the same physical host, so this is a working
+multi-node cluster, not real fault tolerance. There's no container registry
+either; each node builds the image locally.
 
-## Stack
+**Things I ran into**
 
-- **Terraform** (`bpg/proxmox` provider) — Proxmox LXCs
-- **Ansible** — configuration for every host, including `kk1`
-- **PostgreSQL** — app database
-- **k3s** — runs the Flask app across three nodes
-- **Icinga2** — HTTP, ICMP, and a custom SQL check against app data
-- **nginx + certbot** — public TLS and rate limiting
-
-## Build order
-
-1. Throwaway Terraform smoke test to prove the Terraform → Proxmox →
-   Ansible loop
-2. Icinga2 and PostgreSQL hosts
-3. k3s server and the containerized Flask app
-4. Monitoring checks
-5. Public exposure through nginx on `kk1` over WireGuard
-6. Two more k3s agents, rate limiting, and input validation
-
-## Things I ran into
-
-- Proxmox API tokens are capped by the owning user's permissions
-  under Privilege Separation
-- Unprivileged LXCs need `nesting` enabled, or SSH logins hang for
-  ~25 seconds waiting on systemd-logind
+- Proxmox API tokens are capped by the owning user's permissions under
+  Privilege Separation
+- Unprivileged LXCs need `nesting` enabled, or SSH logins hang for ~25 seconds
+  waiting on systemd-logind
 - Minimal LXC templates don't include `sudo`, which breaks Ansible
   `become_user` tasks
-- A schema-level GRANT in PostgreSQL doesn't cover tables owned by
-  another role; the fix was explicit per-table grants
-- `hostalive` misreads this host's `ping` output; I switched to
-  `check_icmp`
-- Ansible re-templating the nginx config was wiping certbot's SSL
-  changes; the template task is now skipped once a cert exists
+- A schema-level GRANT in PostgreSQL doesn't cover tables owned by another
+  role; the fix was explicit per-table grants
+- `hostalive` misreads this host's `ping` output; I switched to `check_icmp`
+- Ansible re-templating the nginx config was wiping certbot's SSL changes; the
+  template task is now skipped once a cert exists
 
 ## Security
 
-- Secrets live in gitignored files, never committed
-- Read-only, purpose-built credentials for the status panel
-  (Icinga2 API and Kubernetes)
-- nginx rate limiting plus app-side input validation
+- Secrets live in gitignored files, never committed. Example files use
+  placeholders, and a pre-commit hook blocks anything that looks like a secret
 - `no_log` on tasks that handle passwords
+- Read-only or narrowly scoped credentials: the Proxmox monitoring token can
+  only read, and the backup SSH keys can only write to one directory
+- Private addresses are published on purpose. Public addresses aren't
 
-## Known gaps
+After cloning, install the hook:
 
-- Single physical host, so no real fault tolerance
-- No container registry; each node builds the image locally
-- No alerting or Icinga Web dashboard yet
+```bash
+cp scripts/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+```
 
 ## How this was built
 
-I used Claude heavily as a pair-programming and debugging assistant,
-especially for the Kubernetes pieces. I've reviewed the Terraform and
-Ansible line by line. The k3s layer works, but I haven't done much with
-it since getting it running; hands-on Kubernetes is what I'm learning now.
+I use Claude heavily as a pair-programming, debugging and writing assistant. It
+drafts much of the code and the docs. I decide what to build, run it on my own
+hosts, test it, break it on purpose, and commit it.
+
+On the k3s demo, I've reviewed the Terraform and Ansible line by line. The k3s
+layer works, but I haven't done much with it since getting it running; hands-on
+Kubernetes is what I'm learning now.
