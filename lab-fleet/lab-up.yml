@@ -21,11 +21,26 @@
       changed_when: false
       check_mode: false
 
-    - name: Turn start at boot back on
-      ansible.builtin.command: "{{ item }}"
-      loop:
-        - "qm set {{ nfs01_vmid }} --onboot 1"
-        - "pct set {{ qnetd01_vmid }} --onboot 1"
+    - name: Read the nfs01 config
+      ansible.builtin.command: "qm config {{ nfs01_vmid }}"
+      register: nfs01_config
+      changed_when: false
+      check_mode: false
+
+    - name: Read the qnetd01 config
+      ansible.builtin.command: "pct config {{ qnetd01_vmid }}"
+      register: qnetd01_config
+      changed_when: false
+      check_mode: false
+
+    - name: Turn start at boot back on for nfs01
+      ansible.builtin.command: "qm set {{ nfs01_vmid }} --onboot 1"
+      when: nfs01_config.stdout is not search('(?m)^onboot:\s+1')
+      changed_when: true
+
+    - name: Turn start at boot back on for qnetd01
+      ansible.builtin.command: "pct set {{ qnetd01_vmid }} --onboot 1"
+      when: qnetd01_config.stdout is not search('(?m)^onboot:\s+1')
       changed_when: true
 
     - name: Start nfs01
@@ -84,9 +99,16 @@
       retries: 30
       delay: 10
 
+    - name: Read the HA config
+      ansible.builtin.command: ha-manager config
+      run_once: true
+      register: ha_config
+      changed_when: false
+
     - name: Hand lb1 back to HA
       ansible.builtin.command: "ha-manager set vm:{{ lab_ha_vmid }} --state started"
       run_once: true
+      when: ha_config.stdout is not search('(?m)^vm:' ~ lab_ha_vmid ~ '\n(?:[ \t]+.*\n)*?[ \t]+state started')
       changed_when: true
 
     - name: Look for the list that lab-down.yml saved
@@ -119,3 +141,13 @@
           ansible.builtin.file:
             path: "{{ lab_state_file }}"
             state: absent
+
+    # HA starts lb1 in the background; without this the play ends before it's up
+    - name: Wait for HA to report lb1 started
+      ansible.builtin.command: ha-manager status
+      run_once: true
+      register: ha_status
+      changed_when: false
+      until: ha_status.stdout is search('service vm:' ~ lab_ha_vmid ~ ' \(\S+, started\)')
+      retries: 30
+      delay: 5
