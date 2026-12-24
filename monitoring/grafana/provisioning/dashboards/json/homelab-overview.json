@@ -3469,17 +3469,17 @@
     {
       "id": 48,
       "type": "table",
-      "title": "Hosts",
+      "title": "Physical hosts",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "One row per node_exporter target. Click a host for its Node Exporter Full dashboard.",
+      "description": "Physical machines running node_exporter. Click a host for its Node Exporter Full dashboard.",
       "gridPos": {
         "x": 0,
         "y": 43,
         "w": 24,
-        "h": 25
+        "h": 10
       },
       "targets": [
         {
@@ -3487,7 +3487,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (instance, nodename, sysname) (node_uname_info{job=\"node\"})",
+          "expr": "max by (instance, nodename, sysname) (node_uname_info{job=\"node\",instance=~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5\"})",
           "refId": "A",
           "instant": true,
           "range": false,
@@ -3498,7 +3498,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (instance) (up{job=\"node\"})",
+          "expr": "max by (instance) (up{job=\"node\",instance=~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5\"})",
           "refId": "B",
           "instant": true,
           "range": false,
@@ -3509,7 +3509,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{job=\"node\",mode=\"idle\"}[5m])))",
+          "expr": "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{job=\"node\",mode=\"idle\",instance=~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5\"}[5m])))",
           "refId": "C",
           "instant": true,
           "range": false,
@@ -3520,7 +3520,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "100 * (1 - max by (instance) (node_memory_MemAvailable_bytes) / max by (instance) (node_memory_MemTotal_bytes)) or 100 * (1 - (max by (instance) (node_memory_free_bytes) + max by (instance) (node_memory_inactive_bytes)) / max by (instance) (node_memory_size_bytes))",
+          "expr": "100 * (1 - max by (instance) (node_memory_MemAvailable_bytes{instance=~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5\"}) / max by (instance) (node_memory_MemTotal_bytes{instance=~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5\"})) or 100 * (1 - (max by (instance) (node_memory_free_bytes{instance=~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5\"}) + max by (instance) (node_memory_inactive_bytes{instance=~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5\"})) / max by (instance) (node_memory_size_bytes{instance=~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5\"}))",
           "refId": "D",
           "instant": true,
           "range": false,
@@ -3531,7 +3531,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "100 * (1 - max by (instance) (node_filesystem_avail_bytes{job=\"node\",mountpoint=\"/\"}) / max by (instance) (node_filesystem_size_bytes{job=\"node\",mountpoint=\"/\"}))",
+          "expr": "100 * (1 - max by (instance) (node_filesystem_avail_bytes{job=\"node\",mountpoint=\"/\",instance=~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5\"}) / max by (instance) (node_filesystem_size_bytes{job=\"node\",mountpoint=\"/\",instance=~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5\"}))",
           "refId": "E",
           "instant": true,
           "range": false,
@@ -3542,7 +3542,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (instance) (node_load1{job=\"node\"})",
+          "expr": "max by (instance) (node_load1{job=\"node\",instance=~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5\"})",
           "refId": "F",
           "instant": true,
           "range": false,
@@ -3553,7 +3553,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (instance) (time() - node_boot_time_seconds{job=\"node\"})",
+          "expr": "max by (instance) (time() - node_boot_time_seconds{job=\"node\",instance=~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5\"})",
           "refId": "G",
           "instant": true,
           "range": false,
@@ -3918,19 +3918,469 @@
     },
     {
       "id": 49,
+      "type": "table",
+      "title": "VMs, containers and cloud (from inside the guest)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Everything else running node_exporter. Load in a container (farnum, ns1, ns2) can be its Proxmox host's. Click a host for its Node Exporter Full dashboard.",
+      "gridPos": {
+        "x": 0,
+        "y": 53,
+        "w": 24,
+        "h": 18
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (instance, nodename, sysname) (node_uname_info{job=\"node\",instance!~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5\"})",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (instance) (up{job=\"node\",instance!~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5\"})",
+          "refId": "B",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{job=\"node\",mode=\"idle\",instance!~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5\"}[5m])))",
+          "refId": "C",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "100 * (1 - max by (instance) (node_memory_MemAvailable_bytes{instance!~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5\"}) / max by (instance) (node_memory_MemTotal_bytes{instance!~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5\"})) or 100 * (1 - (max by (instance) (node_memory_free_bytes{instance!~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5\"}) + max by (instance) (node_memory_inactive_bytes{instance!~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5\"})) / max by (instance) (node_memory_size_bytes{instance!~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5\"}))",
+          "refId": "D",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "100 * (1 - max by (instance) (node_filesystem_avail_bytes{job=\"node\",mountpoint=\"/\",instance!~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5\"}) / max by (instance) (node_filesystem_size_bytes{job=\"node\",mountpoint=\"/\",instance!~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5\"}))",
+          "refId": "E",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (instance) (node_load1{job=\"node\",instance!~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5\"})",
+          "refId": "F",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (instance) (time() - node_boot_time_seconds{job=\"node\",instance!~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5\"})",
+          "refId": "G",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Value #A": true
+            },
+            "indexByName": {
+              "instance": 0,
+              "sysname": 1,
+              "nodename": 2,
+              "Value #B": 3,
+              "Value #C": 4,
+              "Value #D": 5,
+              "Value #E": 6,
+              "Value #F": 7,
+              "Value #G": 8
+            },
+            "renameByName": {
+              "instance": "Host",
+              "sysname": "OS",
+              "nodename": "Hostname",
+              "Value #B": "Status",
+              "Value #C": "CPU",
+              "Value #D": "Memory",
+              "Value #E": "Root disk",
+              "Value #F": "Load 1m",
+              "Value #G": "Uptime"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Host"
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Host"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open ${__data.fields.Host} in Node Exporter Full",
+                    "url": "/d/rYdddlPWk/node-exporter-full?var-job=node&var-nodename=${__data.fields.Hostname}&var-node=${__data.fields.Host}"
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Hostname"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "OS"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 110
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "1": {
+                        "text": "\u25cf UP",
+                        "color": "#55FF55"
+                      },
+                      "0": {
+                        "text": "\u25cf DOWN",
+                        "color": "#FF5555"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CPU"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "lcd",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#5555FF",
+                      "value": null
+                    },
+                    {
+                      "color": "#55FFFF",
+                      "value": 60
+                    },
+                    {
+                      "color": "#FFFF55",
+                      "value": 75
+                    },
+                    {
+                      "color": "#FF5555",
+                      "value": 90
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Memory"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "lcd",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#5555FF",
+                      "value": null
+                    },
+                    {
+                      "color": "#55FFFF",
+                      "value": 60
+                    },
+                    {
+                      "color": "#FFFF55",
+                      "value": 75
+                    },
+                    {
+                      "color": "#FF5555",
+                      "value": 90
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Root disk"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "lcd",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#5555FF",
+                      "value": null
+                    },
+                    {
+                      "color": "#55FFFF",
+                      "value": 60
+                    },
+                    {
+                      "color": "#FFFF55",
+                      "value": 75
+                    },
+                    {
+                      "color": "#FF5555",
+                      "value": 90
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Load 1m"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Uptime"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dtdurations"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "id": 50,
       "type": "row",
       "title": "Proxmox guests",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 68,
+        "y": 71,
         "w": 24,
         "h": 1
       },
       "panels": []
     },
     {
-      "id": 50,
+      "id": 51,
       "type": "table",
       "title": "Guests on swearengen, wu, dority and garrett",
       "datasource": {
@@ -3939,7 +4389,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 69,
+        "y": 72,
         "w": 24,
         "h": 44
       },
@@ -4245,7 +4695,7 @@
       }
     },
     {
-      "id": 51,
+      "id": 52,
       "type": "bargauge",
       "title": "Proxmox storage used",
       "datasource": {
@@ -4255,7 +4705,7 @@
       "description": "Every storage on every Proxmox host, from the PVE API.",
       "gridPos": {
         "x": 0,
-        "y": 113,
+        "y": 116,
         "w": 24,
         "h": 7
       },
@@ -4324,7 +4774,7 @@
       }
     },
     {
-      "id": 52,
+      "id": 53,
       "type": "table",
       "title": "Filesystems filling up (30-day forecast)",
       "datasource": {
@@ -4334,7 +4784,7 @@
       "description": "Filesystems whose free space, at the last 24h's rate, runs out within 30 days. Empty is good.",
       "gridPos": {
         "x": 0,
-        "y": 120,
+        "y": 123,
         "w": 24,
         "h": 6
       },
@@ -4439,20 +4889,20 @@
       }
     },
     {
-      "id": 53,
+      "id": 54,
       "type": "row",
       "title": "Trends",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 126,
+        "y": 129,
         "w": 24,
         "h": 1
       },
       "panels": []
     },
     {
-      "id": 54,
+      "id": 55,
       "type": "state-timeline",
       "title": "CPU busy per host",
       "datasource": {
@@ -4462,7 +4912,7 @@
       "description": "Each row is a host; colour is CPU busy %. Blue = idle, cyan = working, yellow/red = hot.",
       "gridPos": {
         "x": 0,
-        "y": 127,
+        "y": 130,
         "w": 24,
         "h": 11
       },
@@ -4534,20 +4984,20 @@
       }
     },
     {
-      "id": 55,
+      "id": 56,
       "type": "row",
       "title": "Service probes",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 138,
+        "y": 141,
         "w": 24,
         "h": 1
       },
       "panels": []
     },
     {
-      "id": 56,
+      "id": 57,
       "type": "state-timeline",
       "title": "Blackbox probes (HTTP / ICMP / DNS)",
       "datasource": {
@@ -4556,7 +5006,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 139,
+        "y": 142,
         "w": 24,
         "h": 9
       },
@@ -4625,7 +5075,7 @@
       }
     },
     {
-      "id": 57,
+      "id": 58,
       "type": "stat",
       "title": "tasks.greenbean.org cert",
       "description": "Time until the public TLS certificate expires (blackbox probe).",
@@ -4635,7 +5085,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 148,
+        "y": 151,
         "w": 5,
         "h": 7
       },
@@ -4694,7 +5144,7 @@
       }
     },
     {
-      "id": 58,
+      "id": 59,
       "type": "timeseries",
       "title": "DNS lookup time per Pi-hole",
       "description": "How long each Pi-hole takes to answer the local-record probe.",
@@ -4704,7 +5154,7 @@
       },
       "gridPos": {
         "x": 5,
-        "y": 148,
+        "y": 151,
         "w": 19,
         "h": 7
       },

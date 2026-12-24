@@ -41,7 +41,8 @@ def fit_h(rows):
     px = rows * 36 + 36 + 48
     return max(4, -(-(px + 8) // 38))
 
-HOST_ROWS = 23     # 21 node_exporter targets (dority added 2026-12-22) + 2 headroom — bump when you add hosts
+PHYS_ROWS = 8      # 7 physical machines + 1 headroom — bump when you add one (and add it to TEMP_HOSTS)
+VIRT_ROWS = 16     # 14 VMs / containers / cloud hosts with node_exporter + 2 headroom — bump when you add one
 GUEST_ROWS = 43    # 32 guests on 2026-12-10 + 5 headroom + 6 for old copies while guests move to dority — bump when you add guests
 
 def row(title, y):
@@ -159,6 +160,8 @@ HDD_TEMP = 'max by (instance) (node_hwmon_temp_celsius{instance="truenas",chip=~
 NVME_TEMP = 'max by (instance) (node_hwmon_temp_celsius{instance!~"farnum|ns1|ns2",chip=~"nvme_.*",sensor="temp1"})'
 TEMP_HOSTS = [("swearengen", A["cyan"]), ("garrett", A["purple"]), ("wu", A["lgray"]), ("dority", A["yellow"]),
               ("pi2b", A["bblue"]), ("odroidxu4", A["green"]), ("odroidc5", "#AA5500")]
+# Every physical machine is in TEMP_HOSTS, so it also decides which host table a target lands in.
+PHYSICAL = "|".join(h for h, _ in TEMP_HOSTS)
 # Two rows: the four Proxmox hosts, then the small boards and the drives.
 for i, (h, _) in enumerate(TEMP_HOSTS):
     if i == 4: y += 3
@@ -226,56 +229,63 @@ y += 3
 
 # ---- Host table ------------------------------------------------------------
 panels.append(row("Hosts", y)); y += 1
-mem = ('100 * (1 - max by (instance) (node_memory_MemAvailable_bytes) / max by (instance) (node_memory_MemTotal_bytes))'
-       ' or 100 * (1 - (max by (instance) (node_memory_free_bytes) + max by (instance) (node_memory_inactive_bytes))'
-       ' / max by (instance) (node_memory_size_bytes))')
-host_targets = [
-    tgt('max by (instance, nodename, sysname) (node_uname_info{job="node"})', "A", instant=True, fmt="table"),
-    tgt('max by (instance) (up{job="node"})', "B", instant=True, fmt="table"),
-    tgt('100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{job="node",mode="idle"}[5m])))', "C", instant=True, fmt="table"),
-    tgt(mem, "D", instant=True, fmt="table"),
-    tgt('100 * (1 - max by (instance) (node_filesystem_avail_bytes{job="node",mountpoint="/"}) / max by (instance) (node_filesystem_size_bytes{job="node",mountpoint="/"}))', "E", instant=True, fmt="table"),
-    tgt('max by (instance) (node_load1{job="node"})', "F", instant=True, fmt="table"),
-    tgt('max by (instance) (time() - node_boot_time_seconds{job="node"})', "G", instant=True, fmt="table"),
-]
+def host_targets(sel):
+    # sel = instance matcher, e.g. instance=~"wu|dority"
+    mem = (f'100 * (1 - max by (instance) (node_memory_MemAvailable_bytes{{{sel}}}) / max by (instance) (node_memory_MemTotal_bytes{{{sel}}}))'
+           f' or 100 * (1 - (max by (instance) (node_memory_free_bytes{{{sel}}}) + max by (instance) (node_memory_inactive_bytes{{{sel}}}))'
+           f' / max by (instance) (node_memory_size_bytes{{{sel}}}))')
+    return [
+        tgt(f'max by (instance, nodename, sysname) (node_uname_info{{job="node",{sel}}})', "A", instant=True, fmt="table"),
+        tgt(f'max by (instance) (up{{job="node",{sel}}})', "B", instant=True, fmt="table"),
+        tgt(f'100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{{job="node",mode="idle",{sel}}}[5m])))', "C", instant=True, fmt="table"),
+        tgt(mem, "D", instant=True, fmt="table"),
+        tgt(f'100 * (1 - max by (instance) (node_filesystem_avail_bytes{{job="node",mountpoint="/",{sel}}}) / max by (instance) (node_filesystem_size_bytes{{job="node",mountpoint="/",{sel}}}))', "E", instant=True, fmt="table"),
+        tgt(f'max by (instance) (node_load1{{job="node",{sel}}})', "F", instant=True, fmt="table"),
+        tgt(f'max by (instance) (time() - node_boot_time_seconds{{job="node",{sel}}})', "G", instant=True, fmt="table"),
+    ]
 pct_gauge = lambda name: {"matcher": {"id": "byName", "options": name}, "properties": [
     {"id": "unit", "value": "percent"}, {"id": "decimals", "value": 0}, {"id": "min", "value": 0}, {"id": "max", "value": 100},
     {"id": "custom.cellOptions", "value": {"type": "gauge", "mode": "lcd", "valueDisplayMode": "text"}},
     {"id": "thresholds", "value": thr((None, A["bblue"]), (60, A["bcyan"]), (75, A["yellow"]), (90, A["bred"]))}, {"id": "color", "value": {"mode": "thresholds"}}]}
-host_table = {
-    "id": nid(), "type": "table", "title": "Hosts", "datasource": DS,
-    "description": "One row per node_exporter target. Click a host for its Node Exporter Full dashboard.",
-    "gridPos": {"x": 0, "y": y, "w": 24, "h": fit_h(HOST_ROWS)}, "targets": host_targets,
-    "transformations": [
-        {"id": "merge", "options": {}},
-        {"id": "organize", "options": {
-            "excludeByName": {"Time": True, "Value #A": True},
-            "indexByName": {"instance": 0, "sysname": 1, "nodename": 2, "Value #B": 3, "Value #C": 4,
-                            "Value #D": 5, "Value #E": 6, "Value #F": 7, "Value #G": 8},
-            "renameByName": {"instance": "Host", "sysname": "OS", "nodename": "Hostname", "Value #B": "Status",
-                             "Value #C": "CPU", "Value #D": "Memory", "Value #E": "Root disk",
-                             "Value #F": "Load 1m", "Value #G": "Uptime"}}},
-        {"id": "sortBy", "options": {"sort": [{"field": "Host"}]}},
-    ],
-    "fieldConfig": {"defaults": {"custom": {"align": "auto", "filterable": False}}, "overrides": [
-        {"matcher": {"id": "byName", "options": "Host"}, "properties": [
-            {"id": "links", "value": [{"title": "Open ${__data.fields.Host} in Node Exporter Full",
-              "url": "/d/rYdddlPWk/node-exporter-full?var-job=node&var-nodename=${__data.fields.Hostname}&var-node=${__data.fields.Host}"}]},
-            {"id": "custom.width", "value": 130}]},
-        {"matcher": {"id": "byName", "options": "Hostname"}, "properties": [{"id": "custom.hidden", "value": True}]},
-        {"matcher": {"id": "byName", "options": "OS"}, "properties": [{"id": "custom.width", "value": 110}]},
-        {"matcher": {"id": "byName", "options": "Status"}, "properties": [
-            {"id": "mappings", "value": [{"type": "value", "options": {
-                "1": {"text": "● UP", "color": GREEN}, "0": {"text": "● DOWN", "color": RED}}}]},
-            {"id": "custom.cellOptions", "value": {"type": "color-text"}},
-            {"id": "custom.width", "value": 100}]},
-        pct_gauge("CPU"), pct_gauge("Memory"), pct_gauge("Root disk"),
-        {"matcher": {"id": "byName", "options": "Load 1m"}, "properties": [{"id": "decimals", "value": 2}]},
-        {"matcher": {"id": "byName", "options": "Uptime"}, "properties": [{"id": "unit", "value": "dtdurations"}]},
-    ]},
-    "options": {"showHeader": True, "cellHeight": "sm", "footer": {"show": False}},
-}
-panels.append(host_table); y += fit_h(HOST_ROWS)
+def host_table(title, sel, rows, desc):
+    return {
+        "id": nid(), "type": "table", "title": title, "datasource": DS,
+        "description": desc + " Click a host for its Node Exporter Full dashboard.",
+        "gridPos": {"x": 0, "y": y, "w": 24, "h": fit_h(rows)}, "targets": host_targets(sel),
+        "transformations": [
+            {"id": "merge", "options": {}},
+            {"id": "organize", "options": {
+                "excludeByName": {"Time": True, "Value #A": True},
+                "indexByName": {"instance": 0, "sysname": 1, "nodename": 2, "Value #B": 3, "Value #C": 4,
+                                "Value #D": 5, "Value #E": 6, "Value #F": 7, "Value #G": 8},
+                "renameByName": {"instance": "Host", "sysname": "OS", "nodename": "Hostname", "Value #B": "Status",
+                                 "Value #C": "CPU", "Value #D": "Memory", "Value #E": "Root disk",
+                                 "Value #F": "Load 1m", "Value #G": "Uptime"}}},
+            {"id": "sortBy", "options": {"sort": [{"field": "Host"}]}},
+        ],
+        "fieldConfig": {"defaults": {"custom": {"align": "auto", "filterable": False}}, "overrides": [
+            {"matcher": {"id": "byName", "options": "Host"}, "properties": [
+                {"id": "links", "value": [{"title": "Open ${__data.fields.Host} in Node Exporter Full",
+                  "url": "/d/rYdddlPWk/node-exporter-full?var-job=node&var-nodename=${__data.fields.Hostname}&var-node=${__data.fields.Host}"}]},
+                {"id": "custom.width", "value": 130}]},
+            {"matcher": {"id": "byName", "options": "Hostname"}, "properties": [{"id": "custom.hidden", "value": True}]},
+            {"matcher": {"id": "byName", "options": "OS"}, "properties": [{"id": "custom.width", "value": 110}]},
+            {"matcher": {"id": "byName", "options": "Status"}, "properties": [
+                {"id": "mappings", "value": [{"type": "value", "options": {
+                    "1": {"text": "● UP", "color": GREEN}, "0": {"text": "● DOWN", "color": RED}}}]},
+                {"id": "custom.cellOptions", "value": {"type": "color-text"}},
+                {"id": "custom.width", "value": 100}]},
+            pct_gauge("CPU"), pct_gauge("Memory"), pct_gauge("Root disk"),
+            {"matcher": {"id": "byName", "options": "Load 1m"}, "properties": [{"id": "decimals", "value": 2}]},
+            {"matcher": {"id": "byName", "options": "Uptime"}, "properties": [{"id": "unit", "value": "dtdurations"}]},
+        ]},
+        "options": {"showHeader": True, "cellHeight": "sm", "footer": {"show": False}},
+    }
+panels.append(host_table("Physical hosts", f'instance=~"{PHYSICAL}"', PHYS_ROWS, "Physical machines running node_exporter."))
+y += fit_h(PHYS_ROWS)
+panels.append(host_table("VMs, containers and cloud (from inside the guest)", f'instance!~"{PHYSICAL}"', VIRT_ROWS,
+                         "Everything else running node_exporter. Load in a container (farnum, ns1, ns2) can be its Proxmox host's."))
+y += fit_h(VIRT_ROWS)
 
 # ---- Proxmox guests ----------------------------------------------------------
 panels.append(row("Proxmox guests", y)); y += 1
