@@ -5,7 +5,7 @@
 # HONEST CAVEAT: these are still LXCs on the same physical garrett host as
 # k3s1. This proves real multi-node k8s scheduling/operations knowledge,
 # but is NOT real fault tolerance - if garrett itself goes down, every
-# "node" goes down with it. Worth saying plainly if asked in an interview.
+# "node" goes down with it.
 
 resource "proxmox_virtual_environment_container" "k3s2" {
   vm_id        = 305
