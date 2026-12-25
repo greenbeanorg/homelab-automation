@@ -111,6 +111,8 @@ class Hosts(nb.Loader):
                             {"model": d["model"], "manufacturer": make, "u_height": 0.0})
         device = self.ensure("dcim/devices", {"name": name}, {
             "device_type": model, "role": self.named("dcim/device-roles", d["role"]), "site": site, "status": "active"})
+        if d.get("address") == "none":
+            return device
         port = self.ensure("dcim/interfaces", {"device_id": device, "name": d.get("port", "lan")},
                            {"device": device, "type": "bridge" if "port" in d else "other"}, name)
         address = with_length(self.known.get(name) or d["address"])

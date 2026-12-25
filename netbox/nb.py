@@ -33,6 +33,8 @@ def flat(value):
     """NetBox returns choices as {value, label} and related objects as {id, ...}."""
     if isinstance(value, dict):
         return value.get("value", value.get("id"))
+    if isinstance(value, list):
+        return sorted(flat(v) for v in value)
     return value
 
 

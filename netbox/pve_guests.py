@@ -91,6 +91,17 @@ def guests(address, auth):
     return sorted(out, key=lambda g: g["vmid"])
 
 
+def bridge_cards(address, auth):
+    """{bridge: physical card} for one host."""
+    node = get(address, auth, "nodes")[0]["node"]
+    cards = {}
+    for i in get(address, auth, f"nodes/{node}/network"):
+        ports = str(i.get("bridge_ports") or "").split()
+        if i.get("type") == "bridge" and ports:
+            cards[i["iface"]] = ports[0]
+    return cards
+
+
 def collect():
     """(guests, {host: reason}) where the dict names the hosts that could not be checked."""
     found, failed = [], {}

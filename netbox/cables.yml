@@ -1,0 +1,45 @@
+# Switch ports, network cables and UPS power. Loaded by load-cables.py.
+# "to" is a machine from hosts.yml, or machine/port. For a Proxmox host the cable goes to
+# the network card behind the named bridge (vmbr0 unless given), read from Proxmox.
+# CRS310 checked against the switch's own port, VLAN and MAC tables on 2026-12-25.
+switches:
+  mikrotik:
+    type: 2.5gbase-t
+    ports:
+      ether1: {to: wu/vmbr1, note: "WAN, isolated from the LAN bridge"}
+      ether2: {to: garrett, untagged: 10, tagged: [20, 30, 40, 50, 60, 61]}
+      ether3: {to: bullock, untagged: 30, tagged: [10, 60]}
+      ether4: {to: tplink-sg108/uplink, untagged: 10}
+      ether5: {to: dority, untagged: 10, tagged: [20, 30, 40, 50, 60, 61]}
+      ether6: {to: abas-m4, untagged: 30}
+      ether7: {to: wu, untagged: 10, tagged: [20, 30, 40, 50, 60, 61]}
+      ether8: {to: tplink-sg108e/1, untagged: 10, tagged: [20, 30, 40, 50, 60, 61], note: Outdoor run to the sunroom}
+      sfp-sfpplus1: {to: ont, type: 10gbase-x-sfpp, note: "WAN fiber, isolated from the LAN bridge"}
+      sfp-sfpplus2: {type: 10gbase-x-sfpp, note: Spare}
+
+  # Ports 1, 2, 3, 7 and 8: VLAN settings not recorded yet. This switch calls MGMT VLAN 1.
+  tplink-sg108e:
+    type: 1000base-t
+    ports:
+      "1": {note: Uplink to the office}
+      "2": {to: swearengen}
+      "3": {to: ap}
+      "4": {to: yolink-hub, untagged: 40}
+      "5": {to: pi2b, untagged: 20}
+      "6": {to: roku, untagged: 30}
+      "7": {note: Spare}
+      "8": {note: Spare}
+
+  # Unmanaged, everything on it is MGMT. Port numbers not recorded.
+  tplink-sg108:
+    type: 1000base-t
+    ports:
+      uplink: {}
+      xu4: {to: odroidxu4}
+      c5: {to: odroidc5}
+      rescue: {note: Kept free for a laptop with a static MGMT address}
+
+power:
+  ups-office-cyberpower: [garrett, bullock, dority]
+  ups-office-apc: [odroidxu4, odroidc5, wu, abas-m4, mikrotik, tplink-sg108]
+  ups-sunroom: [swearengen, pi2b, yolink-hub, tplink-sg108e, ap]
