@@ -64,6 +64,24 @@ docker compose exec alertmanager amtool check-config /etc/alertmanager/alertmana
 curl -X POST http://10.79.20.112:9090/-/reload       # apply prometheus.yml changes
 ```
 
+## Updating an image
+Every image is pinned as `name:version@sha256:digest`. The digest decides what runs; the
+version is there for people.
+
+1. Read the release notes, then get the digest of the new tag:
+   `docker pull <name>:<version>` prints it.
+2. Change both parts in `docker-compose.yml`. For Prometheus, also change
+   `PROMETHEUS_VERSION` and `PROMETHEUS_SHA256` in `.github/workflows/ci.yml`. CI fails if
+   the versions differ.
+3. Merge, then on `adams`: `git pull && docker compose up -d`.
+
+Back up Grafana first. An upgrade changes its database, so going back needs the old copy:
+
+```bash
+docker compose stop grafana
+docker cp grafana:/var/lib/grafana - | gzip > ~/grafana-$(date +%F).tgz
+```
+
 ## Grafana dashboards (import by ID)
 - 1860 — Node Exporter Full
 - Search grafana.com/dashboards for "Proxmox via Prometheus", "Blackbox Exporter", and "NUT"
