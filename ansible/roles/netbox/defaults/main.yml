@@ -29,12 +29,13 @@ netbox_allowed_hosts:
   - netbox.greenbean.org
 
 # Machines allowed to open the web page and API: same list as PowerDNS-Admin
-# (Mac, bullock, merrick).
+# (Mac, bullock, wolcott, merrick), plus adams for its monitoring probe.
 netbox_allow_from:
   - 10.79.30.60
   - 10.79.30.50
   - 10.79.30.196
   - 10.79.20.80
+  - 10.79.20.112
 
 # These come from group_vars/all/secrets.yml, 64 hex characters each:
 #   netbox_secret_key, netbox_api_token_pepper, netbox_db_password,

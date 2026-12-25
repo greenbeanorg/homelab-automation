@@ -21,6 +21,18 @@ modules:
       valid_status_codes: [200, 401]
       fail_if_body_not_matches_regexp: ['name="j_username"']
 
+  # NetBox's login page loads without PostgreSQL, because its settings are cached in Valkey.
+  # A session cookie makes it look the session up in the database, so the page fails when
+  # the database is down. The value is made up and matches no session.
+  netbox_login:
+    prober: http
+    timeout: 15s
+    http:
+      preferred_ip_protocol: ip4
+      headers:
+        Cookie: sessionid=blackboxprobe00000000000000000000
+      fail_if_body_not_matches_regexp: ['name="username"']
+
   http_tasks_internal:        # k3s ingress hit by IP, routed by Host header
     prober: http
     timeout: 10s
