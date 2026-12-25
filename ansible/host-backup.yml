@@ -42,6 +42,8 @@
           PATHS=({{ host_backup_paths | map('quote') | join(' ') }})
           PG_DB={{ host_backup_pg_db | default('') }}
           PG_TABLE={{ host_backup_pg_table | default('') }}
+          PG_CONTAINER={{ host_backup_pg_container | default('') }}
+          PG_USER={{ host_backup_pg_user | default('') }}
           DEST=aba@{{ host_backup_nas }}:
         dest: /etc/host-backup/host-backup.conf
         mode: "0600"

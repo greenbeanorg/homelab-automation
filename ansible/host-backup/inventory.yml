@@ -22,3 +22,14 @@ host_backup:
         - /etc/nginx/conf.d/xwiki.conf
         - /var/lib/pgsql/data/pg_hba.conf
         - /var/lib/pgsql/data/postgresql.auto.conf
+    ellsworth: # NetBox only
+      ansible_host: 10.79.20.111
+      ansible_user: aba
+      host_backup_time: "23:00"
+      host_backup_pg_db: netbox
+      host_backup_pg_table: dcim_device
+      host_backup_pg_container: netbox-app-postgres-1
+      host_backup_pg_user: netbox
+      host_backup_paths:
+        - /opt/netbox-app
+        - /var/lib/docker/volumes/netbox-app_media/_data
