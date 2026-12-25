@@ -26,7 +26,7 @@ code behind them.
 | --- | --- |
 | [`ansible/node-exporter/`](ansible/node-exporter) | Rolls node_exporter out to Linux and the BSDs. Its inventory also feeds DNS and the monitoring targets |
 | [`ansible/pihole-lists.yml`](ansible/pihole-lists.yml) | Keeps the blocklists identical on both Pi-holes |
-| [`ansible/netbox.yml`](ansible/netbox.yml) | NetBox in Docker on pinned images, reachable from the admin machines only. Loading it from the inventories and checking it for drift come next |
+| [`ansible/netbox.yml`](ansible/netbox.yml), [`netbox/`](netbox) | NetBox in Docker on pinned images, reachable from the admin machines only. The network is loaded from a file by a user that cannot delete anything. Hosts and a drift check come next |
 | [`backup/`](backup) | Nightly backups of the DNS databases, of selected hosts (the wiki, the UPS server, NetBox), and of anything on the control node that isn't on GitHub |
 | [`dashboards/`](dashboards) | Terminal dashboards for the UPS servers and both Pi-holes. One file each, no per-host settings |
 | [`kea/`](kea) | A hot-standby Kea DHCP pair: configs, a deploy check and a scripted failover test |
