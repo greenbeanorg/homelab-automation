@@ -1,0 +1,5 @@
+# Tools for .github/workflows/ci.yml. Dependabot keeps them current.
+ansible-core==2.22.1
+ansible-lint==26.11.1
+ruff==0.17.8
+shellcheck-py==0.12.0.1

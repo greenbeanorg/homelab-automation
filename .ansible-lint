@@ -1,0 +1,10 @@
+---
+# Naming and layout only. Everything else has to pass, or be listed for one
+# file in .ansible-lint-ignore, so a new problem fails the build.
+offline: true
+skip_list:
+  - var-naming[no-role-prefix]
+  - role-name
+  - name[casing]
+  - yaml[colons]
+  - yaml[line-length]
