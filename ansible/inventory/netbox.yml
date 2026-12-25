@@ -1,0 +1,9 @@
+# NetBox: the record of addresses, VLANs, hardware, guests and cabling.
+all:
+  children:
+    netbox:
+      hosts:
+        ellsworth:
+          ansible_host: 10.79.20.111
+          ansible_user: aba # sudo; Fedora 44 Docker host
+          ansible_python_interpreter: /usr/bin/python3

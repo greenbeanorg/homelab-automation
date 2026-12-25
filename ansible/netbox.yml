@@ -1,0 +1,9 @@
+---
+# NetBox on ellsworth.
+#   ansible-playbook netbox.yml --check --diff -K
+#   ansible-playbook netbox.yml -K
+- name: Run NetBox
+  hosts: netbox
+  become: true
+  roles:
+    - netbox

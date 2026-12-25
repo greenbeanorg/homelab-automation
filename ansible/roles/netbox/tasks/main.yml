@@ -1,0 +1,70 @@
+---
+- name: Require the NetBox secrets from secrets.yml
+  ansible.builtin.assert:
+    that:
+      - lookup('ansible.builtin.vars', item, default='') is match('^[0-9a-f]{64}$')
+    fail_msg: "Set {{ item }} (64 hex characters) in group_vars/all/secrets.yml."
+    quiet: true
+  loop:
+    - netbox_secret_key
+    - netbox_api_token_pepper
+    - netbox_db_password
+    - netbox_redis_password
+    - netbox_redis_cache_password
+
+- name: Create the project directory
+  ansible.builtin.file:
+    path: "{{ netbox_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Write compose.yaml
+  ansible.builtin.template:
+    src: compose.yaml.j2
+    dest: "{{ netbox_dir }}/compose.yaml"
+    owner: root
+    group: root
+    mode: "0640"
+
+- name: Write the env files
+  ansible.builtin.template:
+    src: "{{ item }}.env.j2"
+    dest: "{{ netbox_dir }}/{{ item }}.env"
+    owner: root
+    group: root
+    mode: "0600"
+  loop:
+    - netbox
+    - postgres
+    - redis
+    - redis-cache
+  diff: false
+  no_log: true
+
+# Before the containers start, so the page is never up without its rules.
+- name: Allow the web page from the admin machines only
+  ansible.posix.firewalld:
+    rich_rule: rule family="ipv4" source address="{{ item }}" port port="{{ netbox_port }}" protocol="tcp" accept
+    permanent: true
+    immediate: true
+    state: enabled
+  loop: "{{ netbox_allow_from }}"
+
+# The first start creates every table, which takes several minutes.
+- name: Start the containers
+  community.docker.docker_compose_v2:
+    project_src: "{{ netbox_dir }}"
+    state: present
+    pull: missing
+  when: not ansible_check_mode
+
+- name: Check that the login page loads
+  ansible.builtin.uri:
+    url: "http://{{ ansible_host }}:{{ netbox_port }}/login/"
+  register: netbox_login
+  until: netbox_login.status == 200
+  retries: 12
+  delay: 5
+  when: not ansible_check_mode

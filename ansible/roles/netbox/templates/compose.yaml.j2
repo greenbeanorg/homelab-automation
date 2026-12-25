@@ -1,0 +1,90 @@
+# Managed by Ansible (homelab-automation, role netbox). Local edits are overwritten.
+name: {{ netbox_project }}
+
+services:
+  netbox: &netbox
+    image: {{ netbox_image }}
+    restart: unless-stopped
+    network_mode: host
+    user: "netbox:root"
+    env_file: netbox.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      redis-cache:
+        condition: service_healthy
+    healthcheck:
+      test: /opt/netbox/health.sh
+      # Long enough for the first start or an upgrade to run its migrations.
+      # With the shipped 90s the worker can be left created but never started.
+      start_period: 900s
+      timeout: 10s
+      interval: 15s
+    volumes:
+      - media:/opt/netbox/netbox/media
+      - reports:/opt/netbox/netbox/reports
+      - scripts:/opt/netbox/netbox/scripts
+
+  worker:
+    <<: *netbox
+    depends_on:
+      netbox:
+        condition: service_healthy
+    command: [/opt/netbox/venv/bin/python, /opt/netbox/netbox/manage.py, rqworker]
+    healthcheck:
+      test: ps -aux | grep -v grep | grep -q rqworker || exit 1
+      start_period: 20s
+      timeout: 3s
+      interval: 15s
+
+  postgres:
+    image: {{ netbox_postgres_image }}
+    restart: unless-stopped
+    env_file: postgres.env
+    ports:
+      - "127.0.0.1:{{ netbox_db_port }}:5432"
+    healthcheck:
+      test: pg_isready -q -t 2 -d $$POSTGRES_DB -U $$POSTGRES_USER
+      start_period: 20s
+      timeout: 30s
+      interval: 10s
+      retries: 5
+    volumes:
+      - postgres:/var/lib/postgresql
+
+  redis:
+    image: {{ netbox_valkey_image }}
+    restart: unless-stopped
+    env_file: redis.env
+    command: [sh, -c, "valkey-server --appendonly yes --requirepass $$REDIS_PASSWORD"]
+    ports:
+      - "127.0.0.1:{{ netbox_redis_port }}:6379"
+    healthcheck: &valkey-healthcheck
+      test: '[ "$$(valkey-cli --no-auth-warning --pass "$$REDIS_PASSWORD" ping)" = PONG ]'
+      start_period: 5s
+      timeout: 3s
+      interval: 5s
+      retries: 5
+    volumes:
+      - redis:/data
+
+  redis-cache:
+    image: {{ netbox_valkey_image }}
+    restart: unless-stopped
+    env_file: redis-cache.env
+    command: [sh, -c, "valkey-server --requirepass $$REDIS_PASSWORD"]
+    ports:
+      - "127.0.0.1:{{ netbox_redis_cache_port }}:6379"
+    healthcheck: *valkey-healthcheck
+    volumes:
+      - redis-cache:/data
+
+volumes:
+  media:
+  postgres:
+  redis:
+  redis-cache:
+  reports:
+  scripts:

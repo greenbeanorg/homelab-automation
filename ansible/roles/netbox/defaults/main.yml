@@ -1,0 +1,41 @@
+---
+# Pinned; change deliberately. The tag is <NetBox version>-<netbox-docker version>.
+netbox_image: docker.io/netboxcommunity/netbox:v4.7-5.1.2@sha256:47211a3e66519a48262ad8260457cc9b873d1d64bbf841922c5d77296c75e716
+netbox_postgres_image: docker.io/postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+netbox_valkey_image: docker.io/valkey/valkey:9.1-alpine@sha256:c2047d12bffb8c00e1aafbb2b64322250bc3ca09a3da7e0cb740d678969e94bc
+
+netbox_dir: /opt/netbox-app
+# Names the containers and volumes. The August 2026 install was "netbox"; a
+# different name here keeps its volumes untouched.
+netbox_project: netbox-app
+
+# Host networking: the app listens on the host itself, so firewalld's normal
+# rules apply. Docker-published ports would bypass firewalld.
+netbox_port: 8000
+netbox_web_workers: 2
+
+# The databases are published on 127.0.0.1 only, for the host-networked app.
+# 5432 belongs to macro-postgres.
+netbox_db_port: 5433
+netbox_redis_port: 6380
+netbox_redis_cache_port: 6381
+
+# Names and addresses the web page answers to. "localhost" is added by the
+# image, for its health check.
+netbox_allowed_hosts:
+  - "{{ ansible_host }}"
+  - "{{ inventory_hostname }}"
+  - "{{ inventory_hostname }}.greenbean.org"
+  - netbox.greenbean.org
+
+# Machines allowed to open the web page and API: same list as PowerDNS-Admin
+# (Mac, bullock, merrick).
+netbox_allow_from:
+  - 10.79.30.60
+  - 10.79.30.50
+  - 10.79.30.196
+  - 10.79.20.80
+
+# These come from group_vars/all/secrets.yml, 64 hex characters each:
+#   netbox_secret_key, netbox_api_token_pepper, netbox_db_password,
+#   netbox_redis_password, netbox_redis_cache_password
