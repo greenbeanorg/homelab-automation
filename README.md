@@ -16,7 +16,7 @@ code behind them.
 | **Rolling patches:** a canary, growing batches, load-balancer drain, health checks | [`lab-fleet/patch.yml`](lab-fleet/patch.yml) | [ROLLING-PATCH-CANARY](https://github.com/greenbeanorg/homelab-docs/blob/main/ROLLING-PATCH-CANARY-2026-12.md) |
 | **Ordered lab power up and down:** quorum and storage checks before any VM starts | [`lab-fleet/lab-up.yml`](lab-fleet/lab-up.yml), [`lab-down.yml`](lab-fleet/lab-down.yml) | [LAB-POWER-CYCLE](https://github.com/greenbeanorg/homelab-docs/blob/main/LAB-POWER-CYCLE-ANSIBLE-2026-12.md) |
 | **Router host rebuild:** the script that copied, restored and checked the live router before a 6.5-minute cutover | [`router-host/`](router-host) | [ROUTER-HOST-REBUILD](https://github.com/greenbeanorg/homelab-docs/blob/main/ROUTER-HOST-REBUILD-2026-12.md) |
-| **Monitoring:** Prometheus, Alertmanager and Grafana for 21 hosts, with unit-tested alert rules | [`monitoring/`](monitoring) | [MONITORING](https://github.com/greenbeanorg/homelab-docs/blob/main/MONITORING.md) |
+| **Monitoring:** Prometheus, Alertmanager and Grafana for 22 hosts, with unit-tested alert rules | [`monitoring/`](monitoring) | [MONITORING](https://github.com/greenbeanorg/homelab-docs/blob/main/MONITORING.md) |
 
 ## Everything else
 
@@ -24,7 +24,8 @@ code behind them.
 | --- | --- |
 | [`ansible/node-exporter/`](ansible/node-exporter) | Rolls node_exporter out to Linux and the BSDs. Its inventory also feeds DNS and the monitoring targets |
 | [`ansible/pihole-lists.yml`](ansible/pihole-lists.yml) | Keeps the blocklists identical on both Pi-holes |
-| [`backup/`](backup) | Nightly backups of the DNS databases, and of anything on the control node that isn't on GitHub |
+| [`backup/`](backup) | Nightly backups of the DNS databases, of selected hosts (the wiki, the UPS server), and of anything on the control node that isn't on GitHub |
+| [`dashboards/`](dashboards) | Terminal dashboards for the UPS servers and both Pi-holes. One file each, no per-host settings |
 | [`kea/`](kea) | A hot-standby Kea DHCP pair: configs, a deploy check and a scripted failover test |
 | [`uptime-kuma/`](uptime-kuma) | Uptime Kuma monitors defined in YAML and synced by a script |
 | [`terraform/`](terraform), [`ansible/site.yml`](ansible/site.yml), [`app/`](app), [`k8s/`](k8s) | The k3s demo below |
