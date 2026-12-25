@@ -12,10 +12,12 @@
 # updating, re-run pveam download on garrett and bump the filename below.
 
 resource "proxmox_virtual_environment_container" "smoke_test" {
-  vm_id       = 390
-  node_name   = var.garrett_node_name
-  unprivileged = true # avoids the root@pam-only restriction on feature flags (nesting, etc.)
-                       # for privileged containers - also just better isolation by default.
+  vm_id     = 390
+  node_name = var.garrett_node_name
+
+  # Avoids the root@pam-only restriction on feature flags (nesting, etc.) for
+  # privileged containers - also just better isolation by default.
+  unprivileged = true
 
   initialization {
     hostname = "tf-smoke-test"
@@ -33,8 +35,8 @@ resource "proxmox_virtual_environment_container" "smoke_test" {
   }
 
   network_interface {
-    name   = "eth0"
-    bridge = "vmbr0" # adjust to garrett's actual bridge name if different
+    name    = "eth0"
+    bridge  = "vmbr0" # adjust to garrett's actual bridge name if different
     vlan_id = 20
   }
 

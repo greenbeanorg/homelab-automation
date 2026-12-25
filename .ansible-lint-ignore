@@ -1,0 +1,20 @@
+# Known findings from when CI was added (2026-12). Fix one, then delete its line.
+
+# Installs by piping a script from get.k3s.io, guarded by a check for the binary
+ansible/roles/k3s/tasks/main.yml command-instead-of-module
+ansible/roles/k3s/tasks/main.yml no-changed-when
+ansible/roles/k3s/tasks/main.yml risky-shell-pipe
+ansible/roles/k3s-agent/tasks/main.yml command-instead-of-module
+ansible/roles/k3s-agent/tasks/main.yml no-changed-when
+ansible/roles/k3s-agent/tasks/main.yml risky-shell-pipe
+
+ansible/roles/app-db/tasks/main.yml risky-shell-pipe
+ansible/roles/icinga2/tasks/main.yml no-changed-when
+ansible/roles/icinga2/tasks/main.yml no-handler
+ansible/pihole-lists.yml no-changed-when
+ansible/pihole-lists.yml risky-shell-pipe
+ansible/vsphere-lab-pve.yml no-changed-when
+
+# run_once only misbehaves with the "free" strategy, which these don't use
+lab-fleet/lab-down.yml run-once[task]
+lab-fleet/lab-up.yml run-once[task]
