@@ -92,7 +92,9 @@ either; each node builds the image locally.
   role; the fix was explicit per-table grants
 - `hostalive` misreads this host's `ping` output; I switched to `check_icmp`
 - Ansible re-templating the nginx config was wiping certbot's SSL changes; the
-  template task is now skipped once a cert exists
+  template task is now skipped once a cert exists. My first commit of that fix
+  replaced the whole task file with a copy of the `app-db` role by mistake, and
+  I didn't catch it until December
 
 ## Security
 
@@ -115,6 +117,5 @@ I use Claude heavily as a pair-programming, debugging and writing assistant. It
 drafts much of the code and the docs. I decide what to build, run it on my own
 hosts, test it, break it on purpose, and commit it.
 
-On the k3s demo, I've reviewed the Terraform and Ansible line by line. The k3s
-layer works, but I haven't done much with it since getting it running; hands-on
-Kubernetes is what I'm learning now.
+The k3s layer worked, but I haven't done much with it since getting it running;
+hands-on Kubernetes is what I'm learning now.
