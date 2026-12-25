@@ -13,6 +13,14 @@ modules:
       tls_config:
         insecure_skip_verify: true
 
+  xwiki_login:                # the login form only renders if XWiki and its database work
+    prober: http
+    timeout: 15s
+    http:
+      preferred_ip_protocol: ip4
+      valid_status_codes: [200, 401]
+      fail_if_body_not_matches_regexp: ['name="j_username"']
+
   http_tasks_internal:        # k3s ingress hit by IP, routed by Host header
     prober: http
     timeout: 10s

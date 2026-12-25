@@ -88,6 +88,15 @@ scrape_configs:
       - target_label: __address__
         replacement: blackbox:9115
 
+  - job_name: blackbox_http_wiki                 # XWiki on cochran: nginx -> Tomcat -> PostgreSQL
+    metrics_path: /probe
+    params:
+      module: [xwiki_login]
+    static_configs:
+      - targets: ["http://wiki.greenbean.org/xwiki/bin/login/XWiki/XWikiLogin"]
+        labels: { exposure: internal, app: wiki }
+    relabel_configs: *blackbox_relabel
+
   - job_name: blackbox_http_selfsigned
     metrics_path: /probe
     params:

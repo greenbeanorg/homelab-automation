@@ -45,3 +45,5 @@
   labels: { instance: truenas, role: storage }
 - targets: ["10.99.0.1:9100"]
   labels: { instance: kk1, role: vpn-hub }
+- targets: ["10.79.20.113:9100"]
+  labels: { instance: cochran, role: wiki }

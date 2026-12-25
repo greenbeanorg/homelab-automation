@@ -39,5 +39,3 @@ all:
           ansible_host: 10.79.40.100 # watched by Uptime Kuma only
         bullock:
           ansible_host: 10.79.30.50 # Windows 11 desktop, Hyper-V host
-        cochran:
-          ansible_host: 10.79.20.113 # New wiki vm RHEL 10
