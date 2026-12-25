@@ -1,5 +1,7 @@
 # homelab-automation
 
+[![CI](https://github.com/greenbeanorg/homelab-automation/actions/workflows/ci.yml/badge.svg)](https://github.com/greenbeanorg/homelab-automation/actions/workflows/ci.yml)
+
 The code that runs my homelab: DNS, firewall policy, monitoring, patching,
 backups and lab builds, across Proxmox, OPNsense, TrueNAS and a cloud host.
 
@@ -95,6 +97,22 @@ either; each node builds the image locally.
   template task is now skipped once a cert exists. My first commit of that fix
   replaced the whole task file with a copy of the `app-db` role by mistake, and
   I didn't catch it until December
+
+## Checks
+
+[GitHub Actions](.github/workflows/ci.yml) runs on every push and pull request:
+
+| Job | What it checks |
+| --- | --- |
+| Ansible | Every playbook parses with only the collections in [`ansible/requirements.yml`](ansible/requirements.yml), then `ansible-lint` |
+| Scripts and secrets | ShellCheck, Python errors, and the pre-commit secret scan over every file |
+| Terraform | `fmt` and `validate` |
+| Prometheus rules | Config and rule syntax, unit tests for the alerts, and that the target list still matches the inventories |
+
+It checks the code, not the lab: nothing in it can reach my hosts. Naming rules
+are switched off in [`.ansible-lint`](.ansible-lint), and older findings are
+listed per file in [`.ansible-lint-ignore`](.ansible-lint-ignore), so anything
+new fails.
 
 ## Security
 
