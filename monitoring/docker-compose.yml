@@ -1,8 +1,8 @@
 # Homelab monitoring stack — runs on adams (10.79.20.112, VLAN 20 SERVERS)
-# Pin image tags after the first successful pull (docker compose images).
+# Images are pinned to a version and digest. To update one, see README.md.
 services:
   prometheus:
-    image: prom/prometheus:latest
+    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
     container_name: prometheus
     restart: unless-stopped
     command:
@@ -17,7 +17,7 @@ services:
       - "9090:9090"
 
   alertmanager:
-    image: prom/alertmanager:latest
+    image: prom/alertmanager:v0.35.1@sha256:4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36
     container_name: alertmanager
     restart: unless-stopped
     command:
@@ -31,7 +31,7 @@ services:
 
   # Alertmanager has no native ntfy receiver; this bridge turns its webhook into ntfy pushes.
   alertmanager-ntfy:
-    image: ghcr.io/alexbakker/alertmanager-ntfy:latest
+    image: ghcr.io/alexbakker/alertmanager-ntfy:1.2.1@sha256:2a862f23c8fb67f777824979487c06a417b2f9bbbc2eb45a974a1fb45b9bbff3
     container_name: alertmanager-ntfy
     restart: unless-stopped
     command: ["--configs", "/etc/alertmanager-ntfy/config.yml,/etc/alertmanager-ntfy/auth.yml"]
@@ -40,7 +40,7 @@ services:
     # no published port: only alertmanager talks to it, over the compose network
 
   grafana:
-    image: grafana/grafana-oss:latest
+    image: grafana/grafana-oss:13.0.2@sha256:5dad0df181cb644a14e13617b913b261a54f7d4fd4510721dba420929f35bea2
     container_name: grafana
     restart: unless-stopped
     environment:
@@ -54,7 +54,7 @@ services:
       - "3000:3000"
 
   blackbox:
-    image: prom/blackbox-exporter:latest
+    image: prom/blackbox-exporter:v0.30.0@sha256:a4b19cef2800d1ab47dd77f7feb9cd9295d45419b0354339f45c912358b5286e
     container_name: blackbox
     restart: unless-stopped
     command: ["--config.file=/etc/blackbox/blackbox.yml"]
@@ -67,7 +67,7 @@ services:
       - "9115:9115"
 
   pve-exporter:
-    image: prompve/prometheus-pve-exporter:latest
+    image: prompve/prometheus-pve-exporter:3.12.0@sha256:e49466559449074596e762dd09c9a76c9be9b6a1ffacf7bc8ceb827169cb180e
     container_name: pve-exporter
     restart: unless-stopped
     volumes:
@@ -76,7 +76,7 @@ services:
       - "9221:9221"
 
   nut-exporter:
-    image: ghcr.io/druggeri/nut_exporter:latest
+    image: ghcr.io/druggeri/nut_exporter:3.3.0@sha256:276460d141c732772f8b1fcd785a7de272473e6d39fd85c32b163efc2999cb9a
     container_name: nut-exporter
     restart: unless-stopped
     environment:
