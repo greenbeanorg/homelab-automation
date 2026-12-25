@@ -3,6 +3,7 @@
 
   load-cables.py            show what would change; writes nothing
   load-cables.py --apply    create and update, then read everything back
+  load-cables.py --check    exit 1 if anything differs (used by drift-check.sh)
 
 Run load-hosts.py first. Never deletes or moves a cable: if a port is already cabled to
 something else it prints CONFLICT, and the old cable has to be removed by hand.
@@ -23,7 +24,7 @@ KIND = {IF: "dcim.interface", PORT: "dcim.powerport", OUTLET: "dcim.poweroutlet"
 class Cables(nb.Loader):
     def __init__(self, apply):
         super().__init__(apply)
-        self.problems, self.used = 0, {}
+        self.problems, self.used, self.cables = 0, {}, set()
         self.device = {d["name"]: d["id"] for d in nb.call("GET", "dcim/devices/?limit=1000")["results"]}
         self.vlan = {v["vid"]: v["id"] for v in nb.call("GET", "ipam/vlans/?limit=1000")["results"]}
         named = set(DATA["switches"]) | set(DATA["power"]) | {m for ms in DATA["power"].values() for m in ms}
@@ -47,6 +48,7 @@ class Cables(nb.Loader):
             if not obj.get("cable"):
                 continue
             connected += 1
+            self.cables.add(obj["cable"]["id"])
             if [(obj["link_peers_type"], p["id"]) for p in obj.get("link_peers") or []] != [(KIND[peer_path], peer)]:
                 wrong = True
                 other = ", ".join(f"{p['device']['name']} {p['name']}" for p in obj.get("link_peers") or []) or "nothing"
@@ -103,6 +105,11 @@ def load(apply, cards):
             outlet = c.port(OUTLET, ups, m)
             plug = c.port(PORT, m, "power")
             c.cable(PORT, plug, f"{m} power", OUTLET, outlet, f"{ups} {m}")
+    for o in nb.call("GET", "dcim/cables/?limit=1000")["results"]:
+        if o["id"] not in c.cables and not apply and not c.problems:
+            ends = [" + ".join(f"{t['object']['device']['name']} {t['object']['name']}" for t in o[side])
+                    for side in ("a_terminations", "b_terminations")]
+            c.extra("cable", " -- ".join(ends) + " (not in cables.yml; left alone)")
     return c.count, c.problems
 
 

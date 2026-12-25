@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily NetBox drift check
+
+[Timer]
+OnCalendar=*-*-* 08:00 America/New_York
+RandomizedDelaySec=10m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

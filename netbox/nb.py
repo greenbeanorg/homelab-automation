@@ -11,6 +11,8 @@ import urllib.parse
 import urllib.request
 
 URL = os.environ.get("NETBOX_URL", "http://10.79.20.111:8000") + "/api/"
+CHECK = sys.argv[1:] == ["--check"]
+GUESTS = "virtualization/virtual-machines"
 AUTH = "Bearer " + pathlib.Path("~/.netbox-token").expanduser().read_text().strip()
 
 
@@ -38,6 +40,13 @@ def flat(value):
     return value
 
 
+def show(value):
+    """The old value in words: a related object by name, not by its id."""
+    if isinstance(value, dict) and "display" in value:
+        return repr(value["display"])
+    return repr(flat(value) if not isinstance(value, dict) or "value" in value else value)
+
+
 def differs(have, want):
     """Custom fields are compared one by one, so fields we don't manage are left alone."""
     if isinstance(want, dict):
@@ -48,7 +57,7 @@ def differs(have, want):
 class Loader:
     def __init__(self, apply):
         self.apply = apply
-        self.count = {"ok": 0, "create": 0, "update": 0}
+        self.count = {"ok": 0, "create": 0, "update": 0, "extra": 0}
         self.seen = {}  # (path, id) -> object as NetBox last returned it
         self.created = set()
 
@@ -71,14 +80,24 @@ class Loader:
             return new["id"]
         self.seen[path, found[0]["id"]] = found[0]
         diff = {k: v for k, v in fields.items() if differs(found[0].get(k), v)}
+        if CHECK and path == GUESTS and set(diff) == {"status"}:
+            # Guests are started and stopped all the time. That is recorded, not reported.
+            call("PATCH", f"{path}/{found[0]['id']}/", diff)
+            print(f"power   guest       {found[0]['name']}: {flat(found[0]['status'])} -> {diff['status']} (recorded)")
+            diff = {}
         if diff:
             self.count["update"] += 1
-            print(f"update  {label}: " + ", ".join(f"{k} {flat(found[0].get(k)) if not isinstance(v, dict) else found[0].get(k)!r} -> {v!r}" for k, v in diff.items()))
+            print(f"update  {label}: " + ", ".join(f"{k} {show(found[0].get(k))} -> {v!r}" for k, v in diff.items()))
             if self.apply:
                 call("PATCH", f"{path}/{found[0]['id']}/", diff)
         else:
             self.count["ok"] += 1
         return found[0]["id"]
+
+    def extra(self, kind, text):
+        """Something in NetBox that shouldn't be. Never deleted, only listed."""
+        self.count["extra"] += 1
+        print(f"extra   {kind:11} {text}")
 
 
 def report(count, apply):
@@ -89,11 +108,12 @@ def report(count, apply):
 
 
 def run(load, doc):
-    """Dry run, or --apply followed by a second pass that must find nothing to do.
+    """Dry run; or --apply, then a second pass that must find nothing to do; or --check, a
+    dry run that exits 1 on any difference and only records guests started or stopped.
     load(apply) returns (counts, problems)."""
-    if sys.argv[1:] not in ([], ["--apply"]):
+    if sys.argv[1:] not in ([], ["--apply"], ["--check"]):
         sys.exit(doc)
-    apply = bool(sys.argv[1:])
+    apply = sys.argv[1:] == ["--apply"]
     count, problems = load(apply)
     report(count, apply)
     if apply:
@@ -104,3 +124,5 @@ def run(load, doc):
         print(f"PASS: all {count['ok']} objects match")
     if problems:
         sys.exit(f"{problems} problems need a person, see above")
+    if CHECK and (count["create"] or count["update"] or count["extra"]):
+        sys.exit("DRIFT: NetBox and the real thing differ, see above")

@@ -1,0 +1,10 @@
+[Unit]
+Description=Check that NetBox still matches the network, Proxmox and the inventories
+Documentation=file:///home/aba/git/homelab-automation/netbox/drift-check.sh
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=aba
+ExecStart=/home/aba/git/homelab-automation/netbox/drift-check.sh

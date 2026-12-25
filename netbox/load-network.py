@@ -3,6 +3,7 @@
 
   load-network.py            show what would change; writes nothing
   load-network.py --apply    create and update, then read everything back
+  load-network.py --check   exit 1 if anything differs (used by drift-check.sh)
 
 Never deletes. VLANs, prefixes and ranges that are in NetBox but not in the file are
 listed at the end.
@@ -45,7 +46,7 @@ def load(data, apply):
     for path, key in (("ipam/vlans", "vid"), ("ipam/prefixes", "prefix"), ("ipam/ip-ranges", "start_address")):
         for o in nb.call("GET", f"{path}/?limit=1000")["results"]:
             if o[key] not in keep[path]:
-                print(f"extra   {path.split('/')[1]:11} {o['display']} (not in the file; left alone)")
+                loader.extra(path.split("/")[1], f"{o['display']} (not in network.yml; left alone)")
     return loader.count, 0
 
 

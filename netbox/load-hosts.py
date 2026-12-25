@@ -3,6 +3,7 @@
 
   load-hosts.py            show what would change; writes nothing
   load-hosts.py --apply    create and update, then read everything back
+  load-hosts.py --check     exit 1 if anything differs (used by drift-check.sh)
 
 Run load-network.py first. Never deletes: leftovers are listed as "extra". Where a guest's
 real address disagrees with Ansible it prints CONFLICT and leaves that address alone.
@@ -200,15 +201,18 @@ def load(apply, guests, failed):
     for vm in nb.call("GET", "virtualization/virtual-machines/?limit=1000")["results"]:
         on = (vm["device"] or {}).get("name")
         if vm["name"] not in names and on not in failed:
-            print(f"extra   guest       {vm['name']} on {on} (not on that host any more; left alone)")
+            h.extra("guest", f"{vm['name']} on {on} (not on that host any more; left alone)")
     for d in nb.call("GET", "dcim/devices/?limit=1000")["results"]:
         if d["name"] not in devices:
-            print(f"extra   device      {d['name']} (not in hosts.yml; left alone)")
+            h.extra("device", f"{d['name']} (not in hosts.yml; left alone)")
     for ip in nb.call("GET", "ipam/ip-addresses/?limit=1000")["results"]:
         owner = ip["assigned_object"] or {}
         machine = (owner.get("virtual_machine") or owner.get("device") or {}).get("name")
         if machine in (names | set(devices)) - h.disputed and ip["address"] not in h.wanted:
-            print(f"extra   address     {ip['address']} on {machine} (no longer in use there; left alone)")
+            h.extra("address", f"{ip['address']} on {machine} (no longer in use there; left alone)")
+    for g in guests:
+        if g["status"] == "running" and not g["template"] and g["name"] not in known:
+            print(f"note    guest       {g['name']} is running but in no Ansible inventory")
     for host, why in failed.items():
         h.problems += 1
         print(f"NOT CHECKED {host}: {why}")
