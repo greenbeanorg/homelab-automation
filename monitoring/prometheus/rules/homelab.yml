@@ -54,6 +54,33 @@ groups:
         annotations:
           summary: "{{ $labels.instance }}: {{ $labels.mountpoint }} projected full within 24h"
 
+  - name: memory
+    rules:
+      # Under 10% available, but never more than 1 GiB: 10% of a 48 GB host is plenty.
+      # Linux leaves the ZFS cache (ARC) out of MemAvailable although ZFS gives it back when
+      # programs need memory, so hosts with ZFS get it added, down to the ARC's minimum size.
+      # Linux only: the BSDs don't report MemAvailable, so opnsense and utter are not covered.
+      - alert: MemoryLow
+        expr: |
+          (
+            node_memory_MemAvailable_bytes + clamp_min(node_zfs_arc_size - node_zfs_arc_c_min, 0)
+            or node_memory_MemAvailable_bytes
+          ) < clamp_max(node_memory_MemTotal_bytes * 0.10, 1073741824)
+        for: 30m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.instance }}: only {{ $value | humanize1024 }}B of memory available"
+          description: "Under 10% of its memory (or under 1 GiB) for 30 minutes. See what uses it: ps -eo rss,user,comm --sort=-rss | head"
+
+      # Catches the spikes that MemoryLow is too slow for. Also counts a container that hit
+      # its own memory limit, when the host itself may be fine.
+      - alert: ProcessKilledForMemory
+        expr: increase(node_vmstat_oom_kill[15m]) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.instance }}: the kernel killed a process for memory"
+          description: "Find it: journalctl -k | grep -iE 'oom-kill|killed process'"
+
   - name: power
     rules:
       - alert: UPSOnBattery

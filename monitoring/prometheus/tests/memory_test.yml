@@ -1,0 +1,118 @@
+# promtool test rules prometheus/tests/memory_test.yml   (run from monitoring/)
+rule_files:
+  - ../rules/homelab.yml
+evaluation_interval: 1m
+tests:
+  # 1. The wiki server on 2026-12-25: 207 MiB available of 3653 MiB -> fires, after 30m.
+  - interval: 1m
+    input_series:
+      - series: 'node_memory_MemAvailable_bytes{instance="cochran",role="wiki"}'
+        values: '217055232x60'
+      - series: 'node_memory_MemTotal_bytes{instance="cochran",role="wiki"}'
+        values: '3830448128x60'
+    alert_rule_test:
+      - { eval_time: 29m, alertname: MemoryLow, exp_alerts: [] }
+      - eval_time: 31m
+        alertname: MemoryLow
+        exp_alerts:
+          - exp_labels: { severity: warning, instance: cochran, role: wiki }
+            exp_annotations:
+              summary: "cochran: only 207MiB of memory available"
+              description: "Under 10% of its memory (or under 1 GiB) for 30 minutes. See what uses it: ps -eo rss,user,comm --sort=-rss | head"
+
+  # 2. The same server with 6 GB and Java at its full size, 2.2 GiB available -> quiet.
+  - interval: 1m
+    input_series:
+      - series: 'node_memory_MemAvailable_bytes{instance="cochran"}'
+        values: '2362232012x60'
+      - series: 'node_memory_MemTotal_bytes{instance="cochran"}'
+        values: '5938085888x60'
+    alert_rule_test:
+      - { eval_time: 60m, alertname: MemoryLow, exp_alerts: [] }
+
+  # 3. A 48 GiB host at 8% still has 3.8 GiB -> quiet. This is what the 1 GiB cap is for.
+  - interval: 1m
+    input_series:
+      - series: 'node_memory_MemAvailable_bytes{instance="bighost"}'
+        values: '4080218931x60'
+      - series: 'node_memory_MemTotal_bytes{instance="bighost"}'
+        values: '51539607552x60'
+    alert_rule_test:
+      - { eval_time: 60m, alertname: MemoryLow, exp_alerts: [] }
+
+  # 4. The same host at 900 MiB -> fires.
+  - interval: 1m
+    input_series:
+      - series: 'node_memory_MemAvailable_bytes{instance="bighost"}'
+        values: '943718400x60'
+      - series: 'node_memory_MemTotal_bytes{instance="bighost"}'
+        values: '51539607552x60'
+    alert_rule_test:
+      - eval_time: 31m
+        alertname: MemoryLow
+        exp_alerts:
+          - exp_labels: { severity: warning, instance: bighost }
+            exp_annotations:
+              summary: "bighost: only 900MiB of memory available"
+              description: "Under 10% of its memory (or under 1 GiB) for 30 minutes. See what uses it: ps -eo rss,user,comm --sort=-rss | head"
+
+  # 5. A 20-minute dip that recovers -> quiet.
+  - interval: 1m
+    input_series:
+      - series: 'node_memory_MemAvailable_bytes{instance="busy"}'
+        values: '2147483648x9 104857600x19 2147483648x60'
+      - series: 'node_memory_MemTotal_bytes{instance="busy"}'
+        values: '4294967296x90'
+    alert_rule_test:
+      - { eval_time: 29m, alertname: MemoryLow, exp_alerts: [] }
+      - { eval_time: 60m, alertname: MemoryLow, exp_alerts: [] }
+
+  # 6. A ZFS host with 464 MiB available and a 2363 MiB cache it can shrink to 246 MiB -> quiet.
+  - interval: 1m
+    input_series:
+      - series: 'node_memory_MemAvailable_bytes{instance="nas"}'
+        values: '486539264x60'
+      - series: 'node_memory_MemTotal_bytes{instance="nas"}'
+        values: '8262778880x60'
+      - series: 'node_zfs_arc_size{instance="nas"}'
+        values: '2477785088x60'
+      - series: 'node_zfs_arc_c_min{instance="nas"}'
+        values: '257949696x60'
+    alert_rule_test:
+      - { eval_time: 60m, alertname: MemoryLow, exp_alerts: [] }
+
+  # 7. The same host with its cache already squeezed to the minimum -> fires.
+  - interval: 1m
+    input_series:
+      - series: 'node_memory_MemAvailable_bytes{instance="nas"}'
+        values: '486539264x60'
+      - series: 'node_memory_MemTotal_bytes{instance="nas"}'
+        values: '8262778880x60'
+      - series: 'node_zfs_arc_size{instance="nas"}'
+        values: '257949696x60'
+      - series: 'node_zfs_arc_c_min{instance="nas"}'
+        values: '257949696x60'
+    alert_rule_test:
+      - eval_time: 31m
+        alertname: MemoryLow
+        exp_alerts:
+          - exp_labels: { severity: warning, instance: nas }
+            exp_annotations:
+              summary: "nas: only 464MiB of memory available"
+              description: "Under 10% of its memory (or under 1 GiB) for 30 minutes. See what uses it: ps -eo rss,user,comm --sort=-rss | head"
+
+  # 8. One process killed at minute 20 -> fires, and clears once it is 15 minutes old.
+  - interval: 1m
+    input_series:
+      - series: 'node_vmstat_oom_kill{instance="hostx"}'
+        values: '3x19 4x60'
+    alert_rule_test:
+      - { eval_time: 15m, alertname: ProcessKilledForMemory, exp_alerts: [] }
+      - eval_time: 22m
+        alertname: ProcessKilledForMemory
+        exp_alerts:
+          - exp_labels: { severity: warning, instance: hostx }
+            exp_annotations:
+              summary: "hostx: the kernel killed a process for memory"
+              description: "Find it: journalctl -k | grep -iE 'oom-kill|killed process'"
+      - { eval_time: 40m, alertname: ProcessKilledForMemory, exp_alerts: [] }
