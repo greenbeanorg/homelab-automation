@@ -1,0 +1,9 @@
+---
+- name: Refuse to touch anything but the test VM
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['hostname'] == 'wiki-test'
+      - ansible_host != '10.79.20.113'
+      - xwiki_address not in ['10.79.20.113', 'wiki.greenbean.org', 'cochran', 'cochran.greenbean.org']
+    fail_msg: This role is only for the rebuild test VM, never the live wiki.
+    quiet: true

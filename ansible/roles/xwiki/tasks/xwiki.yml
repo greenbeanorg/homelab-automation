@@ -1,0 +1,132 @@
+---
+# Tomcat is deliberately never started or enabled here. Started on an empty
+# database, XWiki creates its own tables and gets in the restore's way.
+- name: Set Tomcat's Java options
+  ansible.builtin.copy:
+    dest: /etc/sysconfig/tomcat
+    content: |
+      JAVA_OPTS="{{ xwiki_java_opts }}"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart tomcat if running
+
+- name: Make Tomcat listen on localhost only
+  ansible.builtin.replace:
+    path: /etc/tomcat/server.xml
+    regexp: '<Connector port="8080" protocol="HTTP/1\.1"(?![^>]*address=)'
+    replace: '\g<0> address="127.0.0.1"'
+  notify: Restart tomcat if running
+
+- name: Read server.xml
+  ansible.builtin.slurp:
+    src: /etc/tomcat/server.xml
+  register: xwiki_server_xml
+
+- name: Check that the connector is limited to localhost
+  ansible.builtin.assert:
+    that:
+      - >-
+        xwiki_server_xml.content | b64decode is
+        search('<Connector port="8080" protocol="HTTP/1.1"[^>]*address="127.0.0.1"')
+    fail_msg: The port 8080 connector in server.xml was not found or not changed.
+    quiet: true
+  when: not ansible_check_mode
+
+# The version file is written after unpacking, so a partial unpack is redone.
+- name: Look for an installed XWiki
+  ansible.builtin.stat:
+    path: /etc/xwiki-war-version
+  register: xwiki_marker
+
+- name: Install XWiki
+  when: not xwiki_marker.stat.exists
+  block:
+    - name: Create the download directory
+      ansible.builtin.file:
+        path: /var/cache/xwiki
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Download the XWiki war
+      ansible.builtin.get_url:
+        url: "{{ xwiki_war_url }}"
+        dest: "/var/cache/xwiki/xwiki-{{ xwiki_version }}.war"
+        checksum: "sha256:{{ xwiki_war_sha256 }}"
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Remove a partial unpack
+      ansible.builtin.file:
+        path: "{{ xwiki_webapp_dir }}"
+        state: absent
+
+    # Unpacked in place, so the files take the SELinux label of webapps.
+    - name: Create the web application directory
+      ansible.builtin.file:
+        path: "{{ xwiki_webapp_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Unpack the war
+      ansible.builtin.unarchive:
+        src: "/var/cache/xwiki/xwiki-{{ xwiki_version }}.war"
+        dest: "{{ xwiki_webapp_dir }}"
+        remote_src: true
+
+    - name: Record the installed version
+      ansible.builtin.copy:
+        dest: /etc/xwiki-war-version
+        content: "{{ xwiki_version }}\n"
+        owner: root
+        group: root
+        mode: "0644"
+
+- name: Read the installed version
+  ansible.builtin.slurp:
+    src: /etc/xwiki-war-version
+  register: xwiki_installed
+
+- name: Check the installed version
+  ansible.builtin.assert:
+    that:
+      - xwiki_installed.content | b64decode | trim == xwiki_version
+    fail_msg: Another XWiki version is installed. This role does not upgrade.
+    quiet: true
+
+- name: Link the packaged JDBC driver, so dnf keeps it patched
+  ansible.builtin.file:
+    src: /usr/share/java/postgresql-jdbc.jar
+    dest: /usr/share/tomcat/lib/postgresql-jdbc.jar
+    state: link
+  notify: Restart tomcat if running
+
+- name: Point XWiki at PostgreSQL
+  ansible.builtin.template:
+    src: hibernate.cfg.xml.j2
+    dest: "{{ xwiki_webapp_dir }}/WEB-INF/hibernate.cfg.xml"
+    owner: root
+    group: tomcat
+    mode: "0640"
+  diff: false
+  no_log: true
+  notify: Restart tomcat if running
+
+- name: Set XWiki's data directory and address
+  ansible.builtin.lineinfile:
+    path: "{{ xwiki_webapp_dir }}/WEB-INF/{{ item.file }}"
+    regexp: '^#?[ \t]*{{ item.key | regex_escape }}[ \t]*='
+    line: "{{ item.key }}{{ item.value }}"
+  loop:
+    - file: xwiki.properties
+      key: environment.permanentDirectory
+      value: " = {{ xwiki_data_dir }}/"
+    - file: xwiki.cfg
+      key: xwiki.home
+      value: "=http://{{ xwiki_address }}/"
+  notify: Restart tomcat if running

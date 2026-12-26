@@ -1,0 +1,12 @@
+# The wiki rebuild test VM (terraform/wiki-rebuild). Kept out of inventory/, so
+# no other playbook, DNS or monitoring ever sees it.
+all:
+  children:
+    xwiki_test:
+      hosts:
+        wiki-test:
+          ansible_host: 10.79.20.114
+          ansible_user: aba
+          ansible_python_interpreter: /usr/bin/python3
+          # Needed to run tasks as the postgres user
+          ansible_pipelining: true
