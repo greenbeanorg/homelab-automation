@@ -1,0 +1,60 @@
+---
+- name: Require the secrets from secrets.yml
+  ansible.builtin.assert:
+    that:
+      - lookup('ansible.builtin.vars', item, default='') | string | length > 0
+    fail_msg: "Set {{ item }} in group_vars/all/secrets.yml."
+    quiet: true
+  loop:
+    - rhsm_org_id
+    - rhsm_activation_key
+    - xwiki_db_password
+
+# Hex needs no quoting in the XML file or the database.
+- name: Require a database password of 64 hex characters
+  ansible.builtin.assert:
+    that:
+      - xwiki_db_password is match('^[0-9a-f]{64}$')
+    fail_msg: "Set xwiki_db_password to the output of: openssl rand -hex 32"
+    quiet: true
+  no_log: true
+
+- name: Require SELinux to be enforcing
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['selinux']['status'] == 'enabled'
+      - ansible_facts['selinux']['mode'] == 'enforcing'
+    quiet: true
+
+- name: Register with Red Hat
+  community.general.redhat_subscription:
+    state: present
+    org_id: "{{ rhsm_org_id }}"
+    activationkey: "{{ rhsm_activation_key }}"
+  no_log: true
+
+- name: Install the packages
+  ansible.builtin.dnf:
+    name:
+      - firewalld
+      - java-21-openjdk-headless
+      - nginx
+      - policycoreutils-python-utils
+      - postgresql-jdbc
+      - postgresql-server
+      - python3-psycopg2
+      - tomcat
+      - unzip
+    state: present
+
+- name: Set up PostgreSQL
+  ansible.builtin.import_tasks: postgresql.yml
+
+- name: Set up SELinux for Tomcat and nginx
+  ansible.builtin.import_tasks: selinux.yml
+
+- name: Set up Tomcat and XWiki
+  ansible.builtin.import_tasks: xwiki.yml
+
+- name: Set up nginx and the firewall
+  ansible.builtin.import_tasks: web.yml

@@ -1,0 +1,45 @@
+---
+- name: Write the nginx site
+  ansible.builtin.template:
+    src: xwiki.conf.j2
+    dest: /etc/nginx/conf.d/xwiki.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload nginx
+
+- name: Start nginx
+  ansible.builtin.systemd_service:
+    name: nginx
+    enabled: true
+    state: started
+
+# The default zone allows SSH, so starting it keeps this connection.
+- name: Start the firewall
+  ansible.builtin.systemd_service:
+    name: firewalld
+    enabled: true
+    state: started
+
+- name: Open HTTP and close what this server does not use
+  ansible.posix.firewalld:
+    service: "{{ item.service }}"
+    state: "{{ item.state }}"
+    permanent: true
+    immediate: true
+  loop:
+    - { service: http, state: enabled }
+    - { service: cockpit, state: disabled }
+    - { service: dhcpv6-client, state: disabled }
+
+- name: Look for the Cockpit socket
+  ansible.builtin.stat:
+    path: /usr/lib/systemd/system/cockpit.socket
+  register: xwiki_cockpit
+
+- name: Turn the Cockpit socket off
+  ansible.builtin.systemd_service:
+    name: cockpit.socket
+    enabled: false
+    state: stopped
+  when: xwiki_cockpit.stat.exists

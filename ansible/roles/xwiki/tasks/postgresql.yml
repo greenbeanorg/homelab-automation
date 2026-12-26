@@ -1,0 +1,65 @@
+---
+- name: Create the database cluster
+  ansible.builtin.command: postgresql-setup --initdb
+  args:
+    creates: /var/lib/pgsql/data/PG_VERSION
+
+# RHEL's default, ident, ignores the password a Java application sends.
+- name: Use password logins for network connections
+  ansible.builtin.replace:
+    path: /var/lib/pgsql/data/pg_hba.conf
+    regexp: '^(host[ \t].*[ \t])(ident|trust|md5)[ \t]*$'
+    replace: '\1scram-sha-256'
+  notify: Restart postgresql
+
+- name: Read pg_hba.conf
+  ansible.builtin.slurp:
+    src: /var/lib/pgsql/data/pg_hba.conf
+  register: xwiki_pg_hba
+
+- name: Check that network logins use passwords
+  ansible.builtin.assert:
+    that:
+      - >-
+        xwiki_pg_hba.content | b64decode is
+        search('^host[ \\t].*127\\.0\\.0\\.1/32[ \\t]+scram-sha-256', multiline=True)
+    fail_msg: The 127.0.0.1 line in pg_hba.conf was not found or not changed.
+    quiet: true
+  when: not ansible_check_mode
+
+- name: Start PostgreSQL
+  ansible.builtin.systemd_service:
+    name: postgresql
+    enabled: true
+    state: started
+
+- name: Set shared_buffers
+  community.postgresql.postgresql_alter_system:
+    param: shared_buffers
+    value: 512MB
+  become: true
+  become_user: postgres
+  register: xwiki_shared_buffers
+  changed_when: xwiki_shared_buffers.changed or xwiki_shared_buffers.restart_required | default(false)
+  notify: Restart postgresql
+
+- name: Restart PostgreSQL if its settings changed
+  ansible.builtin.meta: flush_handlers
+
+# A dump of one database holds no login roles, so this comes before the restore.
+- name: Create the xwiki database role
+  community.postgresql.postgresql_user:
+    name: xwiki
+    password: "{{ xwiki_db_password }}"
+  become: true
+  become_user: postgres
+  no_log: true
+
+- name: Create the empty xwiki database
+  community.postgresql.postgresql_db:
+    name: xwiki
+    owner: xwiki
+    encoding: UTF8
+    template: template0
+  become: true
+  become_user: postgres

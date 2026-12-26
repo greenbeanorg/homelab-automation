@@ -1,0 +1,17 @@
+---
+# The address XWiki and nginx answer to. Never the live wiki's.
+xwiki_address: "{{ ansible_host }}"
+
+# Pinned; change deliberately. The role installs, it does not upgrade.
+xwiki_version: 17.10.16
+xwiki_war_sha256: 2480c7df20a77fc40e3d6d7d5c6e0690e1579e4993f1195d0855e6209c301a2c
+xwiki_war_url: >-
+  https://nexus.xwiki.org/nexus/content/groups/public/org/xwiki/platform/xwiki-platform-distribution-war/{{
+  xwiki_version }}/xwiki-platform-distribution-war-{{ xwiki_version }}.war
+
+xwiki_webapp_dir: /var/lib/tomcat/webapps/xwiki
+xwiki_data_dir: /var/lib/xwiki/data
+xwiki_java_opts: -Xms512m -Xmx1536m -Djava.awt.headless=true -Dfile.encoding=UTF-8
+
+# These come from group_vars/all/secrets.yml:
+#   rhsm_org_id, rhsm_activation_key, xwiki_db_password (64 hex characters)

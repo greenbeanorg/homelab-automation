@@ -1,0 +1,31 @@
+---
+- name: Create the XWiki data directory
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: tomcat
+    group: tomcat
+    mode: "0750"
+  loop:
+    - /var/lib/xwiki
+    - "{{ xwiki_data_dir }}"
+
+- name: Label the data directory so Tomcat may write to it
+  community.general.sefcontext:
+    target: /var/lib/xwiki(/.*)?
+    setype: tomcat_var_lib_t
+    state: present
+
+- name: Apply the label
+  ansible.builtin.command: restorecon -Rv /var/lib/xwiki
+  register: xwiki_restorecon
+  changed_when: xwiki_restorecon.stdout | length > 0
+
+- name: Allow Tomcat to reach the database and nginx to reach Tomcat
+  ansible.posix.seboolean:
+    name: "{{ item }}"
+    state: true
+    persistent: true
+  loop:
+    - tomcat_can_network_connect_db
+    - httpd_can_network_connect
