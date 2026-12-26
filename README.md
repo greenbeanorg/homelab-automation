@@ -110,6 +110,8 @@ either; each node builds the image locally.
 | Terraform | `fmt` and `validate` |
 | Prometheus rules | Config and rule syntax, unit tests for the alerts, and that the target list still matches the inventories |
 
+[`scripts/check.sh`](scripts/check.sh) runs most of the same checks before a commit.
+
 It checks the code, not the lab: nothing in it can reach my hosts. Naming rules
 are switched off in [`.ansible-lint`](.ansible-lint), and older findings are
 listed per file in [`.ansible-lint-ignore`](.ansible-lint-ignore), so anything
@@ -135,6 +137,11 @@ cp scripts/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
 I use Claude heavily as a pair-programming, debugging and writing assistant. It
 drafts much of the code and the docs. I decide what to build, run it on my own
 hosts, test it, break it on purpose, and commit it.
+
+The rules Claude Code works under are in the repo: [`CLAUDE.md`](CLAUDE.md) for
+guidance, and [`.claude/`](.claude) for what is enforced. It can't finish while
+the checks fail, can't read secret files with its file tools, and leaves
+anything that reaches a host to me.
 
 The k3s layer worked, but I haven't done much with it since getting it running;
 hands-on Kubernetes is what I'm learning now.

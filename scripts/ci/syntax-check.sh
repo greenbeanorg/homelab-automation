@@ -16,7 +16,7 @@ while IFS= read -r playbook; do
     printf '%s\n' "$out"
     fail=1
   fi
-done < <(git ls-files 'ansible/*.yml' 'lab-fleet/*.yml' | grep -v '/roles/' |
+done < <(git ls-files --cached --others --exclude-standard 'ansible/*.yml' 'lab-fleet/*.yml' | grep -v '/roles/' |
   xargs grep -lE '^- ' | xargs grep -lE '^(- |  )hosts:')
 
 [ "$count" -gt 0 ] || { echo "no playbooks found"; exit 1; }

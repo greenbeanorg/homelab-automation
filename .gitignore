@@ -11,3 +11,5 @@ __pycache__/
 *.bak-*
 tfplan
 *.tfplan
+.claude/settings.local.json
+CLAUDE.local.md
