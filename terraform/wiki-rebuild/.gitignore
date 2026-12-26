@@ -1,0 +1,3 @@
+# The design requires the lock file to be committed. State, tfvars and
+# .terraform/ stay ignored by ../.gitignore.
+!.terraform.lock.hcl

@@ -31,6 +31,7 @@ code behind them.
 | [`dashboards/`](dashboards) | Terminal dashboards for the UPS servers and both Pi-holes. One file each, no per-host settings |
 | [`kea/`](kea) | A hot-standby Kea DHCP pair: configs, a deploy check and a scripted failover test |
 | [`uptime-kuma/`](uptime-kuma) | Uptime Kuma monitors defined in YAML and synced by a script |
+| [`terraform/wiki-rebuild/`](terraform/wiki-rebuild) | A throwaway VM for a timed rebuild of the wiki server, with its own state, provider and API account |
 | [`terraform/`](terraform), [`ansible/site.yml`](ansible/site.yml), [`app/`](app), [`k8s/`](k8s) | The k3s demo below |
 
 ## How it fits together

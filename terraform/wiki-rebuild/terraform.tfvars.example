@@ -1,0 +1,4 @@
+# Copy to terraform.tfvars (gitignored), mode 600, and fill in both values.
+
+dority_api_token = "terraform-wiki@pve!rebuild=<secret>"
+ssh_public_key   = "ssh-ed25519 <your public key>"

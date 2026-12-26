@@ -39,6 +39,8 @@ This repo is public.
 - `terraform/` is the k3s demo on garrett. It is offline but has real state.
   Never plan or apply it for other work: a new project gets its own directory,
   state, provider and committed lock file.
+- `terraform/wiki-rebuild/` is one of those: the wiki rebuild test VM on dority.
+  It shares nothing with the demo above it.
 - `ansible/ansible.cfg` loads every file in `inventory/`. Name the hosts or group
   in each play, and never use `hosts: all` outside `lab-fleet/`.
 - `ansible/node-exporter/inventory.yml` also feeds DNS and monitoring. After
