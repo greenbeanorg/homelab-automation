@@ -52,7 +52,10 @@ panels = []
 y = 0
 import pyfiglet
 art = pyfiglet.figlet_format("GREENBEAN", font="ansi_shadow").rstrip("\n").split("\n")
-ramp = [A["magenta"], A["purple"], A["bmagenta"], A["bblue"], A["cyan"], A["bcyan"]]
+# One colour per banner row, top to bottom. To switch back, set ramp = RAMP_ORIGINAL.
+RAMP_ORIGINAL = [A["magenta"], A["purple"], A["bmagenta"], A["bblue"], A["cyan"], A["bcyan"]]
+RAMP_BEAN = ["#007A00", "#22CC22", "#99FF99", A["white"], A["lgray"], A["dgray"]]  # dark green down to dark grey
+ramp = RAMP_BEAN
 lines = "".join(f'<span style="color:{ramp[i % len(ramp)]}">{l}</span>\n' for i, l in enumerate(art))
 banner_html = ('<pre style="font-family:monospace;font-size:0.66vw;line-height:1.05;margin:0;padding-top:max(0px,calc(100px - 2.4vw));background:none;border:none">'
                + lines +
