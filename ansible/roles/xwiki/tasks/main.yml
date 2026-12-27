@@ -59,6 +59,11 @@
 - name: Set up nginx and the firewall
   ansible.builtin.import_tasks: web.yml
 
+# Now, while Tomcat is still stopped. Left to the end of the play, the queued
+# restart would hit Tomcat just after start.yml had started it.
+- name: Run the queued restarts and reloads
+  ansible.builtin.meta: flush_handlers
+
 - name: Restore the database and data directory
   ansible.builtin.import_tasks: restore.yml
 
