@@ -190,8 +190,8 @@ panels += [
                "Hottest CPU sensor per machine."),
     temp_graph("Drive temperature", [tgt(HDD_TEMP, "A", legend="tank (hottest)"),
                                      tgt(NVME_TEMP, "B", legend="{{instance}} NVMe"),
-                                     tgt('max by (instance) (node_thermal_temperature_celsius{instance="mac-mini-m4",sensor=~"NAND.*"})', "C", legend="{{instance}} SSD")], 12,
-               [("tank (hottest)", "#AA5500")] + [(h + " NVMe", c) for h, c in TEMP_HOSTS[:4]] + [("mac-mini-m4 SSD", "#FF5555")],
+                                     tgt('max by (instance) (node_thermal_temperature_celsius{instance="mac-mini-m4",sensor=~"NAND.*"})', "C", legend="{{instance}} NVMe")], 12,
+               [("tank (hottest)", "#AA5500")] + [(h + " NVMe", c) for h, c in TEMP_HOSTS[:4]] + [("mac-mini-m4 NVMe", "#FF5555")],
                "Hottest tank drive, and the NVMe drive in each Proxmox host."),
 ]
 y += 7

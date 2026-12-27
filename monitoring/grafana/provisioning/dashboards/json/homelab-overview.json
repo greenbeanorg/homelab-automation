@@ -2956,7 +2956,7 @@
           },
           "expr": "max by (instance) (node_thermal_temperature_celsius{instance=\"mac-mini-m4\",sensor=~\"NAND.*\"})",
           "refId": "C",
-          "legendFormat": "{{instance}} SSD"
+          "legendFormat": "{{instance}} NVMe"
         }
       ],
       "fieldConfig": {
@@ -3051,7 +3051,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "mac-mini-m4 SSD"
+              "options": "mac-mini-m4 NVMe"
             },
             "properties": [
               {
