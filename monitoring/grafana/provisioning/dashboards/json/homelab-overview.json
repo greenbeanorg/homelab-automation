@@ -2948,6 +2948,15 @@
           "expr": "max by (instance) (node_hwmon_temp_celsius{instance!~\"farnum|ns1|ns2\",chip=~\"nvme_.*\",sensor=\"temp1\"})",
           "refId": "B",
           "legendFormat": "{{instance}} NVMe"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (instance) (node_thermal_temperature_celsius{instance=\"mac-mini-m4\",sensor=~\"NAND.*\"})",
+          "refId": "C",
+          "legendFormat": "{{instance}} SSD"
         }
       ],
       "fieldConfig": {
@@ -3035,6 +3044,21 @@
                 "value": {
                   "mode": "fixed",
                   "fixedColor": "#FFFF55"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "mac-mini-m4 SSD"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF5555"
                 }
               }
             ]
