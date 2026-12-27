@@ -86,6 +86,35 @@ panels += [
                                                  "1": {"text": "ON BATTERY", "color": RED}}}]),
 ]
 y += 6
+# ---- Probes ----------------------------------------------------------------
+panels.append(row("Service probes", y)); y += 1
+panels.append({
+    "id": nid(), "type": "state-timeline", "title": "Blackbox probes (HTTP / ICMP / DNS)", "datasource": DS,
+    "gridPos": {"x": 0, "y": y, "w": 24, "h": 9},
+    "targets": [tgt('max by (instance) (probe_success)', "A", legend="{{instance}}")],
+    "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "thresholds": thr((None, RED), (1, A["green"])),
+        "mappings": [{"type": "value", "options": {"0": {"text": "DOWN", "color": RED}, "1": {"text": "UP", "color": A["green"]}}}],
+        "custom": {"fillOpacity": 80, "lineWidth": 0}}, "overrides": []},
+    "options": {"showValue": "never", "mergeValues": True, "rowHeight": 0.8, "alignValue": "left",
+                "legend": {"showLegend": False}, "tooltip": {"mode": "single"}},
+})
+y += 9
+panels.append(stat("tasks.greenbean.org cert", 'min(probe_ssl_earliest_cert_expiry{exposure="public"}) - time()', 0, y, w=5, h=7,
+                   unit="dtdurations", thresholds=thr((None, A["bred"]), (7 * 86400, A["yellow"]), (21 * 86400, A["bgreen"])),
+                   desc="Time until the public TLS certificate expires (blackbox probe)."))
+dns = ts("DNS lookup time per Pi-hole", [tgt('probe_duration_seconds{job="blackbox_dns"}', "A", legend="{{instance}}")],
+         None, 5, 19, "s", desc="How long each Pi-hole takes to answer the local-record probe.")
+dns["gridPos"]["h"] = 7
+dns["fieldConfig"]["defaults"]["custom"].update({"fillOpacity": 10, "gradientMode": "opacity"})
+dns["fieldConfig"]["overrides"] = [
+    {"matcher": {"id": "byName", "options": "10.79.10.250"}, "properties": [
+        {"id": "displayName", "value": "Pi-hole primary (.250)"}, {"id": "color", "value": {"mode": "fixed", "fixedColor": A["cyan"]}}]},
+    {"matcher": {"id": "byName", "options": "10.79.10.249"}, "properties": [
+        {"id": "displayName", "value": "Pi-hole secondary (.249)"}, {"id": "color", "value": {"mode": "fixed", "fixedColor": A["purple"]}}]},
+]
+panels.append(dns)
+y += 7
+
 panels.append(row("Edge & power", y)); y += 1
 wan = ts("OPNsense WAN throughput",
        [tgt('8 * rate(node_network_receive_bytes_total{instance="opnsense",device="vtnet1"}[$__rate_interval])', "A", legend="Download"),
@@ -107,13 +136,16 @@ def single(title, expr, legend, x, w, unit, color, desc=""):
     return pnl
 def per_ups(title, expr, x, w, unit, desc=""):
     # One line per UPS, with the same colour for each UPS in every panel.
-    pnl = single(title, f"max by (instance) ({expr})", "{{instance}}", x, w, unit, A["cyan"], desc=desc)
+    named = f"max by (instance) ({expr})"
+    for inst, name, _, _ in UPSES:
+        named = f'label_replace({named}, "ups", "{name}", "instance", "{inst}")'
+    pnl = single(title, named, "{{ups}}", x, w, unit, A["cyan"], desc=desc)
     pnl["fieldConfig"]["defaults"]["custom"].update({"fillOpacity": 0, "gradientMode": "none"})
     pnl["options"]["legend"]["showLegend"] = True
     pnl["fieldConfig"]["overrides"] = [
         {"matcher": {"id": "byName", "options": name},
          "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": colour}}]}
-        for name, colour in (("office-apc", A["cyan"]), ("office-cyberpower", A["purple"]), ("pi2b-ups", A["lgray"]))]
+        for name, colour in zip([u[1] for u in UPSES], (A["cyan"], A["purple"], A["lgray"]))]
     return pnl
 UPSES = [  # instance, title, rated watts, what it powers
     ("office-apc", "Office APC", 600, "wu, ODROID-C5, XU4, Mac mini, CRS310 + ONT, TL-SG108"),
@@ -178,23 +210,33 @@ panels += [
              desc="Hottest NVMe drive in the Proxmox hosts."),
 ]
 y += 3
+def temp_timeline(x):
+    # One row per machine, colour = temperature. Yellow and red match the tiles (75 / 85 C).
+    return {"id": nid(), "type": "state-timeline", "title": "CPU temperature", "datasource": DS,
+            "description": "Hottest CPU sensor per machine. Darker = cooler; yellow from 75 C, red from 85 C.",
+            "gridPos": {"x": x, "y": y, "w": 12, "h": 8},
+            "targets": [tgt(CPU_TEMP.format(""), "A", legend="{{instance}}")],
+            "fieldConfig": {"defaults": {"unit": "celsius", "decimals": 0, "color": {"mode": "thresholds"},
+                "thresholds": thr((None, A["blue"]), (40, A["bblue"]), (50, A["cyan"]), (60, A["bcyan"]), (75, A["yellow"]), (85, A["bred"])),
+                "custom": {"fillOpacity": 90, "lineWidth": 0}}, "overrides": []},
+            "options": {"showValue": "never", "mergeValues": False, "rowHeight": 0.85, "alignValue": "left",
+                        "legend": {"showLegend": True, "displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "single"}}}
 def temp_graph(title, targets, x, colours, desc):
     pnl = ts(title, targets, None, x, 12, "celsius", desc=desc)
-    pnl["gridPos"]["h"] = 7
+    pnl["gridPos"]["h"] = 8
     pnl["fieldConfig"]["overrides"] = [
         {"matcher": {"id": "byName", "options": n},
          "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": c}}]} for n, c in colours]
     return pnl
 panels += [
-    temp_graph("CPU temperature", [tgt(CPU_TEMP.format(""), "A", legend="{{instance}}")], 0, TEMP_HOSTS,
-               "Hottest CPU sensor per machine."),
+    temp_timeline(0),
     temp_graph("Drive temperature", [tgt(HDD_TEMP, "A", legend="tank (hottest)"),
                                      tgt(NVME_TEMP, "B", legend="{{instance}} NVMe"),
                                      tgt('max by (instance) (node_thermal_temperature_celsius{instance="mac-mini-m4",sensor=~"NAND.*"})', "C", legend="{{instance}} NVMe")], 12,
                [("tank (hottest)", "#AA5500")] + [(h + " NVMe", c) for h, c in TEMP_HOSTS[:4]] + [("mac-mini-m4 NVMe", "#FF5555")],
                "Hottest tank drive, and the NVMe drive in each Proxmox host."),
 ]
-y += 7
+y += 8
 
 # ---- Backups & storage (added 2026-12-11) ----
 panels.append(row("Backups & storage", y)); y += 1
@@ -225,7 +267,7 @@ panels += [
                  thresholds=thr((None, A["bred"]), (1, A["bgreen"])),
                  mappings=[{"type": "value", "options": {"1": {"text": "ONLINE", "color": A["bgreen"]},
                                                          "0": {"text": "NOT ONLINE", "color": A["bred"]}}}]), "no data"),
-    novalue(stat("kk1 disk (restic repo)", '100 * (1 - max(node_filesystem_avail_bytes{instance="kk1",mountpoint="/"}) / max(node_filesystem_size_bytes{instance="kk1",mountpoint="/"}))',
+    novalue(stat("Backup repo disk", '100 * (1 - max(node_filesystem_avail_bytes{instance="kk1",mountpoint="/"}) / max(node_filesystem_size_bytes{instance="kk1",mountpoint="/"}))',
                  20, y, w=4, unit="percent", graph="area",
                  thresholds=thr((None, A["bblue"]), (75, A["yellow"]), (90, A["bred"])),
                  desc="Root disk on kk1, where the restic repository lives (it filled on 2026-12-03)."), "no data"),
@@ -377,35 +419,6 @@ panels.append({
                 "legend": {"showLegend": True, "displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "single"}},
 })
 y += 11
-
-# ---- Probes ----------------------------------------------------------------
-panels.append(row("Service probes", y)); y += 1
-panels.append({
-    "id": nid(), "type": "state-timeline", "title": "Blackbox probes (HTTP / ICMP / DNS)", "datasource": DS,
-    "gridPos": {"x": 0, "y": y, "w": 24, "h": 9},
-    "targets": [tgt('max by (instance) (probe_success)', "A", legend="{{instance}}")],
-    "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "thresholds": thr((None, RED), (1, A["green"])),
-        "mappings": [{"type": "value", "options": {"0": {"text": "DOWN", "color": RED}, "1": {"text": "UP", "color": A["green"]}}}],
-        "custom": {"fillOpacity": 80, "lineWidth": 0}}, "overrides": []},
-    "options": {"showValue": "never", "mergeValues": True, "rowHeight": 0.8, "alignValue": "left",
-                "legend": {"showLegend": False}, "tooltip": {"mode": "single"}},
-})
-y += 9
-panels.append(stat("tasks.greenbean.org cert", 'min(probe_ssl_earliest_cert_expiry{exposure="public"}) - time()', 0, y, w=5, h=7,
-                   unit="dtdurations", thresholds=thr((None, A["bred"]), (7 * 86400, A["yellow"]), (21 * 86400, A["bgreen"])),
-                   desc="Time until the public TLS certificate expires (blackbox probe)."))
-dns = ts("DNS lookup time per Pi-hole", [tgt('probe_duration_seconds{job="blackbox_dns"}', "A", legend="{{instance}}")],
-         None, 5, 19, "s", desc="How long each Pi-hole takes to answer the local-record probe.")
-dns["gridPos"]["h"] = 7
-dns["fieldConfig"]["defaults"]["custom"].update({"fillOpacity": 10, "gradientMode": "opacity"})
-dns["fieldConfig"]["overrides"] = [
-    {"matcher": {"id": "byName", "options": "10.79.10.250"}, "properties": [
-        {"id": "displayName", "value": "Pi-hole primary (.250)"}, {"id": "color", "value": {"mode": "fixed", "fixedColor": A["cyan"]}}]},
-    {"matcher": {"id": "byName", "options": "10.79.10.249"}, "properties": [
-        {"id": "displayName", "value": "Pi-hole secondary (.249)"}, {"id": "color", "value": {"mode": "fixed", "fixedColor": A["purple"]}}]},
-]
-panels.append(dns)
-y += 7
 
 dash = {"uid": "homelab-overview", "title": "Homelab Overview", "tags": ["homelab", "fleet"],
         "timezone": "browser", "refresh": "30s", "time": {"from": "now-6h", "to": "now"},
