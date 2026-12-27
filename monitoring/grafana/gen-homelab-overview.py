@@ -161,17 +161,18 @@ CPU_TEMP = ('max by (instance) (node_hwmon_temp_celsius{{instance!~"farnum|ns1|n
             ' or max by (instance) (node_thermal_zone_temp{{instance!~"farnum|ns1|ns2",type=~"soc_thermal|cpu.*"{0}}})')
 HDD_TEMP = 'max by (instance) (node_hwmon_temp_celsius{instance="truenas",chip=~"target.*"})'
 NVME_TEMP = 'max by (instance) (node_hwmon_temp_celsius{instance!~"farnum|ns1|ns2",chip=~"nvme_.*",sensor="temp1"})'
+CPU_TEMP += ' or max by (instance) (node_thermal_temperature_celsius{{sensor=~"PMU2? tdie.*"{0}}})'
 TEMP_HOSTS = [("swearengen", A["cyan"]), ("garrett", A["purple"]), ("wu", A["lgray"]), ("dority", A["yellow"]),
-              ("pi2b", A["bblue"]), ("odroidxu4", A["green"]), ("odroidc5", "#AA5500")]
-# TEMP_HOSTS plus the Mac (no temp sensors) decides which host table a target lands in.
-PHYSICAL = "|".join([h for h, _ in TEMP_HOSTS] + ["mac-mini-m4"])
+              ("pi2b", A["bblue"]), ("odroidxu4", A["green"]), ("odroidc5", "#AA5500"), ("mac-mini-m4", "#FF5555")]
+# Every physical machine is in TEMP_HOSTS, so it also decides which host table a target lands in.
+PHYSICAL = "|".join(h for h, _ in TEMP_HOSTS)
 # Two rows: the four Proxmox hosts, then the small boards and the drives.
 for i, (h, _) in enumerate(TEMP_HOSTS):
     if i == 4: y += 3
-    panels.append(ups_tile(h, "max(" + CPU_TEMP.format(f',instance="{h}"') + ")", i * 6 if i < 4 else (i - 4) * 5, 6 if i < 4 else 5, "celsius",
+    panels.append(ups_tile(h, "max(" + CPU_TEMP.format(f',instance="{h}"') + ")", i * 6 if i < 4 else (i - 4) * 4, 6 if i < 4 else 4, "celsius",
                            thr((None, GREEN), (75, ORANGE), (85, RED)), desc="CPU temperature, hottest sensor."))
 panels += [
-    ups_tile("tank drives", f"max({HDD_TEMP})", 15, 5, "celsius", thr((None, GREEN), (45, ORANGE), (50, RED)),
+    ups_tile("tank drives", f"max({HDD_TEMP})", 16, 4, "celsius", thr((None, GREEN), (45, ORANGE), (50, RED)),
              desc="Hottest of the four 10 TB drives."),
     ups_tile("NVMe", f"max({NVME_TEMP})", 20, 4, "celsius", thr((None, GREEN), (65, ORANGE), (75, RED)),
              desc="Hottest NVMe drive in the Proxmox hosts."),
@@ -236,7 +237,9 @@ def host_targets(sel):
     # sel = instance matcher, e.g. instance=~"wu|dority"
     mem = (f'100 * (1 - max by (instance) (node_memory_MemAvailable_bytes{{{sel}}}) / max by (instance) (node_memory_MemTotal_bytes{{{sel}}}))'
            f' or 100 * (1 - (max by (instance) (node_memory_free_bytes{{{sel}}}) + max by (instance) (node_memory_inactive_bytes{{{sel}}}))'
-           f' / max by (instance) (node_memory_size_bytes{{{sel}}}))')
+           f' / max by (instance) (node_memory_size_bytes{{{sel}}}))'
+           f' or 100 * (1 - (max by (instance) (node_memory_free_bytes{{{sel}}}) + max by (instance) (node_memory_inactive_bytes{{{sel}}}))'
+           f' / max by (instance) (node_memory_total_bytes{{{sel}}}))')
     return [
         tgt(f'max by (instance, nodename, sysname) (node_uname_info{{job="node",{sel}}})', "A", instant=True, fmt="table"),
         tgt(f'max by (instance) (up{{job="node",{sel}}})', "B", instant=True, fmt="table"),

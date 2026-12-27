@@ -1972,7 +1972,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!~\"farnum|ns1|ns2\",chip=~\"platform_coretemp_.*\",instance=\"swearengen\"}) or max by (instance) (node_thermal_zone_temp{instance!~\"farnum|ns1|ns2\",type=~\"soc_thermal|cpu.*\",instance=\"swearengen\"}))) or vector(-1)",
+          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!~\"farnum|ns1|ns2\",chip=~\"platform_coretemp_.*\",instance=\"swearengen\"}) or max by (instance) (node_thermal_zone_temp{instance!~\"farnum|ns1|ns2\",type=~\"soc_thermal|cpu.*\",instance=\"swearengen\"}) or max by (instance) (node_thermal_temperature_celsius{sensor=~\"PMU2? tdie.*\",instance=\"swearengen\"}))) or vector(-1)",
           "refId": "A",
           "instant": true,
           "range": false
@@ -2051,7 +2051,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!~\"farnum|ns1|ns2\",chip=~\"platform_coretemp_.*\",instance=\"garrett\"}) or max by (instance) (node_thermal_zone_temp{instance!~\"farnum|ns1|ns2\",type=~\"soc_thermal|cpu.*\",instance=\"garrett\"}))) or vector(-1)",
+          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!~\"farnum|ns1|ns2\",chip=~\"platform_coretemp_.*\",instance=\"garrett\"}) or max by (instance) (node_thermal_zone_temp{instance!~\"farnum|ns1|ns2\",type=~\"soc_thermal|cpu.*\",instance=\"garrett\"}) or max by (instance) (node_thermal_temperature_celsius{sensor=~\"PMU2? tdie.*\",instance=\"garrett\"}))) or vector(-1)",
           "refId": "A",
           "instant": true,
           "range": false
@@ -2130,7 +2130,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!~\"farnum|ns1|ns2\",chip=~\"platform_coretemp_.*\",instance=\"wu\"}) or max by (instance) (node_thermal_zone_temp{instance!~\"farnum|ns1|ns2\",type=~\"soc_thermal|cpu.*\",instance=\"wu\"}))) or vector(-1)",
+          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!~\"farnum|ns1|ns2\",chip=~\"platform_coretemp_.*\",instance=\"wu\"}) or max by (instance) (node_thermal_zone_temp{instance!~\"farnum|ns1|ns2\",type=~\"soc_thermal|cpu.*\",instance=\"wu\"}) or max by (instance) (node_thermal_temperature_celsius{sensor=~\"PMU2? tdie.*\",instance=\"wu\"}))) or vector(-1)",
           "refId": "A",
           "instant": true,
           "range": false
@@ -2209,7 +2209,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!~\"farnum|ns1|ns2\",chip=~\"platform_coretemp_.*\",instance=\"dority\"}) or max by (instance) (node_thermal_zone_temp{instance!~\"farnum|ns1|ns2\",type=~\"soc_thermal|cpu.*\",instance=\"dority\"}))) or vector(-1)",
+          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!~\"farnum|ns1|ns2\",chip=~\"platform_coretemp_.*\",instance=\"dority\"}) or max by (instance) (node_thermal_zone_temp{instance!~\"farnum|ns1|ns2\",type=~\"soc_thermal|cpu.*\",instance=\"dority\"}) or max by (instance) (node_thermal_temperature_celsius{sensor=~\"PMU2? tdie.*\",instance=\"dority\"}))) or vector(-1)",
           "refId": "A",
           "instant": true,
           "range": false
@@ -2279,7 +2279,7 @@
       "gridPos": {
         "x": 0,
         "y": 28,
-        "w": 5,
+        "w": 4,
         "h": 3
       },
       "targets": [
@@ -2288,7 +2288,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!~\"farnum|ns1|ns2\",chip=~\"platform_coretemp_.*\",instance=\"pi2b\"}) or max by (instance) (node_thermal_zone_temp{instance!~\"farnum|ns1|ns2\",type=~\"soc_thermal|cpu.*\",instance=\"pi2b\"}))) or vector(-1)",
+          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!~\"farnum|ns1|ns2\",chip=~\"platform_coretemp_.*\",instance=\"pi2b\"}) or max by (instance) (node_thermal_zone_temp{instance!~\"farnum|ns1|ns2\",type=~\"soc_thermal|cpu.*\",instance=\"pi2b\"}) or max by (instance) (node_thermal_temperature_celsius{sensor=~\"PMU2? tdie.*\",instance=\"pi2b\"}))) or vector(-1)",
           "refId": "A",
           "instant": true,
           "range": false
@@ -2356,9 +2356,9 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 5,
+        "x": 4,
         "y": 28,
-        "w": 5,
+        "w": 4,
         "h": 3
       },
       "targets": [
@@ -2367,7 +2367,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!~\"farnum|ns1|ns2\",chip=~\"platform_coretemp_.*\",instance=\"odroidxu4\"}) or max by (instance) (node_thermal_zone_temp{instance!~\"farnum|ns1|ns2\",type=~\"soc_thermal|cpu.*\",instance=\"odroidxu4\"}))) or vector(-1)",
+          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!~\"farnum|ns1|ns2\",chip=~\"platform_coretemp_.*\",instance=\"odroidxu4\"}) or max by (instance) (node_thermal_zone_temp{instance!~\"farnum|ns1|ns2\",type=~\"soc_thermal|cpu.*\",instance=\"odroidxu4\"}) or max by (instance) (node_thermal_temperature_celsius{sensor=~\"PMU2? tdie.*\",instance=\"odroidxu4\"}))) or vector(-1)",
           "refId": "A",
           "instant": true,
           "range": false
@@ -2435,9 +2435,9 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 10,
+        "x": 8,
         "y": 28,
-        "w": 5,
+        "w": 4,
         "h": 3
       },
       "targets": [
@@ -2446,7 +2446,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!~\"farnum|ns1|ns2\",chip=~\"platform_coretemp_.*\",instance=\"odroidc5\"}) or max by (instance) (node_thermal_zone_temp{instance!~\"farnum|ns1|ns2\",type=~\"soc_thermal|cpu.*\",instance=\"odroidc5\"}))) or vector(-1)",
+          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!~\"farnum|ns1|ns2\",chip=~\"platform_coretemp_.*\",instance=\"odroidc5\"}) or max by (instance) (node_thermal_zone_temp{instance!~\"farnum|ns1|ns2\",type=~\"soc_thermal|cpu.*\",instance=\"odroidc5\"}) or max by (instance) (node_thermal_temperature_celsius{sensor=~\"PMU2? tdie.*\",instance=\"odroidc5\"}))) or vector(-1)",
           "refId": "A",
           "instant": true,
           "range": false
@@ -2507,6 +2507,85 @@
     {
       "id": 36,
       "type": "stat",
+      "title": "mac-mini-m4",
+      "description": "CPU temperature, hottest sensor.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 28,
+        "w": 4,
+        "h": 3
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(max(max by (instance) (node_hwmon_temp_celsius{instance!~\"farnum|ns1|ns2\",chip=~\"platform_coretemp_.*\",instance=\"mac-mini-m4\"}) or max by (instance) (node_thermal_zone_temp{instance!~\"farnum|ns1|ns2\",type=~\"soc_thermal|cpu.*\",instance=\"mac-mini-m4\"}) or max by (instance) (node_thermal_temperature_celsius{sensor=~\"PMU2? tdie.*\",instance=\"mac-mini-m4\"}))) or vector(-1)",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#55FF55",
+                "value": null
+              },
+              {
+                "color": "#FFFF55",
+                "value": 75
+              },
+              {
+                "color": "#FF5555",
+                "value": 85
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "no data",
+                  "color": "#AAAAAA"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 37,
+      "type": "stat",
       "title": "tank drives",
       "description": "Hottest of the four 10 TB drives.",
       "datasource": {
@@ -2514,9 +2593,9 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 15,
+        "x": 16,
         "y": 28,
-        "w": 5,
+        "w": 4,
         "h": 3
       },
       "targets": [
@@ -2584,7 +2663,7 @@
       }
     },
     {
-      "id": 37,
+      "id": 38,
       "type": "stat",
       "title": "NVMe",
       "description": "Hottest NVMe drive in the Proxmox hosts.",
@@ -2663,7 +2742,7 @@
       }
     },
     {
-      "id": 38,
+      "id": 39,
       "type": "timeseries",
       "title": "CPU temperature",
       "description": "Hottest CPU sensor per machine.",
@@ -2683,7 +2762,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (instance) (node_hwmon_temp_celsius{instance!~\"farnum|ns1|ns2\",chip=~\"platform_coretemp_.*\"}) or max by (instance) (node_thermal_zone_temp{instance!~\"farnum|ns1|ns2\",type=~\"soc_thermal|cpu.*\"})",
+          "expr": "max by (instance) (node_hwmon_temp_celsius{instance!~\"farnum|ns1|ns2\",chip=~\"platform_coretemp_.*\"}) or max by (instance) (node_thermal_zone_temp{instance!~\"farnum|ns1|ns2\",type=~\"soc_thermal|cpu.*\"}) or max by (instance) (node_thermal_temperature_celsius{sensor=~\"PMU2? tdie.*\"})",
           "refId": "A",
           "legendFormat": "{{instance}}"
         }
@@ -2806,6 +2885,21 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "mac-mini-m4"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF5555"
+                }
+              }
+            ]
           }
         ]
       },
@@ -2822,7 +2916,7 @@
       }
     },
     {
-      "id": 39,
+      "id": 40,
       "type": "timeseries",
       "title": "Drive temperature",
       "description": "Hottest tank drive, and the NVMe drive in each Proxmox host.",
@@ -2960,7 +3054,7 @@
       }
     },
     {
-      "id": 40,
+      "id": 41,
       "type": "row",
       "title": "Backups & storage",
       "collapsed": false,
@@ -2973,7 +3067,7 @@
       "panels": []
     },
     {
-      "id": 41,
+      "id": 42,
       "type": "stat",
       "title": "Last backup",
       "description": "Time since the last SUCCESSFUL nightly restic backup (TrueNAS cron 00:00).",
@@ -3048,7 +3142,7 @@
       }
     },
     {
-      "id": 42,
+      "id": 43,
       "type": "stat",
       "title": "Last check",
       "description": "Time since the last successful restic check --read-data (Sundays 03:00).",
@@ -3123,7 +3217,7 @@
       }
     },
     {
-      "id": 43,
+      "id": 44,
       "type": "stat",
       "title": "Backup duration",
       "description": "Wall-clock time of the last backup run, success or not.",
@@ -3194,7 +3288,7 @@
       }
     },
     {
-      "id": 44,
+      "id": 45,
       "type": "stat",
       "title": "Prune",
       "description": "Exit code of the last restic forget --prune. The backup script exits 0 even if this fails.",
@@ -3289,7 +3383,7 @@
       }
     },
     {
-      "id": 45,
+      "id": 46,
       "type": "stat",
       "title": "tank pool",
       "description": "",
@@ -3377,7 +3471,7 @@
       }
     },
     {
-      "id": 46,
+      "id": 47,
       "type": "stat",
       "title": "kk1 disk (restic repo)",
       "description": "Root disk on kk1, where the restic repository lives (it filled on 2026-12-03).",
@@ -3454,7 +3548,7 @@
       }
     },
     {
-      "id": 47,
+      "id": 48,
       "type": "row",
       "title": "Hosts",
       "collapsed": false,
@@ -3467,7 +3561,7 @@
       "panels": []
     },
     {
-      "id": 48,
+      "id": 49,
       "type": "table",
       "title": "Physical hosts",
       "datasource": {
@@ -3520,7 +3614,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "100 * (1 - max by (instance) (node_memory_MemAvailable_bytes{instance=~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5|mac-mini-m4\"}) / max by (instance) (node_memory_MemTotal_bytes{instance=~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5|mac-mini-m4\"})) or 100 * (1 - (max by (instance) (node_memory_free_bytes{instance=~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5|mac-mini-m4\"}) + max by (instance) (node_memory_inactive_bytes{instance=~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5|mac-mini-m4\"})) / max by (instance) (node_memory_size_bytes{instance=~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5|mac-mini-m4\"}))",
+          "expr": "100 * (1 - max by (instance) (node_memory_MemAvailable_bytes{instance=~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5|mac-mini-m4\"}) / max by (instance) (node_memory_MemTotal_bytes{instance=~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5|mac-mini-m4\"})) or 100 * (1 - (max by (instance) (node_memory_free_bytes{instance=~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5|mac-mini-m4\"}) + max by (instance) (node_memory_inactive_bytes{instance=~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5|mac-mini-m4\"})) / max by (instance) (node_memory_size_bytes{instance=~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5|mac-mini-m4\"})) or 100 * (1 - (max by (instance) (node_memory_free_bytes{instance=~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5|mac-mini-m4\"}) + max by (instance) (node_memory_inactive_bytes{instance=~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5|mac-mini-m4\"})) / max by (instance) (node_memory_total_bytes{instance=~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5|mac-mini-m4\"}))",
           "refId": "D",
           "instant": true,
           "range": false,
@@ -3917,7 +4011,7 @@
       }
     },
     {
-      "id": 49,
+      "id": 50,
       "type": "table",
       "title": "VMs, containers and cloud (from inside the guest)",
       "datasource": {
@@ -3970,7 +4064,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "100 * (1 - max by (instance) (node_memory_MemAvailable_bytes{instance!~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5|mac-mini-m4\"}) / max by (instance) (node_memory_MemTotal_bytes{instance!~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5|mac-mini-m4\"})) or 100 * (1 - (max by (instance) (node_memory_free_bytes{instance!~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5|mac-mini-m4\"}) + max by (instance) (node_memory_inactive_bytes{instance!~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5|mac-mini-m4\"})) / max by (instance) (node_memory_size_bytes{instance!~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5|mac-mini-m4\"}))",
+          "expr": "100 * (1 - max by (instance) (node_memory_MemAvailable_bytes{instance!~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5|mac-mini-m4\"}) / max by (instance) (node_memory_MemTotal_bytes{instance!~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5|mac-mini-m4\"})) or 100 * (1 - (max by (instance) (node_memory_free_bytes{instance!~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5|mac-mini-m4\"}) + max by (instance) (node_memory_inactive_bytes{instance!~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5|mac-mini-m4\"})) / max by (instance) (node_memory_size_bytes{instance!~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5|mac-mini-m4\"})) or 100 * (1 - (max by (instance) (node_memory_free_bytes{instance!~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5|mac-mini-m4\"}) + max by (instance) (node_memory_inactive_bytes{instance!~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5|mac-mini-m4\"})) / max by (instance) (node_memory_total_bytes{instance!~\"swearengen|garrett|wu|dority|pi2b|odroidxu4|odroidc5|mac-mini-m4\"}))",
           "refId": "D",
           "instant": true,
           "range": false,
@@ -4367,7 +4461,7 @@
       }
     },
     {
-      "id": 50,
+      "id": 51,
       "type": "row",
       "title": "Proxmox guests",
       "collapsed": false,
@@ -4380,7 +4474,7 @@
       "panels": []
     },
     {
-      "id": 51,
+      "id": 52,
       "type": "table",
       "title": "Guests on swearengen, wu, dority and garrett",
       "datasource": {
@@ -4695,7 +4789,7 @@
       }
     },
     {
-      "id": 52,
+      "id": 53,
       "type": "bargauge",
       "title": "Proxmox storage used",
       "datasource": {
@@ -4774,7 +4868,7 @@
       }
     },
     {
-      "id": 53,
+      "id": 54,
       "type": "table",
       "title": "Filesystems filling up (30-day forecast)",
       "datasource": {
@@ -4889,7 +4983,7 @@
       }
     },
     {
-      "id": 54,
+      "id": 55,
       "type": "row",
       "title": "Trends",
       "collapsed": false,
@@ -4902,7 +4996,7 @@
       "panels": []
     },
     {
-      "id": 55,
+      "id": 56,
       "type": "state-timeline",
       "title": "CPU busy per host",
       "datasource": {
@@ -4984,7 +5078,7 @@
       }
     },
     {
-      "id": 56,
+      "id": 57,
       "type": "row",
       "title": "Service probes",
       "collapsed": false,
@@ -4997,7 +5091,7 @@
       "panels": []
     },
     {
-      "id": 57,
+      "id": 58,
       "type": "state-timeline",
       "title": "Blackbox probes (HTTP / ICMP / DNS)",
       "datasource": {
@@ -5075,7 +5169,7 @@
       }
     },
     {
-      "id": 58,
+      "id": 59,
       "type": "stat",
       "title": "tasks.greenbean.org cert",
       "description": "Time until the public TLS certificate expires (blackbox probe).",
@@ -5144,7 +5238,7 @@
       }
     },
     {
-      "id": 59,
+      "id": 60,
       "type": "timeseries",
       "title": "DNS lookup time per Pi-hole",
       "description": "How long each Pi-hole takes to answer the local-record probe.",
