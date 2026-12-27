@@ -41,7 +41,12 @@ def plain(text):
 
 
 def source_headings(source):
-    """Headings written as plain words. Ones with links or macros are skipped."""
+    """Headings written as plain words. Ones with links or macros are skipped.
+
+    Code blocks are skipped too: a shell comment looks like a Markdown heading.
+    """
+    source = re.sub(r"^[ \t]*(```|~~~).*?^[ \t]*\1", "", source, flags=re.M | re.S)
+    source = re.sub(r"\{\{code\b.*?\{\{/code\}\}", "", source, flags=re.S)
     found = []
     for line in source.splitlines():
         match = re.match(r"^\s*(?:=+|#+ )\s*(.*?)\s*=*\s*$", line)
