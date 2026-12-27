@@ -16,8 +16,12 @@
     setype: tomcat_var_lib_t
     state: present
 
+# Only the directories made above; what is created in them inherits the label.
+# Not the whole tree: XWiki moves files in from Tomcat's cache, which keep that
+# label, and every later run would report a change. Restored files are labelled
+# once, in restore.yml.
 - name: Apply the label
-  ansible.builtin.command: restorecon -Rv /var/lib/xwiki
+  ansible.builtin.command: restorecon -v /var/lib/xwiki {{ xwiki_data_dir | quote }}
   register: xwiki_restorecon
   changed_when: xwiki_restorecon.stdout | length > 0
 
