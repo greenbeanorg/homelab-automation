@@ -8,7 +8,7 @@
   "timezone": "browser",
   "refresh": "30s",
   "time": {
-    "from": "now-6h",
+    "from": "now-24h",
     "to": "now"
   },
   "schemaVersion": 39,
@@ -431,7 +431,7 @@
     {
       "id": 8,
       "type": "row",
-      "title": "Service probes",
+      "title": "Edge & power",
       "collapsed": false,
       "gridPos": {
         "x": 0,
@@ -443,259 +443,6 @@
     },
     {
       "id": 9,
-      "type": "state-timeline",
-      "title": "Blackbox probes (HTTP / ICMP / DNS)",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 7,
-        "w": 24,
-        "h": 9
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "max by (instance) (probe_success)",
-          "refId": "A",
-          "legendFormat": "{{instance}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "#FF5555",
-                "value": null
-              },
-              {
-                "color": "#00AA00",
-                "value": 1
-              }
-            ]
-          },
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "DOWN",
-                  "color": "#FF5555"
-                },
-                "1": {
-                  "text": "UP",
-                  "color": "#00AA00"
-                }
-              }
-            }
-          ],
-          "custom": {
-            "fillOpacity": 80,
-            "lineWidth": 0
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "showValue": "never",
-        "mergeValues": true,
-        "rowHeight": 0.8,
-        "alignValue": "left",
-        "legend": {
-          "showLegend": false
-        },
-        "tooltip": {
-          "mode": "single"
-        }
-      }
-    },
-    {
-      "id": 10,
-      "type": "stat",
-      "title": "tasks.greenbean.org cert",
-      "description": "Time until the public TLS certificate expires (blackbox probe).",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 16,
-        "w": 5,
-        "h": 7
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "min(probe_ssl_earliest_cert_expiry{exposure=\"public\"}) - time()",
-          "refId": "A",
-          "instant": true,
-          "range": false
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "dtdurations",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "#FF5555",
-                "value": null
-              },
-              {
-                "color": "#FFFF55",
-                "value": 604800
-              },
-              {
-                "color": "#55FF55",
-                "value": 1814400
-              }
-            ]
-          },
-          "mappings": [],
-          "color": {
-            "mode": "thresholds"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "wideLayout": true,
-        "textMode": "value",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
-      }
-    },
-    {
-      "id": 11,
-      "type": "timeseries",
-      "title": "DNS lookup time per Pi-hole",
-      "description": "How long each Pi-hole takes to answer the local-record probe.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 5,
-        "y": 16,
-        "w": 19,
-        "h": 7
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "probe_duration_seconds{job=\"blackbox_dns\"}",
-          "refId": "A",
-          "legendFormat": "{{instance}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "color": {
-            "mode": "palette-classic-by-name"
-          },
-          "custom": {
-            "lineWidth": 2,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": true,
-            "gradientMode": "opacity"
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "10.79.10.250"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Pi-hole primary (.250)"
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#00AAAA"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "10.79.10.249"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Pi-hole secondary (.249)"
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#AA55FF"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 12,
-      "type": "row",
-      "title": "Edge & power",
-      "collapsed": false,
-      "gridPos": {
-        "x": 0,
-        "y": 23,
-        "w": 24,
-        "h": 1
-      },
-      "panels": []
-    },
-    {
-      "id": 13,
       "type": "timeseries",
       "title": "OPNsense WAN throughput",
       "description": "vtnet1 = WAN on the OPNsense VM.",
@@ -705,7 +452,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 24,
+        "y": 7,
         "w": 12,
         "h": 7
       },
@@ -789,7 +536,7 @@
       }
     },
     {
-      "id": 14,
+      "id": 10,
       "type": "timeseries",
       "title": "UPS draw (approx)",
       "description": "Load % x rated watts. Load comes in 1% steps: 10 W on the CyberPowers, 6 W on the APC.",
@@ -799,7 +546,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 24,
+        "y": 7,
         "w": 6,
         "h": 7
       },
@@ -890,7 +637,7 @@
       }
     },
     {
-      "id": 15,
+      "id": 11,
       "type": "timeseries",
       "title": "UPS input voltage",
       "description": "Mains voltage seen by the UPS. Dips = brownouts / sags.",
@@ -900,7 +647,7 @@
       },
       "gridPos": {
         "x": 18,
-        "y": 24,
+        "y": 7,
         "w": 6,
         "h": 7
       },
@@ -991,20 +738,20 @@
       }
     },
     {
-      "id": 16,
+      "id": 12,
       "type": "row",
       "title": "UPS",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 31,
+        "y": 14,
         "w": 24,
         "h": 1
       },
       "panels": []
     },
     {
-      "id": 17,
+      "id": 13,
       "type": "stat",
       "title": "Office APC",
       "description": "Powers: wu, ODROID-C5, XU4, Mac mini, CRS310 + ONT, TL-SG108",
@@ -1014,7 +761,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 32,
+        "y": 15,
         "w": 6,
         "h": 3
       },
@@ -1092,7 +839,7 @@
       }
     },
     {
-      "id": 18,
+      "id": 14,
       "type": "stat",
       "title": "Battery",
       "description": "",
@@ -1102,7 +849,7 @@
       },
       "gridPos": {
         "x": 6,
-        "y": 32,
+        "y": 15,
         "w": 4,
         "h": 3
       },
@@ -1171,7 +918,7 @@
       }
     },
     {
-      "id": 19,
+      "id": 15,
       "type": "stat",
       "title": "Runtime",
       "description": "Estimated time on battery at the current load.",
@@ -1181,7 +928,7 @@
       },
       "gridPos": {
         "x": 10,
-        "y": 32,
+        "y": 15,
         "w": 5,
         "h": 3
       },
@@ -1250,7 +997,7 @@
       }
     },
     {
-      "id": 20,
+      "id": 16,
       "type": "stat",
       "title": "Load",
       "description": "",
@@ -1260,7 +1007,7 @@
       },
       "gridPos": {
         "x": 15,
-        "y": 32,
+        "y": 15,
         "w": 4,
         "h": 3
       },
@@ -1329,7 +1076,7 @@
       }
     },
     {
-      "id": 21,
+      "id": 17,
       "type": "stat",
       "title": "Draw (approx)",
       "description": "Load x 600 W rating. Load is reported in 1% steps.",
@@ -1339,7 +1086,7 @@
       },
       "gridPos": {
         "x": 19,
-        "y": 32,
+        "y": 15,
         "w": 5,
         "h": 3
       },
@@ -1400,7 +1147,7 @@
       }
     },
     {
-      "id": 22,
+      "id": 18,
       "type": "stat",
       "title": "Office CyberPower",
       "description": "Powers: garrett, bullock",
@@ -1410,7 +1157,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 35,
+        "y": 18,
         "w": 6,
         "h": 3
       },
@@ -1488,7 +1235,7 @@
       }
     },
     {
-      "id": 23,
+      "id": 19,
       "type": "stat",
       "title": "Battery",
       "description": "",
@@ -1498,7 +1245,7 @@
       },
       "gridPos": {
         "x": 6,
-        "y": 35,
+        "y": 18,
         "w": 4,
         "h": 3
       },
@@ -1567,7 +1314,7 @@
       }
     },
     {
-      "id": 24,
+      "id": 20,
       "type": "stat",
       "title": "Runtime",
       "description": "Estimated time on battery at the current load.",
@@ -1577,7 +1324,7 @@
       },
       "gridPos": {
         "x": 10,
-        "y": 35,
+        "y": 18,
         "w": 5,
         "h": 3
       },
@@ -1646,7 +1393,7 @@
       }
     },
     {
-      "id": 25,
+      "id": 21,
       "type": "stat",
       "title": "Load",
       "description": "",
@@ -1656,7 +1403,7 @@
       },
       "gridPos": {
         "x": 15,
-        "y": 35,
+        "y": 18,
         "w": 4,
         "h": 3
       },
@@ -1725,7 +1472,7 @@
       }
     },
     {
-      "id": 26,
+      "id": 22,
       "type": "stat",
       "title": "Draw (approx)",
       "description": "Load x 1000 W rating. Load is reported in 1% steps.",
@@ -1735,7 +1482,7 @@
       },
       "gridPos": {
         "x": 19,
-        "y": 35,
+        "y": 18,
         "w": 5,
         "h": 3
       },
@@ -1796,7 +1543,7 @@
       }
     },
     {
-      "id": 27,
+      "id": 23,
       "type": "stat",
       "title": "Sunroom CyberPower",
       "description": "Powers: swearengen / TrueNAS, pi2b, TL-SG108E, EAP610, YoLink hub",
@@ -1806,7 +1553,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 38,
+        "y": 21,
         "w": 6,
         "h": 3
       },
@@ -1884,7 +1631,7 @@
       }
     },
     {
-      "id": 28,
+      "id": 24,
       "type": "stat",
       "title": "Battery",
       "description": "",
@@ -1894,7 +1641,7 @@
       },
       "gridPos": {
         "x": 6,
-        "y": 38,
+        "y": 21,
         "w": 4,
         "h": 3
       },
@@ -1963,7 +1710,7 @@
       }
     },
     {
-      "id": 29,
+      "id": 25,
       "type": "stat",
       "title": "Runtime",
       "description": "Estimated time on battery at the current load.",
@@ -1973,7 +1720,7 @@
       },
       "gridPos": {
         "x": 10,
-        "y": 38,
+        "y": 21,
         "w": 5,
         "h": 3
       },
@@ -2042,7 +1789,7 @@
       }
     },
     {
-      "id": 30,
+      "id": 26,
       "type": "stat",
       "title": "Load",
       "description": "",
@@ -2052,7 +1799,7 @@
       },
       "gridPos": {
         "x": 15,
-        "y": 38,
+        "y": 21,
         "w": 4,
         "h": 3
       },
@@ -2121,7 +1868,7 @@
       }
     },
     {
-      "id": 31,
+      "id": 27,
       "type": "stat",
       "title": "Draw (approx)",
       "description": "Load x 1000 W rating. Load is reported in 1% steps.",
@@ -2131,7 +1878,7 @@
       },
       "gridPos": {
         "x": 19,
-        "y": 38,
+        "y": 21,
         "w": 5,
         "h": 3
       },
@@ -2192,20 +1939,20 @@
       }
     },
     {
-      "id": 32,
+      "id": 28,
       "type": "row",
       "title": "Temperatures",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 41,
+        "y": 24,
         "w": 24,
         "h": 1
       },
       "panels": []
     },
     {
-      "id": 33,
+      "id": 29,
       "type": "stat",
       "title": "swearengen",
       "description": "CPU temperature, hottest sensor.",
@@ -2215,7 +1962,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 42,
+        "y": 25,
         "w": 6,
         "h": 3
       },
@@ -2284,7 +2031,7 @@
       }
     },
     {
-      "id": 34,
+      "id": 30,
       "type": "stat",
       "title": "garrett",
       "description": "CPU temperature, hottest sensor.",
@@ -2294,7 +2041,7 @@
       },
       "gridPos": {
         "x": 6,
-        "y": 42,
+        "y": 25,
         "w": 6,
         "h": 3
       },
@@ -2363,7 +2110,7 @@
       }
     },
     {
-      "id": 35,
+      "id": 31,
       "type": "stat",
       "title": "wu",
       "description": "CPU temperature, hottest sensor.",
@@ -2373,7 +2120,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 42,
+        "y": 25,
         "w": 6,
         "h": 3
       },
@@ -2442,7 +2189,7 @@
       }
     },
     {
-      "id": 36,
+      "id": 32,
       "type": "stat",
       "title": "dority",
       "description": "CPU temperature, hottest sensor.",
@@ -2452,7 +2199,7 @@
       },
       "gridPos": {
         "x": 18,
-        "y": 42,
+        "y": 25,
         "w": 6,
         "h": 3
       },
@@ -2521,7 +2268,7 @@
       }
     },
     {
-      "id": 37,
+      "id": 33,
       "type": "stat",
       "title": "pi2b",
       "description": "CPU temperature, hottest sensor.",
@@ -2531,7 +2278,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 45,
+        "y": 28,
         "w": 4,
         "h": 3
       },
@@ -2600,7 +2347,7 @@
       }
     },
     {
-      "id": 38,
+      "id": 34,
       "type": "stat",
       "title": "odroidxu4",
       "description": "CPU temperature, hottest sensor.",
@@ -2610,7 +2357,7 @@
       },
       "gridPos": {
         "x": 4,
-        "y": 45,
+        "y": 28,
         "w": 4,
         "h": 3
       },
@@ -2679,7 +2426,7 @@
       }
     },
     {
-      "id": 39,
+      "id": 35,
       "type": "stat",
       "title": "odroidc5",
       "description": "CPU temperature, hottest sensor.",
@@ -2689,7 +2436,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 45,
+        "y": 28,
         "w": 4,
         "h": 3
       },
@@ -2758,7 +2505,7 @@
       }
     },
     {
-      "id": 40,
+      "id": 36,
       "type": "stat",
       "title": "mac-mini-m4",
       "description": "CPU temperature, hottest sensor.",
@@ -2768,7 +2515,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 45,
+        "y": 28,
         "w": 4,
         "h": 3
       },
@@ -2837,7 +2584,7 @@
       }
     },
     {
-      "id": 41,
+      "id": 37,
       "type": "stat",
       "title": "tank drives",
       "description": "Hottest of the four 10 TB drives.",
@@ -2847,7 +2594,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 45,
+        "y": 28,
         "w": 4,
         "h": 3
       },
@@ -2916,7 +2663,7 @@
       }
     },
     {
-      "id": 42,
+      "id": 38,
       "type": "stat",
       "title": "NVMe",
       "description": "Hottest NVMe drive in the Proxmox hosts.",
@@ -2926,7 +2673,7 @@
       },
       "gridPos": {
         "x": 20,
-        "y": 45,
+        "y": 28,
         "w": 4,
         "h": 3
       },
@@ -2995,7 +2742,7 @@
       }
     },
     {
-      "id": 43,
+      "id": 39,
       "type": "state-timeline",
       "title": "CPU temperature",
       "datasource": {
@@ -3005,7 +2752,7 @@
       "description": "Hottest CPU sensor per machine. Darker = cooler; yellow from 75 C, red from 85 C.",
       "gridPos": {
         "x": 0,
-        "y": 48,
+        "y": 31,
         "w": 12,
         "h": 8
       },
@@ -3079,7 +2826,7 @@
       }
     },
     {
-      "id": 44,
+      "id": 40,
       "type": "timeseries",
       "title": "Drive temperature",
       "description": "Hottest tank drive, and the NVMe drive in each Proxmox host.",
@@ -3089,7 +2836,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 48,
+        "y": 31,
         "w": 12,
         "h": 8
       },
@@ -3241,20 +2988,20 @@
       }
     },
     {
-      "id": 45,
+      "id": 41,
       "type": "row",
       "title": "Backups & storage",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 56,
+        "y": 39,
         "w": 24,
         "h": 1
       },
       "panels": []
     },
     {
-      "id": 46,
+      "id": 42,
       "type": "stat",
       "title": "Last backup",
       "description": "Time since the last SUCCESSFUL nightly restic backup (TrueNAS cron 00:00).",
@@ -3264,7 +3011,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 57,
+        "y": 40,
         "w": 4,
         "h": 3
       },
@@ -3329,7 +3076,7 @@
       }
     },
     {
-      "id": 47,
+      "id": 43,
       "type": "stat",
       "title": "Last check",
       "description": "Time since the last successful restic check --read-data (Sundays 03:00).",
@@ -3339,7 +3086,7 @@
       },
       "gridPos": {
         "x": 4,
-        "y": 57,
+        "y": 40,
         "w": 4,
         "h": 3
       },
@@ -3404,7 +3151,7 @@
       }
     },
     {
-      "id": 48,
+      "id": 44,
       "type": "stat",
       "title": "Backup duration",
       "description": "Wall-clock time of the last backup run, success or not.",
@@ -3414,7 +3161,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 57,
+        "y": 40,
         "w": 4,
         "h": 3
       },
@@ -3475,7 +3222,7 @@
       }
     },
     {
-      "id": 49,
+      "id": 45,
       "type": "stat",
       "title": "Prune",
       "description": "Exit code of the last restic forget --prune. The backup script exits 0 even if this fails.",
@@ -3485,7 +3232,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 57,
+        "y": 40,
         "w": 4,
         "h": 3
       },
@@ -3570,7 +3317,7 @@
       }
     },
     {
-      "id": 50,
+      "id": 46,
       "type": "stat",
       "title": "tank pool",
       "description": "",
@@ -3580,7 +3327,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 57,
+        "y": 40,
         "w": 4,
         "h": 3
       },
@@ -3658,7 +3405,7 @@
       }
     },
     {
-      "id": 51,
+      "id": 47,
       "type": "stat",
       "title": "Backup repo disk",
       "description": "Root disk on kk1, where the restic repository lives (it filled on 2026-12-03).",
@@ -3668,7 +3415,7 @@
       },
       "gridPos": {
         "x": 20,
-        "y": 57,
+        "y": 40,
         "w": 4,
         "h": 3
       },
@@ -3735,20 +3482,20 @@
       }
     },
     {
-      "id": 52,
+      "id": 48,
       "type": "row",
       "title": "Hosts",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 60,
+        "y": 43,
         "w": 24,
         "h": 1
       },
       "panels": []
     },
     {
-      "id": 53,
+      "id": 49,
       "type": "table",
       "title": "Physical hosts",
       "datasource": {
@@ -3758,7 +3505,7 @@
       "description": "Physical machines running node_exporter. Click a host for its Node Exporter Full dashboard.",
       "gridPos": {
         "x": 0,
-        "y": 61,
+        "y": 44,
         "w": 24,
         "h": 11
       },
@@ -4198,7 +3945,7 @@
       }
     },
     {
-      "id": 54,
+      "id": 50,
       "type": "table",
       "title": "VMs, containers and cloud (from inside the guest)",
       "datasource": {
@@ -4208,7 +3955,7 @@
       "description": "Everything else running node_exporter. Load in a container (farnum, ns1, ns2) can be its Proxmox host's. Click a host for its Node Exporter Full dashboard.",
       "gridPos": {
         "x": 0,
-        "y": 72,
+        "y": 55,
         "w": 24,
         "h": 18
       },
@@ -4648,20 +4395,20 @@
       }
     },
     {
-      "id": 55,
+      "id": 51,
       "type": "row",
       "title": "Proxmox guests",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 90,
+        "y": 73,
         "w": 24,
         "h": 1
       },
       "panels": []
     },
     {
-      "id": 56,
+      "id": 52,
       "type": "table",
       "title": "Guests on swearengen, wu, dority and garrett",
       "datasource": {
@@ -4670,7 +4417,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 91,
+        "y": 74,
         "w": 24,
         "h": 44
       },
@@ -4976,7 +4723,7 @@
       }
     },
     {
-      "id": 57,
+      "id": 53,
       "type": "bargauge",
       "title": "Proxmox storage used",
       "datasource": {
@@ -4986,7 +4733,7 @@
       "description": "Every storage on every Proxmox host, from the PVE API.",
       "gridPos": {
         "x": 0,
-        "y": 135,
+        "y": 118,
         "w": 24,
         "h": 7
       },
@@ -5055,7 +4802,7 @@
       }
     },
     {
-      "id": 58,
+      "id": 54,
       "type": "table",
       "title": "Filesystems filling up (30-day forecast)",
       "datasource": {
@@ -5065,7 +4812,7 @@
       "description": "Filesystems whose free space, at the last 24h's rate, runs out within 30 days. Empty is good.",
       "gridPos": {
         "x": 0,
-        "y": 142,
+        "y": 125,
         "w": 24,
         "h": 6
       },
@@ -5170,20 +4917,20 @@
       }
     },
     {
-      "id": 59,
+      "id": 55,
       "type": "row",
       "title": "Trends",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 148,
+        "y": 131,
         "w": 24,
         "h": 1
       },
       "panels": []
     },
     {
-      "id": 60,
+      "id": 56,
       "type": "state-timeline",
       "title": "CPU busy per host",
       "datasource": {
@@ -5193,7 +4940,7 @@
       "description": "Each row is a host; colour is CPU busy %. Blue = idle, cyan = working, yellow/red = hot.",
       "gridPos": {
         "x": 0,
-        "y": 149,
+        "y": 132,
         "w": 24,
         "h": 11
       },
@@ -5261,6 +5008,259 @@
         },
         "tooltip": {
           "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 57,
+      "type": "row",
+      "title": "Service probes",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 143,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 58,
+      "type": "state-timeline",
+      "title": "Blackbox probes (HTTP / ICMP / DNS)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 144,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(max by (instance) (probe_success{role!=\"skep\",instance!~\"https://tasks[.]greenbean[.]org\"}), \"name\", \"$1\", \"instance\", \"(.*)\"), \"name\", \"Tasks (public)\", \"instance\", \"https://tasks[.]greenbean[.]org\"), \"name\", \"Wiki\", \"instance\", \"http://wiki[.]greenbean[.]org/xwiki/bin/login/XWiki/XWikiLogin\"), \"name\", \"NetBox\", \"instance\", \"http://10[.]79[.]20[.]111:8000/login/\"), \"name\", \"Plex\", \"instance\", \"http://10[.]79[.]20[.]110:32400/identity\"), \"name\", \"Home Assistant\", \"instance\", \"http://10[.]79[.]20[.]30:8123\"), \"name\", \"Uptime Kuma\", \"instance\", \"http://10[.]79[.]20[.]111:3001\"), \"name\", \"Pi-hole primary\", \"instance\", \"10[.]79[.]10[.]250\"), \"name\", \"Pi-hole secondary\", \"instance\", \"10[.]79[.]10[.]249\"), \"name\", \"DNS ns1\", \"instance\", \"10[.]79[.]10[.]53\"), \"name\", \"DNS ns2\", \"instance\", \"10[.]79[.]10[.]54\"), \"name\", \"CRS310 core switch\", \"instance\", \"10[.]79[.]10[.]2\"), \"name\", \"EAP610 access point\", \"instance\", \"10[.]79[.]10[.]3\"), \"name\", \"TL-SG108E switch\", \"instance\", \"10[.]79[.]10[.]6\"), \"name\", \"nuttal (ping)\", \"instance\", \"10[.]79[.]20[.]30\")",
+          "refId": "A",
+          "legendFormat": "{{name}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#FF5555",
+                "value": null
+              },
+              {
+                "color": "#00AA00",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "#FF5555"
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "#00AA00"
+                }
+              }
+            }
+          ],
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showValue": "never",
+        "mergeValues": true,
+        "rowHeight": 0.8,
+        "alignValue": "left",
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 59,
+      "type": "stat",
+      "title": "tasks.greenbean.org cert",
+      "description": "Time until the public TLS certificate expires (blackbox probe).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 153,
+        "w": 5,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "min(probe_ssl_earliest_cert_expiry{exposure=\"public\"}) - time()",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dtdurations",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#FF5555",
+                "value": null
+              },
+              {
+                "color": "#FFFF55",
+                "value": 604800
+              },
+              {
+                "color": "#55FF55",
+                "value": 1814400
+              }
+            ]
+          },
+          "mappings": [],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 60,
+      "type": "timeseries",
+      "title": "DNS lookup time per Pi-hole",
+      "description": "How long each Pi-hole takes to answer the local-record probe.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 5,
+        "y": 153,
+        "w": 19,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "probe_duration_seconds{job=\"blackbox_dns\"}",
+          "refId": "A",
+          "legendFormat": "{{instance}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": true,
+            "gradientMode": "opacity"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "10.79.10.250"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Pi-hole primary (.250)"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00AAAA"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "10.79.10.249"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Pi-hole secondary (.249)"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#AA55FF"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
         }
       }
     }

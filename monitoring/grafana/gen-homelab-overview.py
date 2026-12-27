@@ -86,35 +86,6 @@ panels += [
                                                  "1": {"text": "ON BATTERY", "color": RED}}}]),
 ]
 y += 6
-# ---- Probes ----------------------------------------------------------------
-panels.append(row("Service probes", y)); y += 1
-panels.append({
-    "id": nid(), "type": "state-timeline", "title": "Blackbox probes (HTTP / ICMP / DNS)", "datasource": DS,
-    "gridPos": {"x": 0, "y": y, "w": 24, "h": 9},
-    "targets": [tgt('max by (instance) (probe_success)', "A", legend="{{instance}}")],
-    "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "thresholds": thr((None, RED), (1, A["green"])),
-        "mappings": [{"type": "value", "options": {"0": {"text": "DOWN", "color": RED}, "1": {"text": "UP", "color": A["green"]}}}],
-        "custom": {"fillOpacity": 80, "lineWidth": 0}}, "overrides": []},
-    "options": {"showValue": "never", "mergeValues": True, "rowHeight": 0.8, "alignValue": "left",
-                "legend": {"showLegend": False}, "tooltip": {"mode": "single"}},
-})
-y += 9
-panels.append(stat("tasks.greenbean.org cert", 'min(probe_ssl_earliest_cert_expiry{exposure="public"}) - time()', 0, y, w=5, h=7,
-                   unit="dtdurations", thresholds=thr((None, A["bred"]), (7 * 86400, A["yellow"]), (21 * 86400, A["bgreen"])),
-                   desc="Time until the public TLS certificate expires (blackbox probe)."))
-dns = ts("DNS lookup time per Pi-hole", [tgt('probe_duration_seconds{job="blackbox_dns"}', "A", legend="{{instance}}")],
-         None, 5, 19, "s", desc="How long each Pi-hole takes to answer the local-record probe.")
-dns["gridPos"]["h"] = 7
-dns["fieldConfig"]["defaults"]["custom"].update({"fillOpacity": 10, "gradientMode": "opacity"})
-dns["fieldConfig"]["overrides"] = [
-    {"matcher": {"id": "byName", "options": "10.79.10.250"}, "properties": [
-        {"id": "displayName", "value": "Pi-hole primary (.250)"}, {"id": "color", "value": {"mode": "fixed", "fixedColor": A["cyan"]}}]},
-    {"matcher": {"id": "byName", "options": "10.79.10.249"}, "properties": [
-        {"id": "displayName", "value": "Pi-hole secondary (.249)"}, {"id": "color", "value": {"mode": "fixed", "fixedColor": A["purple"]}}]},
-]
-panels.append(dns)
-y += 7
-
 panels.append(row("Edge & power", y)); y += 1
 wan = ts("OPNsense WAN throughput",
        [tgt('8 * rate(node_network_receive_bytes_total{instance="opnsense",device="vtnet1"}[$__rate_interval])', "A", legend="Download"),
@@ -420,8 +391,58 @@ panels.append({
 })
 y += 11
 
+# Readable row names for the probe timeline. A target missing here shows its address.
+PROBE_NAMES = {
+    "https://tasks.greenbean.org": "Tasks (public)",
+    "http://wiki.greenbean.org/xwiki/bin/login/XWiki/XWikiLogin": "Wiki",
+    "http://10.79.20.111:8000/login/": "NetBox",
+    "http://10.79.20.110:32400/identity": "Plex",
+    "http://10.79.20.30:8123": "Home Assistant",
+    "http://10.79.20.111:3001": "Uptime Kuma",
+    "10.79.10.250": "Pi-hole primary",
+    "10.79.10.249": "Pi-hole secondary",
+    "10.79.10.53": "DNS ns1",
+    "10.79.10.54": "DNS ns2",
+    "10.79.10.2": "CRS310 core switch",
+    "10.79.10.3": "EAP610 access point",
+    "10.79.10.6": "TL-SG108E switch",
+    "10.79.20.30": "nuttal (ping)",
+}
+probe_expr = f'label_replace(max by (instance) (probe_success{{{EXPECTED_UP}}}), "name", "$1", "instance", "(.*)")'
+for address, name in PROBE_NAMES.items():
+    pattern = address.replace(".", "[.]")
+    probe_expr = f'label_replace({probe_expr}, "name", "{name}", "instance", "{pattern}")'
+# ---- Probes ----------------------------------------------------------------
+panels.append(row("Service probes", y)); y += 1
+panels.append({
+    "id": nid(), "type": "state-timeline", "title": "Blackbox probes (HTTP / ICMP / DNS)", "datasource": DS,
+    "gridPos": {"x": 0, "y": y, "w": 24, "h": 9},
+    "targets": [tgt(probe_expr, "A", legend="{{name}}")],
+    "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "thresholds": thr((None, RED), (1, A["green"])),
+        "mappings": [{"type": "value", "options": {"0": {"text": "DOWN", "color": RED}, "1": {"text": "UP", "color": A["green"]}}}],
+        "custom": {"fillOpacity": 80, "lineWidth": 0}}, "overrides": []},
+    "options": {"showValue": "never", "mergeValues": True, "rowHeight": 0.8, "alignValue": "left",
+                "legend": {"showLegend": False}, "tooltip": {"mode": "single"}},
+})
+y += 9
+panels.append(stat("tasks.greenbean.org cert", 'min(probe_ssl_earliest_cert_expiry{exposure="public"}) - time()', 0, y, w=5, h=7,
+                   unit="dtdurations", thresholds=thr((None, A["bred"]), (7 * 86400, A["yellow"]), (21 * 86400, A["bgreen"])),
+                   desc="Time until the public TLS certificate expires (blackbox probe)."))
+dns = ts("DNS lookup time per Pi-hole", [tgt('probe_duration_seconds{job="blackbox_dns"}', "A", legend="{{instance}}")],
+         None, 5, 19, "s", desc="How long each Pi-hole takes to answer the local-record probe.")
+dns["gridPos"]["h"] = 7
+dns["fieldConfig"]["defaults"]["custom"].update({"fillOpacity": 10, "gradientMode": "opacity"})
+dns["fieldConfig"]["overrides"] = [
+    {"matcher": {"id": "byName", "options": "10.79.10.250"}, "properties": [
+        {"id": "displayName", "value": "Pi-hole primary (.250)"}, {"id": "color", "value": {"mode": "fixed", "fixedColor": A["cyan"]}}]},
+    {"matcher": {"id": "byName", "options": "10.79.10.249"}, "properties": [
+        {"id": "displayName", "value": "Pi-hole secondary (.249)"}, {"id": "color", "value": {"mode": "fixed", "fixedColor": A["purple"]}}]},
+]
+panels.append(dns)
+y += 7
+
 dash = {"uid": "homelab-overview", "title": "Homelab Overview", "tags": ["homelab", "fleet"],
-        "timezone": "browser", "refresh": "30s", "time": {"from": "now-6h", "to": "now"},
+        "timezone": "browser", "refresh": "30s", "time": {"from": "now-24h", "to": "now"},
         "schemaVersion": 39, "version": 1, "editable": True, "graphTooltip": 1,
         "panels": panels, "templating": {"list": []}, "annotations": {"list": []}}
 import sys
