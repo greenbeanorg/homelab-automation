@@ -1,0 +1,16 @@
+---
+# Read-only checks of the restored test wiki. Run after xwiki.yml.
+#   ansible-playbook -i xwiki/inventory.yml xwiki-check.yml
+- name: Check the rebuilt wiki
+  hosts: xwiki_test
+  become: true
+  tasks:
+    - name: Check that this is the test VM
+      ansible.builtin.include_role:
+        name: xwiki
+        tasks_from: guard
+
+    - name: Run the checks
+      ansible.builtin.include_role:
+        name: xwiki
+        tasks_from: check

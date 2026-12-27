@@ -1,0 +1,63 @@
+---
+# The only place Tomcat is started or enabled, and only over restored data.
+- name: Check for both restore markers
+  ansible.builtin.stat:
+    path: "/etc/xwiki-restore-{{ item }}.json"
+  loop: [db, data]
+  register: xwiki_restored
+
+- name: Start XWiki on the restored data
+  when: xwiki_restored.results | map(attribute='stat.exists') is all
+  block:
+    - name: Count the documents
+      ansible.builtin.command: psql -d xwiki -Atc 'select count(*) from xwikidoc'
+      become: true
+      become_user: postgres
+      register: xwiki_documents
+      changed_when: false
+      check_mode: false
+      failed_when: xwiki_documents.rc != 0 or xwiki_documents.stdout | int == 0
+
+    # The copy holds the live wiki's settings. It must not send mail.
+    - name: Read the restored mail server setting
+      ansible.builtin.command:
+        argv:
+          - psql
+          - -d
+          - xwiki
+          - -Atc
+          - >-
+            select s.xws_value from xwikiobjects o join xwikistrings s on s.xws_id = o.xwo_id
+            where o.xwo_classname = 'Mail.SendMailConfigClass' and s.xws_name = 'host'
+      become: true
+      become_user: postgres
+      register: xwiki_mail_host
+      changed_when: false
+      check_mode: false
+
+    - name: Check that the copy cannot send mail through another server
+      ansible.builtin.assert:
+        that:
+          - xwiki_mail_host.stdout_lines | map('trim') | difference(['', 'localhost', '127.0.0.1']) | length == 0
+        fail_msg: "The restored wiki would send mail through {{ xwiki_mail_host.stdout }}. Tomcat stays stopped."
+        quiet: true
+
+    - name: Start Tomcat
+      ansible.builtin.systemd_service:
+        name: tomcat
+        enabled: true
+        state: started
+
+    - name: Wait for XWiki to show the login page
+      ansible.builtin.uri:
+        url: "http://{{ xwiki_address }}/xwiki/bin/login/XWiki/XWikiLogin"
+        status_code: [200, 401]
+        follow_redirects: none
+        return_content: true
+        timeout: 60
+      register: xwiki_login_page
+      until: >-
+        xwiki_login_page.status in [200, 401] and
+        'j_username' in xwiki_login_page.content | default('')
+      retries: 60
+      delay: 5

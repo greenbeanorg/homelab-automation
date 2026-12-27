@@ -1,6 +1,6 @@
 ---
-# Tomcat is deliberately never started or enabled here. Started on an empty
-# database, XWiki creates its own tables and gets in the restore's way.
+# Tomcat is deliberately not started or enabled here, only in start.yml after
+# the restore. Started on an empty database, XWiki creates its own tables.
 - name: Set Tomcat's Java options
   ansible.builtin.copy:
     dest: /etc/sysconfig/tomcat

@@ -1,6 +1,8 @@
 ---
 # XWiki on the rebuild test VM (WIKI-REBUILD-2026-12.md in homelab-docs).
 #   ansible-playbook -i xwiki/inventory.yml xwiki.yml
+# It restores the live wiki's last backup from the NAS. Then check it:
+#   ansible-playbook -i xwiki/inventory.yml xwiki-check.yml
 # Before "terraform destroy", run xwiki-unregister.yml.
 # --check only works after the first real run: before it, nothing is installed.
 - name: Build the wiki test server

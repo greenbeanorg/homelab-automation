@@ -58,3 +58,9 @@
 
 - name: Set up nginx and the firewall
   ansible.builtin.import_tasks: web.yml
+
+- name: Restore the database and data directory
+  ansible.builtin.import_tasks: restore.yml
+
+- name: Start Tomcat
+  ansible.builtin.import_tasks: start.yml
