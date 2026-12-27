@@ -3,6 +3,8 @@
 # dns/extra-hosts.yml (hosts tagged `monitor: [node]`); labels from the monitor_role
 # and monitor_os vars. Edit those, then run monitoring/gen-targets.py.
 # Prometheus (file_sd) picks up a changed file live; deploy with `git pull` on adams.
+- targets: ["10.79.30.60:9100"]
+  labels: { instance: mac-mini-m4, role: desktop, os: macos }
 - targets: ["10.79.20.80:9100"]
   labels: { instance: merrick, role: dev }
 - targets: ["10.79.10.53:9100"]
