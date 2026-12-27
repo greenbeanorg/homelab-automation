@@ -41,7 +41,7 @@ def fit_h(rows):
     px = rows * 36 + 36 + 48
     return max(4, -(-(px + 8) // 38))
 
-PHYS_ROWS = 8      # 7 physical machines + 1 headroom — bump when you add one (and add it to TEMP_HOSTS)
+PHYS_ROWS = 9      # 8 physical machines + 1 headroom
 VIRT_ROWS = 16     # 14 VMs / containers / cloud hosts with node_exporter + 2 headroom — bump when you add one
 GUEST_ROWS = 43    # 32 guests on 2026-12-10 + 5 headroom + 6 for old copies while guests move to dority — bump when you add guests
 
@@ -163,8 +163,8 @@ HDD_TEMP = 'max by (instance) (node_hwmon_temp_celsius{instance="truenas",chip=~
 NVME_TEMP = 'max by (instance) (node_hwmon_temp_celsius{instance!~"farnum|ns1|ns2",chip=~"nvme_.*",sensor="temp1"})'
 TEMP_HOSTS = [("swearengen", A["cyan"]), ("garrett", A["purple"]), ("wu", A["lgray"]), ("dority", A["yellow"]),
               ("pi2b", A["bblue"]), ("odroidxu4", A["green"]), ("odroidc5", "#AA5500")]
-# Every physical machine is in TEMP_HOSTS, so it also decides which host table a target lands in.
-PHYSICAL = "|".join(h for h, _ in TEMP_HOSTS)
+# TEMP_HOSTS plus the Mac (no temp sensors) decides which host table a target lands in.
+PHYSICAL = "|".join([h for h, _ in TEMP_HOSTS] + ["mac-mini-m4"])
 # Two rows: the four Proxmox hosts, then the small boards and the drives.
 for i, (h, _) in enumerate(TEMP_HOSTS):
     if i == 4: y += 3
