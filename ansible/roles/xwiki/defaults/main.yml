@@ -13,5 +13,19 @@ xwiki_webapp_dir: /var/lib/tomcat/webapps/xwiki
 xwiki_data_dir: /var/lib/xwiki/data
 xwiki_java_opts: -Xms512m -Xmx1536m -Djava.awt.headless=true -Dfile.encoding=UTF-8
 
+# The backup of the live wiki, read from the NAS by the control node.
+xwiki_backup_source: aba@10.79.20.20
+xwiki_backup_dir: /mnt/tank/storage/important/backup/GREENBEAN.ORG/cochran
+# Empty means the newest. Set to a weekday, such as sat, to choose another.
+xwiki_backup_day: ""
+xwiki_backup_max_age_hours: 48
+xwiki_restore_dir: /var/cache/xwiki-restore
+
+# A view-only user that exists in the live wiki, so also in its backup.
+xwiki_check_user: rebuild_check
+xwiki_check_path: /xwiki/bin/view/Operations/Services/DNS/Operations/
+xwiki_check_document: Operations.Services.DNS.Operations.WebHome
+
 # These come from group_vars/all/secrets.yml:
-#   rhsm_org_id, rhsm_activation_key, xwiki_db_password (64 hex characters)
+#   rhsm_org_id, rhsm_activation_key, xwiki_db_password (64 hex characters),
+#   wiki_check_password (only for xwiki-check.yml)

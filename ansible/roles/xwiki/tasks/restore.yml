@@ -1,0 +1,254 @@
+---
+# Each half has a marker naming the backup it came from. A half with a matching
+# marker is skipped. Without one it is emptied and redone, so a failed run can
+# simply be repeated.
+- name: Look for restore markers
+  ansible.builtin.find:
+    paths: /etc
+    patterns: xwiki-restore-*.json
+  register: xwiki_marker_files
+
+- name: Read the restore markers
+  ansible.builtin.slurp:
+    src: "{{ item.path }}"
+  loop: "{{ xwiki_marker_files.files }}"
+  loop_control:
+    label: "{{ item.path }}"
+  register: xwiki_markers_read
+
+- name: Note what is already restored
+  ansible.builtin.set_fact:
+    xwiki_db_marker: >-
+      {{ xwiki_markers_read.results | selectattr('source', 'search', '-db\.json$')
+      | map(attribute='content') | map('b64decode') | map('from_json') | first | default({}) }}
+    xwiki_data_marker: >-
+      {{ xwiki_markers_read.results | selectattr('source', 'search', '-data\.json$')
+      | map(attribute='content') | map('b64decode') | map('from_json') | first | default({}) }}
+
+- name: Restore from the backup
+  when:
+    - not ansible_check_mode
+    - not (xwiki_db_marker and xwiki_data_marker)
+  block:
+    - name: Read the service states
+      ansible.builtin.service_facts:
+
+    - name: Check that Tomcat is stopped
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['services']['tomcat.service']['state'] | default('') != 'running'
+        fail_msg: Tomcat is running on data that isn't restored. Stop it, then run again.
+        quiet: true
+
+    - name: List the backups on the NAS
+      ansible.builtin.command:
+        argv:
+          - ssh
+          - -n
+          - -o
+          - BatchMode=yes
+          - "{{ xwiki_backup_source }}"
+          - cd {{ xwiki_backup_dir | quote }} && stat -c '%Y %s %n' cochran-files-*.tar cochran-xwiki-*.dump
+      delegate_to: localhost
+      become: false
+      register: xwiki_backup_listing
+      changed_when: false
+
+    - name: Choose the backup
+      ansible.builtin.command:
+        argv:
+          - python3
+          - "{{ role_path }}/files/pick_backup.py"
+          - --day={{ xwiki_backup_day }}
+          - --max-age-hours={{ xwiki_backup_max_age_hours }}
+          - --previous={{ xwiki_db_marker.backup | default(none) | to_json }}
+        stdin: "{{ xwiki_backup_listing.stdout }}"
+      delegate_to: localhost
+      become: false
+      register: xwiki_backup_choice
+      changed_when: false
+
+    - name: Note the chosen backup
+      ansible.builtin.set_fact:
+        xwiki_backup: "{{ xwiki_backup_choice.stdout | from_json }}"
+
+    - name: Show the chosen backup
+      ansible.builtin.debug:
+        msg: >-
+          Restoring {{ xwiki_backup.files_name }} and {{ xwiki_backup.dump_name }}, written
+          {{ '%Y-%m-%d %H:%M' | ansible.builtin.strftime(xwiki_backup.files_mtime) }}
+
+    - name: Create a private directory on the control node
+      ansible.builtin.tempfile:
+        state: directory
+        prefix: xwiki-restore-
+      delegate_to: localhost
+      become: false
+      register: xwiki_local_tmp
+      changed_when: false
+
+    - name: Create a private directory on the server
+      ansible.builtin.file:
+        path: "{{ xwiki_restore_dir }}/config"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Fetch the backup from the NAS
+      ansible.builtin.shell: >-
+        umask 077 &&
+        ssh -n -o BatchMode=yes {{ xwiki_backup_source | quote }}
+        cat {{ (xwiki_backup_dir ~ '/' ~ item) | quote }}
+        > {{ (xwiki_local_tmp.path ~ '/' ~ item) | quote }}
+      loop:
+        - "{{ xwiki_backup.files_name }}"
+        - "{{ xwiki_backup.dump_name }}"
+      delegate_to: localhost
+      become: false
+      changed_when: true
+
+    - name: Copy the backup to the server
+      ansible.builtin.copy:
+        src: "{{ xwiki_local_tmp.path }}/{{ item }}"
+        dest: "{{ xwiki_restore_dir }}/{{ item }}"
+        owner: root
+        group: root
+        mode: "0600"
+      loop:
+        - "{{ xwiki_backup.files_name }}"
+        - "{{ xwiki_backup.dump_name }}"
+      diff: false
+
+    - name: Measure the copies
+      ansible.builtin.stat:
+        path: "{{ xwiki_restore_dir }}/{{ item }}"
+        get_checksum: false
+      loop:
+        - "{{ xwiki_backup.files_name }}"
+        - "{{ xwiki_backup.dump_name }}"
+      register: xwiki_copies
+
+    - name: Check that the copies are complete
+      ansible.builtin.assert:
+        that:
+          - xwiki_copies.results[0].stat.size == xwiki_backup.files_size
+          - xwiki_copies.results[1].stat.size == xwiki_backup.dump_size
+        quiet: true
+
+    - name: Restore the database
+      when: xwiki_db_marker.backup | default({}) != xwiki_backup
+      block:
+        # A different backup makes the old data half stale too.
+        - name: Remove the old markers
+          ansible.builtin.file:
+            path: "/etc/xwiki-restore-{{ item }}.json"
+            state: absent
+          loop: [db, data]
+
+        - name: Forget the old data marker
+          ansible.builtin.set_fact:
+            xwiki_data_marker: {}
+
+        - name: Drop whatever an earlier attempt left in the database
+          community.postgresql.postgresql_db:
+            name: xwiki
+            state: absent
+            force: true
+          become: true
+          become_user: postgres
+
+        - name: Create the empty database again
+          community.postgresql.postgresql_db:
+            name: xwiki
+            owner: xwiki
+            encoding: UTF8
+            template: template0
+          become: true
+          become_user: postgres
+
+        - name: Restore the dump and compare row counts
+          ansible.builtin.script:
+            cmd: restore-db.sh {{ (xwiki_restore_dir ~ '/' ~ xwiki_backup.dump_name) | quote }}
+          register: xwiki_db_restore
+          changed_when: true
+
+        - name: Mark the database as restored
+          ansible.builtin.copy:
+            dest: /etc/xwiki-restore-db.json
+            content: >-
+              {{ {'backup': xwiki_backup,
+              'documents': xwiki_db_restore.stdout_lines | last | int} | to_json }}
+            owner: root
+            group: root
+            mode: "0644"
+
+    - name: Restore the data directory
+      when: xwiki_data_marker.backup | default({}) != xwiki_backup
+      block:
+        - name: Unpack the data directory and compare it
+          ansible.builtin.script:
+            cmd: restore-data.sh {{ (xwiki_restore_dir ~ '/' ~ xwiki_backup.files_name) | quote }}
+          register: xwiki_data_restore
+          changed_when: true
+
+        # As selinux.yml sets it, so that a second run changes nothing.
+        - name: Set the data directory's owner and mode
+          ansible.builtin.file:
+            path: "{{ xwiki_data_dir }}"
+            state: directory
+            owner: tomcat
+            group: tomcat
+            mode: "0750"
+
+        - name: Label the restored files
+          ansible.builtin.command: restorecon -R /var/lib/xwiki
+          changed_when: true
+
+        # For comparison only. Config comes from this role.
+        - name: Unpack the old config to one side
+          ansible.builtin.command:
+            argv:
+              - tar
+              - -C
+              - "{{ xwiki_restore_dir }}/config"
+              - -xf
+              - "{{ xwiki_restore_dir }}/{{ xwiki_backup.files_name }}"
+              - --exclude=var/lib/xwiki
+          changed_when: true
+
+        - name: Compare the old config with this server's
+          ansible.builtin.script:
+            cmd: compare_config.py {{ (xwiki_restore_dir ~ '/config') | quote }}
+            executable: python3
+          register: xwiki_config_compare
+          changed_when: false
+
+        - name: Show the config differences
+          ansible.builtin.debug:
+            var: xwiki_config_compare.stdout_lines
+
+        - name: Mark the data directory as restored
+          ansible.builtin.copy:
+            dest: /etc/xwiki-restore-data.json
+            content: >-
+              {{ {'backup': xwiki_backup,
+              'files': xwiki_data_restore.stdout_lines | last | int} | to_json }}
+            owner: root
+            group: root
+            mode: "0644"
+  always:
+    - name: Remove the copy on the server
+      ansible.builtin.file:
+        path: "{{ xwiki_restore_dir }}"
+        state: absent
+      when: xwiki_local_tmp.path is defined
+
+    - name: Remove the copy on the control node
+      ansible.builtin.file:
+        path: "{{ xwiki_local_tmp.path }}"
+        state: absent
+      delegate_to: localhost
+      become: false
+      changed_when: false
+      when: xwiki_local_tmp.path is defined

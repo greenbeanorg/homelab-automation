@@ -1,0 +1,159 @@
+---
+# The checks of WIKI-REBUILD-2026-12.md section 5. Changes nothing.
+- name: Require the check user's password
+  ansible.builtin.assert:
+    that:
+      - wiki_check_password | default('') | length > 0
+    fail_msg: Set wiki_check_password in group_vars/all/secrets.yml.
+    quiet: true
+
+- name: Read the database restore marker
+  ansible.builtin.slurp:
+    src: /etc/xwiki-restore-db.json
+  register: xwiki_db_marker_read
+
+- name: Show what was restored and compared
+  ansible.builtin.debug:
+    msg: >-
+      {{ (xwiki_db_marker_read.content | b64decode | from_json).backup.dump_name }}:
+      {{ (xwiki_db_marker_read.content | b64decode | from_json).documents }} documents
+      in the dump and in the restored database
+
+- name: Check that the restored backup holds the check user
+  ansible.builtin.command:
+    argv:
+      - psql
+      - -d
+      - xwiki
+      - -Atc
+      - select count(*) from xwikidoc where xwd_fullname = 'XWiki.{{ xwiki_check_user }}'
+  become: true
+  become_user: postgres
+  register: xwiki_user_count
+  changed_when: false
+  failed_when: xwiki_user_count.rc != 0 or xwiki_user_count.stdout | int == 0
+
+- name: Read the page's source from the restored database
+  ansible.builtin.command:
+    argv:
+      - psql
+      - -d
+      - xwiki
+      - -Atc
+      - >-
+        select xwd_content from xwikidoc
+        where xwd_fullname = '{{ xwiki_check_document }}' and xwd_translation = 0
+  become: true
+  become_user: postgres
+  register: xwiki_page_source
+  changed_when: false
+
+- name: Check the login page and the DNS operations page
+  ansible.builtin.command:
+    argv:
+      - python3
+      - "{{ role_path }}/files/check_pages.py"
+      - "{{ xwiki_address }}"
+      - "{{ xwiki_check_path }}"
+      - "{{ xwiki_check_user }}"
+    stdin: "{{ xwiki_page_source.stdout }}"
+  environment:
+    CHECK_PASSWORD: "{{ wiki_check_password }}"
+  delegate_to: localhost
+  become: false
+  register: xwiki_pages
+  changed_when: false
+  failed_when: false
+  no_log: true
+
+- name: Show the page results
+  ansible.builtin.debug:
+    msg: "{{ xwiki_pages.stdout_lines + xwiki_pages.stderr_lines }}"
+  failed_when: xwiki_pages.rc != 0
+
+- name: Read the SELinux mode
+  ansible.builtin.command: getenforce
+  register: xwiki_getenforce
+  changed_when: false
+
+- name: Read the SELinux boot setting
+  ansible.builtin.slurp:
+    src: /etc/selinux/config
+  register: xwiki_selinux_config
+
+- name: Check that SELinux is enforcing, now and after a reboot
+  ansible.builtin.assert:
+    that:
+      - xwiki_getenforce.stdout == 'Enforcing'
+      - xwiki_selinux_config.content | b64decode is search('^SELINUX=enforcing\s*$', multiline=True)
+    success_msg: SELinux is enforcing, and set to enforcing at boot.
+
+# Without --input-logs, ausearch reads the empty pipe Ansible gives it.
+- name: List SELinux denials since boot
+  ansible.builtin.command: ausearch --input-logs -m AVC,USER_AVC -ts boot
+  register: xwiki_avc
+  changed_when: false
+  failed_when: xwiki_avc.rc != 0 and '<no matches>' not in xwiki_avc.stderr
+
+- name: Check for denials from Tomcat, nginx and PostgreSQL
+  ansible.builtin.assert:
+    that:
+      - xwiki_avc.stdout_lines | select('search', ':(tomcat|httpd|postgresql)_t:') | length == 0
+    fail_msg: "{{ xwiki_avc.stdout_lines | select('search', 'avc:') | list }}"
+    success_msg: No denials from Tomcat, nginx or PostgreSQL.
+
+- name: List listening TCP ports
+  ansible.builtin.command: ss -Hltn
+  register: xwiki_ss
+  changed_when: false
+
+- name: Check that Tomcat and PostgreSQL listen on localhost only
+  vars:
+    listeners: >-
+      {{ xwiki_ss.stdout_lines | map('split') | map(attribute=3)
+      | select('search', ':' ~ item ~ '$') | list }}
+  ansible.builtin.assert:
+    that:
+      - listeners | length > 0
+      - listeners | reject('match', '^(127\.0\.0\.1|\[::1\]|\[::ffff:127\.0\.0\.1\]):') | length == 0
+    success_msg: "{{ listeners }}"
+  loop: [8080, 5432]
+
+- name: Read Tomcat's log since boot
+  ansible.builtin.command: journalctl -u tomcat -b -o cat --no-pager
+  register: xwiki_log
+  changed_when: false
+
+- name: Collect the Solr warnings and errors
+  ansible.builtin.set_fact:
+    xwiki_solr_lines: >-
+      {{ xwiki_log.stdout_lines | select('search', '(?i)solr')
+      | select('search', 'WARN|ERROR|SEVERE|Exception') | list }}
+
+- name: Show the Solr warnings and errors
+  ansible.builtin.debug:
+    var: xwiki_solr_lines
+
+- name: Check the log for Solr errors
+  ansible.builtin.assert:
+    that:
+      - "'Server startup' in xwiki_log.stdout"
+      - xwiki_solr_lines | select('search', 'ERROR|SEVERE|Exception') | length == 0
+    fail_msg: Solr errors in the log (listed above), or the log has no Tomcat startup.
+    success_msg: No Solr errors.
+
+- name: Look for the backup job
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop:
+    - /etc/host-backup
+    - /usr/local/sbin/host-backup.sh
+    - /etc/systemd/system/host-backup.service
+    - /etc/systemd/system/host-backup.timer
+  register: xwiki_backup_job
+
+- name: Check that this server has no backup job
+  ansible.builtin.assert:
+    that:
+      - xwiki_backup_job.results | map(attribute='stat.exists') is not any
+    success_msg: No backup job on this server.
