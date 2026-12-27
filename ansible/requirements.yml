@@ -8,3 +8,5 @@ collections:
     version: "5.4.1"
   - name: community.general # haproxy, timezone
     version: "14.1.0"
+  - name: community.postgresql # roles/xwiki
+    version: "5.1.5"

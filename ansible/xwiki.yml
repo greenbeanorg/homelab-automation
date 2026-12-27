@@ -1,0 +1,38 @@
+---
+# XWiki on the rebuild test VM (WIKI-REBUILD-2026-12.md in homelab-docs).
+#   ansible-playbook -i xwiki/inventory.yml xwiki.yml
+# Before "terraform destroy", run xwiki-unregister.yml.
+# --check only works after the first real run: before it, nothing is installed.
+- name: Build the wiki test server
+  hosts: xwiki_test
+  become: true
+  gather_facts: false
+  pre_tasks:
+    - name: Wait for SSH, the VM may have just been created
+      ansible.builtin.wait_for_connection:
+        timeout: 300
+
+    # 2 means finished with warnings. 1 is accepted only when the first-boot
+    # package upgrade is all that failed: the VM has no repositories until the
+    # role registers it.
+    - name: Wait for cloud-init to finish
+      ansible.builtin.command: cloud-init status --wait --format json
+      register: xwiki_cloud_init
+      changed_when: false
+      failed_when: >-
+        xwiki_cloud_init.rc not in [0, 2] and not
+        (xwiki_cloud_init.rc == 1
+        and (xwiki_cloud_init.stdout | from_json).errors | length > 0
+        and (xwiki_cloud_init.stdout | from_json).errors
+        | reject('search', 'package_update_upgrade_install') | list | length == 0)
+      check_mode: false
+
+    - name: Gather facts
+      ansible.builtin.setup:
+
+    - name: Check that this is the test VM
+      ansible.builtin.include_role:
+        name: xwiki
+        tasks_from: guard
+  roles:
+    - xwiki

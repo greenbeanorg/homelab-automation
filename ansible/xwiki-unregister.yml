@@ -1,0 +1,15 @@
+---
+# Run before destroying the test VM, or Red Hat keeps a dead system on record.
+#   ansible-playbook -i xwiki/inventory.yml xwiki-unregister.yml
+- name: Release the test server's Red Hat registration
+  hosts: xwiki_test
+  become: true
+  tasks:
+    - name: Check that this is the test VM
+      ansible.builtin.include_role:
+        name: xwiki
+        tasks_from: guard
+
+    - name: Unregister
+      community.general.redhat_subscription:
+        state: absent
