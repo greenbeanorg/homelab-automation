@@ -39,3 +39,8 @@ all:
           ansible_host: 10.79.40.100 # watched by Uptime Kuma only
         bullock:
           ansible_host: 10.79.30.50 # Windows 11 desktop, Hyper-V host
+        mac-mini-m4:
+          ansible_host: 10.79.30.60 # m4 mac mini
+          monitor: [node]
+          monitor_os: macos
+          monitor_role: desktop
