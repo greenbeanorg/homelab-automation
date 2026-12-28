@@ -181,33 +181,23 @@ panels += [
              desc="Hottest NVMe drive in the Proxmox hosts."),
 ]
 y += 3
-def temp_timeline(x):
-    # One row per machine, colour = temperature. Yellow and red match the tiles (75 / 85 C).
-    return {"id": nid(), "type": "state-timeline", "title": "CPU temperature", "datasource": DS,
-            "description": "Hottest CPU sensor per machine. Darker = cooler; yellow from 75 C, red from 85 C.",
-            "gridPos": {"x": x, "y": y, "w": 12, "h": 8},
-            "targets": [tgt(CPU_TEMP.format(""), "A", legend="{{instance}}")],
-            "fieldConfig": {"defaults": {"unit": "celsius", "decimals": 0, "color": {"mode": "thresholds"},
-                "thresholds": thr((None, A["blue"]), (40, A["bblue"]), (50, A["cyan"]), (60, A["bcyan"]), (75, A["yellow"]), (85, A["bred"])),
-                "custom": {"fillOpacity": 90, "lineWidth": 0}}, "overrides": []},
-            "options": {"showValue": "never", "mergeValues": False, "rowHeight": 0.85, "alignValue": "left",
-                        "legend": {"showLegend": True, "displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "single"}}}
 def temp_graph(title, targets, x, colours, desc):
     pnl = ts(title, targets, None, x, 12, "celsius", desc=desc)
-    pnl["gridPos"]["h"] = 8
+    pnl["gridPos"]["h"] = 7
     pnl["fieldConfig"]["overrides"] = [
         {"matcher": {"id": "byName", "options": n},
          "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": c}}]} for n, c in colours]
     return pnl
 panels += [
-    temp_timeline(0),
+    temp_graph("CPU temperature", [tgt(CPU_TEMP.format(""), "A", legend="{{instance}}")], 0, TEMP_HOSTS,
+               "Hottest CPU sensor per machine."),
     temp_graph("Drive temperature", [tgt(HDD_TEMP, "A", legend="tank (hottest)"),
                                      tgt(NVME_TEMP, "B", legend="{{instance}} NVMe"),
                                      tgt('max by (instance) (node_thermal_temperature_celsius{instance="mac-mini-m4",sensor=~"NAND.*"})', "C", legend="{{instance}} NVMe")], 12,
                [("tank (hottest)", "#AA5500")] + [(h + " NVMe", c) for h, c in TEMP_HOSTS[:4]] + [("mac-mini-m4 NVMe", "#FF5555")],
                "Hottest tank drive, and the NVMe drive in each Proxmox host."),
 ]
-y += 8
+y += 7
 
 # ---- Backups & storage (added 2026-12-11) ----
 panels.append(row("Backups & storage", y)); y += 1

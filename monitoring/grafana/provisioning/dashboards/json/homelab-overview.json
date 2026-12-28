@@ -2743,18 +2743,18 @@
     },
     {
       "id": 39,
-      "type": "state-timeline",
+      "type": "timeseries",
       "title": "CPU temperature",
+      "description": "Hottest CPU sensor per machine.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Hottest CPU sensor per machine. Darker = cooler; yellow from 75 C, red from 85 C.",
       "gridPos": {
         "x": 0,
         "y": 31,
         "w": 12,
-        "h": 8
+        "h": 7
       },
       "targets": [
         {
@@ -2770,58 +2770,148 @@
       "fieldConfig": {
         "defaults": {
           "unit": "celsius",
-          "decimals": 0,
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic-by-name"
           },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "swearengen"
+            },
+            "properties": [
               {
-                "color": "#0000AA",
-                "value": null
-              },
-              {
-                "color": "#5555FF",
-                "value": 40
-              },
-              {
-                "color": "#00AAAA",
-                "value": 50
-              },
-              {
-                "color": "#55FFFF",
-                "value": 60
-              },
-              {
-                "color": "#FFFF55",
-                "value": 75
-              },
-              {
-                "color": "#FF5555",
-                "value": 85
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00AAAA"
+                }
               }
             ]
           },
-          "custom": {
-            "fillOpacity": 90,
-            "lineWidth": 0
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "garrett"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#AA55FF"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "wu"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#AAAAAA"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "dority"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FFFF55"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pi2b"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5555FF"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "odroidxu4"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00AA00"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "odroidc5"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#AA5500"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "mac-mini-m4"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF5555"
+                }
+              }
+            ]
           }
-        },
-        "overrides": []
+        ]
       },
       "options": {
-        "showValue": "never",
-        "mergeValues": false,
-        "rowHeight": 0.85,
-        "alignValue": "left",
         "legend": {
-          "showLegend": true,
           "displayMode": "list",
-          "placement": "bottom"
+          "placement": "bottom",
+          "showLegend": true
         },
         "tooltip": {
-          "mode": "single"
+          "mode": "multi",
+          "sort": "desc"
         }
       }
     },
@@ -2838,7 +2928,7 @@
         "x": 12,
         "y": 31,
         "w": 12,
-        "h": 8
+        "h": 7
       },
       "targets": [
         {
@@ -2994,7 +3084,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 39,
+        "y": 38,
         "w": 24,
         "h": 1
       },
@@ -3011,7 +3101,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 40,
+        "y": 39,
         "w": 4,
         "h": 3
       },
@@ -3086,7 +3176,7 @@
       },
       "gridPos": {
         "x": 4,
-        "y": 40,
+        "y": 39,
         "w": 4,
         "h": 3
       },
@@ -3161,7 +3251,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 40,
+        "y": 39,
         "w": 4,
         "h": 3
       },
@@ -3232,7 +3322,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 40,
+        "y": 39,
         "w": 4,
         "h": 3
       },
@@ -3327,7 +3417,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 40,
+        "y": 39,
         "w": 4,
         "h": 3
       },
@@ -3415,7 +3505,7 @@
       },
       "gridPos": {
         "x": 20,
-        "y": 40,
+        "y": 39,
         "w": 4,
         "h": 3
       },
@@ -3488,7 +3578,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 43,
+        "y": 42,
         "w": 24,
         "h": 1
       },
@@ -3505,7 +3595,7 @@
       "description": "Physical machines running node_exporter. Click a host for its Node Exporter Full dashboard.",
       "gridPos": {
         "x": 0,
-        "y": 44,
+        "y": 43,
         "w": 24,
         "h": 11
       },
@@ -3955,7 +4045,7 @@
       "description": "Everything else running node_exporter. Load in a container (farnum, ns1, ns2) can be its Proxmox host's. Click a host for its Node Exporter Full dashboard.",
       "gridPos": {
         "x": 0,
-        "y": 55,
+        "y": 54,
         "w": 24,
         "h": 18
       },
@@ -4401,7 +4491,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 73,
+        "y": 72,
         "w": 24,
         "h": 1
       },
@@ -4417,7 +4507,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 74,
+        "y": 73,
         "w": 24,
         "h": 44
       },
@@ -4733,7 +4823,7 @@
       "description": "Every storage on every Proxmox host, from the PVE API.",
       "gridPos": {
         "x": 0,
-        "y": 118,
+        "y": 117,
         "w": 24,
         "h": 7
       },
@@ -4812,7 +4902,7 @@
       "description": "Filesystems whose free space, at the last 24h's rate, runs out within 30 days. Empty is good.",
       "gridPos": {
         "x": 0,
-        "y": 125,
+        "y": 124,
         "w": 24,
         "h": 6
       },
@@ -4923,7 +5013,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 131,
+        "y": 130,
         "w": 24,
         "h": 1
       },
@@ -4940,7 +5030,7 @@
       "description": "Each row is a host; colour is CPU busy %. Blue = idle, cyan = working, yellow/red = hot.",
       "gridPos": {
         "x": 0,
-        "y": 132,
+        "y": 131,
         "w": 24,
         "h": 11
       },
@@ -5018,7 +5108,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 143,
+        "y": 142,
         "w": 24,
         "h": 1
       },
@@ -5034,7 +5124,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 144,
+        "y": 143,
         "w": 24,
         "h": 9
       },
@@ -5113,7 +5203,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 153,
+        "y": 152,
         "w": 5,
         "h": 7
       },
@@ -5182,7 +5272,7 @@
       },
       "gridPos": {
         "x": 5,
-        "y": 153,
+        "y": 152,
         "w": 19,
         "h": 7
       },
