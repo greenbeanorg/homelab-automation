@@ -181,23 +181,26 @@ panels += [
              desc="Hottest NVMe drive in the Proxmox hosts."),
 ]
 y += 3
+TEMP_H = 10
 def temp_graph(title, targets, x, colours, desc):
-    pnl = ts(title, targets, None, x, 12, "celsius", desc=desc)
-    pnl["gridPos"]["h"] = 7
+    pnl = ts(title, targets, None, x, 24, "celsius", desc=desc)
+    pnl["gridPos"]["h"] = TEMP_H
+    pnl["fieldConfig"]["defaults"]["custom"]["lineWidth"] = 1
+    pnl["options"]["legend"] = {"displayMode": "table", "placement": "right", "showLegend": True,
+                                "calcs": ["lastNotNull", "max"], "sortBy": "Max", "sortDesc": True}
     pnl["fieldConfig"]["overrides"] = [
         {"matcher": {"id": "byName", "options": n},
          "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": c}}]} for n, c in colours]
     return pnl
-panels += [
-    temp_graph("CPU temperature", [tgt(CPU_TEMP.format(""), "A", legend="{{instance}}")], 0, TEMP_HOSTS,
-               "Hottest CPU sensor per machine."),
-    temp_graph("Drive temperature", [tgt(HDD_TEMP, "A", legend="tank (hottest)"),
+panels.append(temp_graph("CPU temperature", [tgt(CPU_TEMP.format(""), "A", legend="{{instance}}")], 0, TEMP_HOSTS,
+               "Hottest CPU sensor per machine."))
+y += TEMP_H
+panels.append(temp_graph("Drive temperature", [tgt(HDD_TEMP, "A", legend="tank (hottest)"),
                                      tgt(NVME_TEMP, "B", legend="{{instance}} NVMe"),
-                                     tgt('max by (instance) (node_thermal_temperature_celsius{instance="mac-mini-m4",sensor=~"NAND.*"})', "C", legend="{{instance}} NVMe")], 12,
+                                     tgt('max by (instance) (node_thermal_temperature_celsius{instance="mac-mini-m4",sensor=~"NAND.*"})', "C", legend="{{instance}} NVMe")], 0,
                [("tank (hottest)", "#AA5500")] + [(h + " NVMe", c) for h, c in TEMP_HOSTS[:4]] + [("mac-mini-m4 NVMe", "#FF5555")],
-               "Hottest tank drive, and the NVMe drive in each Proxmox host."),
-]
-y += 7
+               "Hottest tank drive, and the NVMe drive in each Proxmox host."))
+y += TEMP_H
 
 # ---- Backups & storage (added 2026-12-11) ----
 panels.append(row("Backups & storage", y)); y += 1

@@ -2753,8 +2753,8 @@
       "gridPos": {
         "x": 0,
         "y": 31,
-        "w": 12,
-        "h": 7
+        "w": 24,
+        "h": 10
       },
       "targets": [
         {
@@ -2774,7 +2774,7 @@
             "mode": "palette-classic-by-name"
           },
           "custom": {
-            "lineWidth": 2,
+            "lineWidth": 1,
             "fillOpacity": 0,
             "showPoints": "never",
             "spanNulls": true
@@ -2905,9 +2905,15 @@
       },
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": {
           "mode": "multi",
@@ -2925,10 +2931,10 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 12,
-        "y": 31,
-        "w": 12,
-        "h": 7
+        "x": 0,
+        "y": 41,
+        "w": 24,
+        "h": 10
       },
       "targets": [
         {
@@ -2966,7 +2972,7 @@
             "mode": "palette-classic-by-name"
           },
           "custom": {
-            "lineWidth": 2,
+            "lineWidth": 1,
             "fillOpacity": 0,
             "showPoints": "never",
             "spanNulls": true
@@ -3067,9 +3073,15 @@
       },
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": {
           "mode": "multi",
@@ -3084,7 +3096,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 38,
+        "y": 51,
         "w": 24,
         "h": 1
       },
@@ -3101,7 +3113,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 39,
+        "y": 52,
         "w": 4,
         "h": 3
       },
@@ -3176,7 +3188,7 @@
       },
       "gridPos": {
         "x": 4,
-        "y": 39,
+        "y": 52,
         "w": 4,
         "h": 3
       },
@@ -3251,7 +3263,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 39,
+        "y": 52,
         "w": 4,
         "h": 3
       },
@@ -3322,7 +3334,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 39,
+        "y": 52,
         "w": 4,
         "h": 3
       },
@@ -3417,7 +3429,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 39,
+        "y": 52,
         "w": 4,
         "h": 3
       },
@@ -3505,7 +3517,7 @@
       },
       "gridPos": {
         "x": 20,
-        "y": 39,
+        "y": 52,
         "w": 4,
         "h": 3
       },
@@ -3578,7 +3590,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 42,
+        "y": 55,
         "w": 24,
         "h": 1
       },
@@ -3595,7 +3607,7 @@
       "description": "Physical machines running node_exporter. Click a host for its Node Exporter Full dashboard.",
       "gridPos": {
         "x": 0,
-        "y": 43,
+        "y": 56,
         "w": 24,
         "h": 11
       },
@@ -4045,7 +4057,7 @@
       "description": "Everything else running node_exporter. Load in a container (farnum, ns1, ns2) can be its Proxmox host's. Click a host for its Node Exporter Full dashboard.",
       "gridPos": {
         "x": 0,
-        "y": 54,
+        "y": 67,
         "w": 24,
         "h": 18
       },
@@ -4491,7 +4503,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 72,
+        "y": 85,
         "w": 24,
         "h": 1
       },
@@ -4507,7 +4519,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 73,
+        "y": 86,
         "w": 24,
         "h": 44
       },
@@ -4823,7 +4835,7 @@
       "description": "Every storage on every Proxmox host, from the PVE API.",
       "gridPos": {
         "x": 0,
-        "y": 117,
+        "y": 130,
         "w": 24,
         "h": 7
       },
@@ -4902,7 +4914,7 @@
       "description": "Filesystems whose free space, at the last 24h's rate, runs out within 30 days. Empty is good.",
       "gridPos": {
         "x": 0,
-        "y": 124,
+        "y": 137,
         "w": 24,
         "h": 6
       },
@@ -5013,7 +5025,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 130,
+        "y": 143,
         "w": 24,
         "h": 1
       },
@@ -5030,7 +5042,7 @@
       "description": "Each row is a host; colour is CPU busy %. Blue = idle, cyan = working, yellow/red = hot.",
       "gridPos": {
         "x": 0,
-        "y": 131,
+        "y": 144,
         "w": 24,
         "h": 11
       },
@@ -5108,7 +5120,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 142,
+        "y": 155,
         "w": 24,
         "h": 1
       },
@@ -5124,7 +5136,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 143,
+        "y": 156,
         "w": 24,
         "h": 9
       },
@@ -5203,7 +5215,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 152,
+        "y": 165,
         "w": 5,
         "h": 7
       },
@@ -5272,7 +5284,7 @@
       },
       "gridPos": {
         "x": 5,
-        "y": 152,
+        "y": 165,
         "w": 19,
         "h": 7
       },
