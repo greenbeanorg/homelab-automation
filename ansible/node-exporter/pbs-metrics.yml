@@ -1,0 +1,87 @@
+# Publish the age of every guest's newest PBS backup to Prometheus.
+#   ansible-playbook -i inventory.yml site.yml --limit pbs1     # first: node_exporter and the textfile collector
+#   ansible-playbook -i inventory.yml pbs-metrics.yml
+# Adding a guest to a backup job? Add it here too, or nothing alerts when its backup is late.
+- name: PBS backup age metrics
+  hosts: pbs1
+  vars:
+    pbs_datastore: /mnt/datastore/main
+    pbs_nightly_hours: 26      # nightly jobs run 01:00 to 01:45
+    pbs_weekly_hours: 194      # Saturday 02:45, plus a day and two hours
+    pbs_expected:
+      - { guest: opnsense, pve: wu, type: vm, vmid: 100, max_age_hours: "{{ pbs_nightly_hours }}" }
+      - { guest: ns2, pve: dority, type: ct, vmid: 105, max_age_hours: "{{ pbs_nightly_hours }}" }
+      - { guest: cochran, pve: dority, type: vm, vmid: 106, max_age_hours: "{{ pbs_nightly_hours }}" }
+      - { guest: utter, pve: dority, type: vm, vmid: 107, max_age_hours: "{{ pbs_nightly_hours }}" }
+      - { guest: pihole2, pve: dority, type: ct, vmid: 108, max_age_hours: "{{ pbs_nightly_hours }}" }
+      - { guest: ellsworth, pve: swearengen, type: vm, vmid: 101, max_age_hours: "{{ pbs_nightly_hours }}" }
+      - { guest: adams, pve: swearengen, type: vm, vmid: 103, max_age_hours: "{{ pbs_nightly_hours }}" }
+      - { guest: ns1, pve: swearengen, type: ct, vmid: 104, max_age_hours: "{{ pbs_nightly_hours }}" }
+      - { guest: nuttal, pve: swearengen, type: vm, vmid: 201, max_age_hours: "{{ pbs_nightly_hours }}" }
+      - { guest: merrick, pve: swearengen, type: vm, vmid: 940, max_age_hours: "{{ pbs_nightly_hours }}" }
+      - { guest: farnum, pve: swearengen, type: ct, vmid: 301, max_age_hours: "{{ pbs_weekly_hours }}" }
+      - { guest: truenas, pve: swearengen, type: vm, vmid: 1000, max_age_hours: "{{ pbs_weekly_hours }}" }
+  tasks:
+    - name: Expected guests
+      ansible.builtin.copy:
+        content: "{{ pbs_expected | to_nice_json }}\n"
+        dest: /etc/pbs-metrics.json
+        mode: "0644"
+
+    - name: Script
+      ansible.builtin.copy:
+        src: files/pbs-metrics.py
+        dest: /usr/local/sbin/pbs-metrics.py
+        mode: "0755"
+
+    - name: Service
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/pbs-metrics.service
+        mode: "0644"
+        content: |
+          [Unit]
+          Description=Publish PBS backup ages for node_exporter
+
+          [Service]
+          Type=oneshot
+          ExecStart=/usr/local/sbin/pbs-metrics.py /etc/pbs-metrics.json {{ pbs_datastore }} /var/lib/node_exporter/textfile/pbs.prom
+
+    - name: Timer
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/pbs-metrics.timer
+        mode: "0644"
+        content: |
+          [Unit]
+          Description=Publish PBS backup ages every 5 minutes
+
+          [Timer]
+          OnBootSec=2min
+          OnUnitActiveSec=5min
+
+          [Install]
+          WantedBy=timers.target
+
+    - name: Run it once now
+      ansible.builtin.systemd:
+        name: pbs-metrics.service
+        state: started
+        daemon_reload: true
+      changed_when: false
+
+    - name: Enable the timer
+      ansible.builtin.systemd:
+        name: pbs-metrics.timer
+        enabled: true
+        state: started
+
+    - name: Read the metrics back through node_exporter
+      ansible.builtin.uri:
+        url: http://127.0.0.1:9100/metrics
+        return_content: true
+      register: pbs_metrics
+      changed_when: false
+      failed_when: "'\npbs_metrics_last_run_timestamp_seconds ' not in pbs_metrics.content"
+
+    - name: Show them
+      ansible.builtin.debug:
+        msg: "{{ pbs_metrics.content | regex_findall('(?m)^pbs_backup_(?:newest|snapshots).*$') }}"

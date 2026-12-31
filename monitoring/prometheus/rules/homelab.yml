@@ -168,6 +168,30 @@ groups:
         annotations:
           summary: "restic forget --prune exited {{ $value }} (backup itself succeeded; script exits 0 regardless)"
 
+  - name: pbs
+    rules:
+      # Each guest has its own limit (ansible/node-exporter/pbs-metrics.yml). No backup at all = timestamp 0.
+      - alert: PBSBackupLate
+        expr: time() - pbs_backup_newest_timestamp_seconds > pbs_backup_max_age_seconds
+        for: 10m
+        labels: { severity: critical }
+        annotations:
+          summary: "No recent backup of {{ $labels.guest }} ({{ $labels.vmid }} on {{ $labels.pve }})"
+          description: "Its newest finished backup on pbs1 is older than its limit. Check the backup task on {{ $labels.pve }}."
+      - alert: PBSBackupCheckStale
+        expr: time() - pbs_metrics_last_run_timestamp_seconds > 1800
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.instance }}: backup age check hasn't run for 30 minutes"
+      # The metrics are gone, so nothing above can fire.
+      - alert: PBSBackupMetricsMissing
+        expr: absent(pbs_metrics_last_run_timestamp_seconds)
+        for: 1h
+        labels: { severity: critical }
+        annotations:
+          summary: "PBS backup ages missing from Prometheus for an hour"
+
   - name: storage
     rules:
       - alert: ZfsPoolNotOnline

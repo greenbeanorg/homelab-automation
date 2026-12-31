@@ -1,0 +1,42 @@
+# docker compose exec prometheus promtool test rules /etc/prometheus/tests/pbs_test.yml
+rule_files: [/etc/prometheus/rules/homelab.yml]
+evaluation_interval: 5m
+tests:
+  # adams: backed up at 0h and never again, limit 26h. farnum: same age, weekly limit.
+  - interval: 5m
+    input_series:
+      - { series: 'pbs_backup_newest_timestamp_seconds{instance="pbs1",guest="adams",vmid="103",pve="swearengen"}', values: '0x400' }
+      - { series: 'pbs_backup_max_age_seconds{instance="pbs1",guest="adams",vmid="103",pve="swearengen"}', values: '93600x400' }
+      - { series: 'pbs_backup_newest_timestamp_seconds{instance="pbs1",guest="farnum",vmid="301",pve="swearengen"}', values: '0x400' }
+      - { series: 'pbs_backup_max_age_seconds{instance="pbs1",guest="farnum",vmid="301",pve="swearengen"}', values: '698400x400' }
+      # ns1: backed up every 24h, never late
+      - { series: 'pbs_backup_newest_timestamp_seconds{instance="pbs1",guest="ns1",vmid="104",pve="swearengen"}', values: '0x287 86400x113' }
+      - { series: 'pbs_backup_max_age_seconds{instance="pbs1",guest="ns1",vmid="104",pve="swearengen"}', values: '93600x400' }
+      - { series: 'pbs_metrics_last_run_timestamp_seconds{instance="pbs1"}', values: '0+300x400' }
+    alert_rule_test:
+      - { eval_time: 26h, alertname: PBSBackupLate, exp_alerts: [] }
+      - eval_time: 27h
+        alertname: PBSBackupLate
+        exp_alerts:
+          - exp_labels: { severity: critical, instance: pbs1, guest: adams, vmid: "103", pve: swearengen }
+            exp_annotations:
+              summary: "No recent backup of adams (103 on swearengen)"
+              description: "Its newest finished backup on pbs1 is older than its limit. Check the backup task on swearengen."
+      - { eval_time: 30h, alertname: PBSBackupCheckStale, exp_alerts: [] }
+      - { eval_time: 30h, alertname: PBSBackupMetricsMissing, exp_alerts: [] }
+  # The check stops running, then its metrics disappear.
+  - interval: 5m
+    input_series:
+      - { series: 'pbs_metrics_last_run_timestamp_seconds{instance="pbs1"}', values: '0x12 _x40' }
+    alert_rule_test:
+      - { eval_time: 30m, alertname: PBSBackupCheckStale, exp_alerts: [] }
+      - eval_time: 50m
+        alertname: PBSBackupCheckStale
+        exp_alerts:
+          - exp_labels: { severity: warning, instance: pbs1 }
+            exp_annotations: { summary: "pbs1: backup age check hasn't run for 30 minutes" }
+      - eval_time: 3h
+        alertname: PBSBackupMetricsMissing
+        exp_alerts:
+          - exp_labels: { severity: critical }
+            exp_annotations: { summary: "PBS backup ages missing from Prometheus for an hour" }
