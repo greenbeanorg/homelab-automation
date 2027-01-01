@@ -114,7 +114,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "count(up{role!=\"skep\",instance!~\"https://tasks[.]greenbean[.]org\"} == 0) or vector(0)",
+          "expr": "count(up{role!=\"skep\"} == 0) or vector(0)",
           "refId": "A",
           "instant": true,
           "range": false
@@ -179,7 +179,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "count(ALERTS{alertstate=\"firing\",alertname!=\"Watchdog\",role!=\"skep\",instance!~\"https://tasks[.]greenbean[.]org\"}) or vector(0)",
+          "expr": "count(ALERTS{alertstate=\"firing\",alertname!=\"Watchdog\",role!=\"skep\"}) or vector(0)",
           "refId": "A",
           "instant": true,
           "range": false
@@ -244,7 +244,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "count(probe_success{role!=\"skep\",instance!~\"https://tasks[.]greenbean[.]org\"} == 0) or vector(0)",
+          "expr": "count(probe_success{role!=\"skep\"} == 0) or vector(0)",
           "refId": "A",
           "instant": true,
           "range": false
@@ -5146,7 +5146,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(max by (instance) (probe_success{role!=\"skep\",instance!~\"https://tasks[.]greenbean[.]org\"}), \"name\", \"$1\", \"instance\", \"(.*)\"), \"name\", \"Tasks (public)\", \"instance\", \"https://tasks[.]greenbean[.]org\"), \"name\", \"Wiki\", \"instance\", \"http://wiki[.]greenbean[.]org/xwiki/bin/login/XWiki/XWikiLogin\"), \"name\", \"NetBox\", \"instance\", \"http://10[.]79[.]20[.]111:8000/login/\"), \"name\", \"Plex\", \"instance\", \"http://10[.]79[.]20[.]110:32400/identity\"), \"name\", \"Home Assistant\", \"instance\", \"http://10[.]79[.]20[.]30:8123\"), \"name\", \"Uptime Kuma\", \"instance\", \"http://10[.]79[.]20[.]111:3001\"), \"name\", \"Pi-hole primary\", \"instance\", \"10[.]79[.]10[.]250\"), \"name\", \"Pi-hole secondary\", \"instance\", \"10[.]79[.]10[.]249\"), \"name\", \"DNS ns1\", \"instance\", \"10[.]79[.]10[.]53\"), \"name\", \"DNS ns2\", \"instance\", \"10[.]79[.]10[.]54\"), \"name\", \"CRS310 core switch\", \"instance\", \"10[.]79[.]10[.]2\"), \"name\", \"EAP610 access point\", \"instance\", \"10[.]79[.]10[.]3\"), \"name\", \"TL-SG108E switch\", \"instance\", \"10[.]79[.]10[.]6\"), \"name\", \"nuttal (ping)\", \"instance\", \"10[.]79[.]20[.]30\")",
+          "expr": "label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(max by (instance) (probe_success{role!=\"skep\"}), \"name\", \"$1\", \"instance\", \"(.*)\"), \"name\", \"greenbean.org (public)\", \"instance\", \"https://greenbean[.]org\"), \"name\", \"Wiki\", \"instance\", \"http://wiki[.]greenbean[.]org/xwiki/bin/login/XWiki/XWikiLogin\"), \"name\", \"NetBox\", \"instance\", \"http://10[.]79[.]20[.]111:8000/login/\"), \"name\", \"Plex\", \"instance\", \"http://10[.]79[.]20[.]110:32400/identity\"), \"name\", \"Home Assistant\", \"instance\", \"http://10[.]79[.]20[.]30:8123\"), \"name\", \"Uptime Kuma\", \"instance\", \"http://10[.]79[.]20[.]111:3001\"), \"name\", \"Pi-hole primary\", \"instance\", \"10[.]79[.]10[.]250\"), \"name\", \"Pi-hole secondary\", \"instance\", \"10[.]79[.]10[.]249\"), \"name\", \"DNS ns1\", \"instance\", \"10[.]79[.]10[.]53\"), \"name\", \"DNS ns2\", \"instance\", \"10[.]79[.]10[.]54\"), \"name\", \"CRS310 core switch\", \"instance\", \"10[.]79[.]10[.]2\"), \"name\", \"EAP610 access point\", \"instance\", \"10[.]79[.]10[.]3\"), \"name\", \"TL-SG108E switch\", \"instance\", \"10[.]79[.]10[.]6\"), \"name\", \"nuttal (ping)\", \"instance\", \"10[.]79[.]20[.]30\")",
           "refId": "A",
           "legendFormat": "{{name}}"
         }
@@ -5207,7 +5207,7 @@
     {
       "id": 59,
       "type": "stat",
-      "title": "tasks.greenbean.org cert",
+      "title": "greenbean.org cert",
       "description": "Time until the public TLS certificate expires (blackbox probe).",
       "datasource": {
         "type": "prometheus",

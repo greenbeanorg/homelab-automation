@@ -41,6 +41,7 @@ all:
           ansible_host: 10.79.30.50 # Windows 11 desktop, Hyper-V host
         mac-mini-m4:
           ansible_host: 10.79.30.60 # m4 mac mini
+          dns_name: abas-m4 # its DNS name; monitoring keeps mac-mini-m4
           monitor: [node]
           monitor_os: macos
           monitor_role: desktop

@@ -73,7 +73,7 @@ scrape_configs:
       module: [http_2xx]
     static_configs:
       - targets:
-          - https://tasks.greenbean.org          # public, real cert -> cert expiry alert
+          - https://greenbean.org                # public portfolio site; real cert -> cert expiry alert
         labels: { exposure: public }
       - targets:
           - http://10.79.20.110:32400/identity   # Plex (no token needed on /identity)
@@ -118,19 +118,6 @@ scrape_configs:
           - https://10.79.20.84:8443             # blazanov
         labels: { exposure: internal, app: skep, role: skep }
     relabel_configs: *blackbox_relabel
-
-  # tasks.greenbean.org resolves to kk1's public IP, so the public probe above tests the
-  # whole chain (DNS -> kk1 -> WireGuard -> k3s ingress). This one hits the ingress directly
-  # on the LAN with the right Host header, so a failure can be pinned to one side or the other.
-  # Uncomment once the ingress IP is confirmed.
-  # - job_name: blackbox_http_tasks_internal
-  #   metrics_path: /probe
-  #   params:
-  #     module: [http_tasks_internal]
-  #   static_configs:
-  #     - targets: ["https://10.79.20.XX"]        # k3s ingress / LB IP on garrett
-  #       labels: { exposure: internal, app: tasks }
-  #   relabel_configs: *blackbox_relabel
 
   - job_name: blackbox_icmp
     metrics_path: /probe

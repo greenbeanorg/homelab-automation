@@ -33,17 +33,6 @@ modules:
         Cookie: sessionid=blackboxprobe00000000000000000000
       fail_if_body_not_matches_regexp: ['name="username"']
 
-  http_tasks_internal:        # k3s ingress hit by IP, routed by Host header
-    prober: http
-    timeout: 10s
-    http:
-      preferred_ip_protocol: ip4
-      headers:
-        Host: tasks.greenbean.org
-      tls_config:
-        server_name: tasks.greenbean.org   # SNI, so ingress serves the right cert
-        insecure_skip_verify: true
-
   icmp:
     prober: icmp
     timeout: 5s

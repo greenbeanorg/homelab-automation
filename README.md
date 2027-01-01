@@ -54,8 +54,8 @@ flowchart LR
 
 Terraform and Ansible build a small k3s cluster on one Proxmox host, run a
 Flask + PostgreSQL task app on it, and publish it over TLS through nginx on a
-cloud host connected by WireGuard. **The app is offline at the moment**, so its
-host can be used for other labs.
+cloud host connected by WireGuard. **The app was retired in January 2027**; the
+code stays here as an example.
 
 ```mermaid
 flowchart TB

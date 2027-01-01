@@ -67,9 +67,8 @@ panels.append({"id": nid(), "type": "text", "title": "", "transparent": True,
                "options": {"mode": "html", "content": banner_html}})
 # Fleet tiles sit to the right of the logo: inventory on top, problems below.
 zero_good = thr((None, GREEN), (1, RED))
-# Off on purpose, so not counted in the red tiles: Skep lab nodes, plus anything parked here.
-# REMOVE tasks.greenbean.org from this line when the site comes back.
-EXPECTED_UP = 'role!="skep",instance!~"https://tasks[.]greenbean[.]org"'
+# Off on purpose, so not counted in the red tiles: Skep lab nodes.
+EXPECTED_UP = 'role!="skep"'
 neutral_m = thr((None, A["bcyan"]))
 neutral_c = thr((None, A["bcyan"]))
 panels += [
@@ -386,7 +385,7 @@ y += 11
 
 # Readable row names for the probe timeline. A target missing here shows its address.
 PROBE_NAMES = {
-    "https://tasks.greenbean.org": "Tasks (public)",
+    "https://greenbean.org": "greenbean.org (public)",
     "http://wiki.greenbean.org/xwiki/bin/login/XWiki/XWikiLogin": "Wiki",
     "http://10.79.20.111:8000/login/": "NetBox",
     "http://10.79.20.110:32400/identity": "Plex",
@@ -418,7 +417,7 @@ panels.append({
                 "legend": {"showLegend": False}, "tooltip": {"mode": "single"}},
 })
 y += 9
-panels.append(stat("tasks.greenbean.org cert", 'min(probe_ssl_earliest_cert_expiry{exposure="public"}) - time()', 0, y, w=5, h=7,
+panels.append(stat("greenbean.org cert", 'min(probe_ssl_earliest_cert_expiry{exposure="public"}) - time()', 0, y, w=5, h=7,
                    unit="dtdurations", thresholds=thr((None, A["bred"]), (7 * 86400, A["yellow"]), (21 * 86400, A["bgreen"])),
                    desc="Time until the public TLS certificate expires (blackbox probe)."))
 dns = ts("DNS lookup time per Pi-hole", [tgt('probe_duration_seconds{job="blackbox_dns"}', "A", legend="{{instance}}")],

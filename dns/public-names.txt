@@ -5,7 +5,6 @@
 # "@" is the zone apex (A, MX, TXT; never NS or SOA).
 @
 www
-tasks
 nunchi
 opc
 vpn
