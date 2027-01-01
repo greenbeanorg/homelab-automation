@@ -113,6 +113,11 @@ def collect():
     return found, failed
 
 
+def is_off(why):
+    """True if the host didn't answer at all. An HTTP error, such as a bad token, is an answer."""
+    return why.split(":")[0] in ("URLError", "TimeoutError", "ConnectionResetError")
+
+
 def shown(ip):
     return ip if ip == "dhcp" or ipaddress.ip_interface(ip).is_private else "(public)"
 

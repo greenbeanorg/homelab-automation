@@ -20,6 +20,7 @@ HERE = pathlib.Path(__file__).parent
 INVENTORIES = ["ansible/node-exporter/inventory.yml", "dns/extra-hosts.yml", "lab-fleet/power-inventory.yml"]
 NETWORK = yaml.safe_load((HERE / "network.yml").read_text())
 HOSTS = yaml.safe_load((HERE / "hosts.yml").read_text())
+OFF = HOSTS.get("off_on_purpose") or {}
 HOME = ipaddress.ip_network(NETWORK["supernet"])
 VLANS = {ipaddress.ip_network(v["prefix"]): v["vid"] for v in NETWORK["vlans"]}
 NETS = [*VLANS, *(ipaddress.ip_network(p["prefix"]) for p in NETWORK["other_prefixes"])]
@@ -214,11 +215,21 @@ def load(apply, guests, failed):
         if g["status"] == "running" and not g["template"] and g["name"] not in known:
             print(f"note    guest       {g['name']} is running but in no Ansible inventory")
     for host, why in failed.items():
+        if host in OFF and pve_guests.is_off(why):
+            print(f"SKIPPED {host}: off on purpose, {OFF[host]}")
+            continue
         h.problems += 1
         print(f"NOT CHECKED {host}: {why}")
+    for host in OFF:
+        if host not in failed:
+            h.problems += 1
+            print(f"BACK ON {host}: see off_on_purpose in hosts.yml, then remove it there")
     return h.count, h.problems
 
 
 if __name__ == "__main__":
+    UNKNOWN = set(OFF) - {name for name, _, _ in pve_guests.hosts()}
+    if UNKNOWN:
+        raise SystemExit(f"off_on_purpose in hosts.yml: {sorted(UNKNOWN)} not in ~/.netbox-pve-tokens")
     FOUND, FAILED = pve_guests.collect()
     nb.run(lambda apply: load(apply, FOUND, FAILED), __doc__)

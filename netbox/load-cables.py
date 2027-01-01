@@ -16,7 +16,8 @@ import yaml
 
 HERE = pathlib.Path(__file__).parent
 DATA = yaml.safe_load((HERE / "cables.yml").read_text())
-HOSTS = yaml.safe_load((HERE / "hosts.yml").read_text())["devices"]
+MACHINES = yaml.safe_load((HERE / "hosts.yml").read_text())
+HOSTS, OFF = MACHINES["devices"], MACHINES.get("off_on_purpose") or {}
 IF, PORT, OUTLET = "dcim/interfaces", "dcim/power-ports", "dcim/power-outlets"
 KIND = {IF: "dcim.interface", PORT: "dcim.powerport", OUTLET: "dcim.poweroutlet"}
 
@@ -67,7 +68,7 @@ class Cables(nb.Loader):
                 "b_terminations": [{"object_type": KIND[b_path], "object_id": b}], "status": "connected"})
 
 
-def load(apply, cards):
+def load(apply, cards, off):
     c = Cables(apply)
     ports = {}
     for switch, s in DATA["switches"].items():
@@ -89,6 +90,13 @@ def load(apply, cards):
                 far, port_id = port, ports[machine, port]
             elif HOSTS[machine]["role"] == "Hypervisor":
                 far = cards.get(machine, {}).get(port or "vmbr0")
+                if not far and machine in OFF and machine in off:
+                    # Its cable stays as recorded, and must not be listed as extra below.
+                    recorded = c.seen.get((IF, ports[switch, name]), {}).get("cable")
+                    if recorded:
+                        c.cables.add(recorded["id"])
+                    print(f"SKIPPED {switch} {name}: {machine} is off on purpose")
+                    continue
                 if not far:
                     c.problems += 1
                     print(f"NOT CHECKED {switch} {name}: could not read {port or 'vmbr0'} on {machine}")
@@ -114,15 +122,20 @@ def load(apply, cards):
 
 
 def read_cards():
-    cards = {}
+    """({host: {bridge: card}}, {hosts that didn't answer at all})"""
+    cards, off = {}, set()
     for name, address, auth in pve_guests.hosts():
         try:
             cards[name] = pve_guests.bridge_cards(address, auth)
         except (OSError, KeyError, IndexError, ValueError) as e:
-            print(f"{name}: {type(e).__name__}: {e}")
-    return cards
+            why = f"{type(e).__name__}: {e}"
+            if pve_guests.is_off(why):
+                off.add(name)
+            if name not in off or name not in OFF:
+                print(f"{name}: {why}")
+    return cards, off
 
 
 if __name__ == "__main__":
-    CARDS = read_cards()
-    nb.run(lambda apply: load(apply, CARDS), __doc__)
+    CARDS, NO_ANSWER = read_cards()
+    nb.run(lambda apply: load(apply, CARDS, NO_ANSWER), __doc__)

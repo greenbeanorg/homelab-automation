@@ -4,6 +4,7 @@
 # Compares NetBox with network.yml, hosts.yml, cables.yml, the Ansible inventories and the
 # live Proxmox hosts. Anything new, missing, moved, renamed or in conflict fails the run.
 # Guests that were only started or stopped are recorded in NetBox and don't.
+# Proxmox hosts listed under off_on_purpose in hosts.yml are skipped while they are off.
 # It never fixes drift: decide which side is right, then change that side.
 #
 # Not covered: the router's and switches' own settings, and addresses of guests without a
@@ -28,7 +29,8 @@ for loader in load-network load-hosts load-cables; do
   part=$(python3 "$DIR/$loader.py" --check 2>&1) || rc=1
   out+="== $loader"$'\n'"$part"$'\n'
 done
-if [ "$rc" -eq 0 ]; then out="OK: NetBox matches"$'\n'"$out"; else out="DRIFT or error"$'\n'"$out"; fi
+skipped=$(sed -n 's/^SKIPPED \([^ ]*\): off on purpose.*/\1/p' <<<"$out" | paste -sd' ')
+if [ "$rc" -eq 0 ]; then out="OK: NetBox matches${skipped:+ (skipped: $skipped)}"$'\n'"$out"; else out="DRIFT or error"$'\n'"$out"; fi
 printf '%s' "$out"
 if [ "$rc" -eq 0 ]; then hc "" "$out"; else hc /fail "$out"; fi
 exit "$rc"
